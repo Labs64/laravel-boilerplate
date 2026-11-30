@@ -81,7 +81,7 @@ To be able to run Laravel Boilerplate you have to meet the following requirement
 ## Installation
 1. Install Composer using detailed installation instructions [here](https://getcomposer.org/doc/00-intro.md#installation-linux-unix-osx)
     ```
-    wget https://getcomposer.org/composer.phar
+    wget --compression=auto https://getcomposer.org/composer.phar
     ```
     ```
     chmod +x composer.phar
