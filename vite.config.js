@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/js/account.js',
                 'resources/js/admin.js',
                 'resources/js/dashboard.js',
+                'resources/js/passkeys.js',
             ],
             refresh: true,
         }),

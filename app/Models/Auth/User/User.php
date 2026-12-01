@@ -21,6 +21,9 @@ use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Kyslik\ColumnSortable\Sortable;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * App\Models\Auth\User\User
@@ -34,6 +37,9 @@ use Kyslik\ColumnSortable\Sortable;
  * @property bool $confirmed
  * @property bool $email_is_placeholder
  * @property list<string>|null $completed_tours
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
  * @property string $remember_token
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -64,14 +70,16 @@ use Kyslik\ColumnSortable\Sortable;
  *
  * @mixin \Eloquent
  */
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
     use HasFactory,
         Notifiable,
+        PasskeyAuthenticatable,
         Protectable,
         Rolable,
         SoftDeletes,
         Sortable,
+        TwoFactorAuthenticatable,
         UserAttributes,
         UserRelations,
         UserScopes;
@@ -97,11 +105,16 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
-        return ['last_login' => 'datetime', 'email_is_placeholder' => 'boolean', 'completed_tours' => 'array'];
+        return [
+            'last_login' => 'datetime',
+            'email_is_placeholder' => 'boolean',
+            'completed_tours' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+        ];
     }
 
     protected static function booted(): void

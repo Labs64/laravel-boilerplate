@@ -15,7 +15,7 @@ A starter project for Laravel applications and their portal. Sign-in, account pa
 
 | | |
 | --- | --- |
-| **Accounts** | Registration with email confirmation, password reset, social login, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
+| **Accounts** | Registration with email confirmation, password reset, social login, two-factor authentication (authenticator app and recovery codes) and passkeys, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
 | **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
 | **Guided tours** | Built into the interface, with steps for each page and the finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
@@ -168,6 +168,8 @@ On `localhost` the shop has no link back to your application, because NetLicensi
 
 All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production, set `APP_ENV=production` and `APP_DEBUG=false`.
 
+Passkeys need HTTPS and the right `APP_URL`: they belong to its host. To make administrators set up an authenticator app or a passkey before they use the admin area, set `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS=true`.
+
 Behind a reverse proxy or load balancer, such as one that ends HTTPS, set `TRUSTED_PROXIES` to its addresses (or `*` when the application can only be reached through it). Otherwise links use `http` and every visitor shares the proxy's rate limits.
 
 No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`: it truncates the users and roles tables. Instead, register your account, then make it an administrator:
@@ -203,6 +205,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - Language files moved from `resources/lang` to `lang`.
 - The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
 - Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
+- Sign-in is processed by [Laravel Fortify](https://laravel.com/docs/13.x/fortify), and `laravel/ui` is gone. Addresses, route names and sign-in rules are unchanged. Run `php artisan migrate`: it adds the two-factor columns to `users` and the `passkeys` table. Custom code that used traits of `laravel/ui` (`AuthenticatesUsers` and others) needs its own code; see `app/Http/Controllers/Auth`.
 - The license screen moved from `/admin/permissions` to `/admin/membership`, with route names `admin.membership` and `admin.membership.repeat`.
 - `to_js()`, `@tojs` and the `ToJs` facade are gone, and so is `window.Laravel`. Use Laravel's `@js` or `Js::from()`.
 - `creativeorange/gravatar` is gone, with `gravatar()` and the `Gravatar` facade. Use `$user->getGravatar()`; `config/gravatar.php` still applies.

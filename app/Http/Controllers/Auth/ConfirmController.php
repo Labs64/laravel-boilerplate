@@ -36,12 +36,12 @@ class ConfirmController extends Controller
         $user->save();
 
         if ($refusal = $user->signInRefusal()) {
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
+            return redirect(route('login'))->withErrors(['email' => $refusal]);
         }
 
         auth()->login($user);
 
-        return redirect()->intended(app(LoginController::class)->redirectPath());
+        return redirect()->intended('/');
     }
 
     /**

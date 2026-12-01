@@ -3,27 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\View\View;
 
 class ForgotPasswordController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Password Reset Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller is responsible for handling password reset emails and
-    | includes a trait which assists in sending these notifications from
-    | your application to your users. Feel free to explore this trait.
-    |
-    */
-
-    use SendsPasswordResetEmails;
-
     /**
      * Create a new controller instance.
      *
@@ -34,26 +20,22 @@ class ForgotPasswordController extends Controller
         $this->middleware('guest');
     }
 
-    /**
-     * Get the response for a successful password reset link.
-     *
-     * @param  string  $response
-     * @return RedirectResponse|JsonResponse
-     */
-    protected function sendResetLinkResponse(Request $request, $response)
+    public function showLinkRequestForm(): View
     {
-        return back()->with('status', __($response));
+        return view('auth.passwords.email');
     }
 
     /**
-     * Unknown addresses and repeated requests get the same answer as success,
-     * so the form cannot be used to find out which accounts exist.
-     *
-     * @param  string  $response
-     * @return RedirectResponse
+     * Sends the link. Unknown addresses and repeated requests get the same
+     * answer as success, so the form cannot be used to find out which
+     * accounts exist.
      */
-    protected function sendResetLinkFailedResponse(Request $request, $response)
+    public function sendResetLinkEmail(Request $request): RedirectResponse
     {
-        return $this->sendResetLinkResponse($request, Password::RESET_LINK_SENT);
+        $request->validate(['email' => 'required|email']);
+
+        Password::broker()->sendResetLink($request->only('email'));
+
+        return back()->with('status', __(Password::RESET_LINK_SENT));
     }
 }

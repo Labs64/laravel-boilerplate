@@ -6,23 +6,9 @@ use Illuminate\Auth\Events\Login;
 
 class LoginListener
 {
-    /**
-     * Create the event listener.
-     *
-     * @return void
-     */
-    public function __construct()
+    /** Stores when the user signed in, whichever way they did. */
+    public function handle(Login $event): void
     {
-        //
-    }
-
-    /**
-     * Handle the event.
-     *
-     * @return void
-     */
-    public function handle(Login $event)
-    {
-        //
+        $event->user->forceFill(['last_login' => now()])->save();
     }
 }

@@ -42,6 +42,17 @@ class AccountController extends Controller
         ]);
     }
 
+    /**
+     * Asks for the password, then returns to the account page. Used by the
+     * script that adds a passkey, whose requests cannot be redirected.
+     */
+    public function confirmPassword(Request $request): RedirectResponse
+    {
+        $request->session()->put('url.intended', route('account'));
+
+        return redirect()->route('password.confirm');
+    }
+
     public function update(Request $request): RedirectResponse
     {
         /** @var User $user */

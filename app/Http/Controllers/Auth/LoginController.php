@@ -3,56 +3,33 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
+/**
+ * The sign-in page and signing out. The form is processed by Fortify (see
+ * routes/web.php and FortifyServiceProvider), which applies the sign-in rules
+ * and asks for the second factor.
+ */
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
-    use AuthenticatesUsers;
-
-    /**
-     * Where to redirect users after login.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest', ['except' => 'logout']);
     }
 
-    /**
-     * Log the user out of the application.
-     *
-     * @return RedirectResponse
-     */
-    public function logout(Request $request)
+    public function showLoginForm(): View
     {
-        $this->guard()->logout();
+        return view('auth.login');
+    }
 
-        /*
-         * Remove the socialite session variable if exists
-         */
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::guard()->logout();
 
+        // Remove the socialite session variable if it exists
         $request->session()->forget(config('auth.socialite.session_name'));
 
         $request->session()->flush();
@@ -60,45 +37,5 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         return redirect('/');
-    }
-
-    /**
-     * Get the failed login response instance.
-     *
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    protected function sendFailedLoginResponse(Request $request)
-    {
-        $errors = [$this->username() => __('auth.failed')];
-
-        if ($request->expectsJson()) {
-            return response()->json($errors, 422);
-        }
-
-        return redirect()->back()
-            ->withInput($request->only($this->username(), 'remember'))
-            ->withErrors($errors);
-    }
-
-    /**
-     * The user has been authenticated.
-     *
-     * @param  mixed  $user
-     * @return mixed
-     */
-    protected function authenticated(Request $request, $user)
-    {
-        if ($refusal = $user->signInRefusal()) {
-            auth()->logout();  // logout
-
-            return redirect()->back()
-                ->withInput($request->only($this->username(), 'remember'))
-                ->withErrors([$this->username() => $refusal]);
-        }
-
-        $user->last_login = now();
-        $user->save();
-
-        return redirect()->intended($this->redirectPath());
     }
 }

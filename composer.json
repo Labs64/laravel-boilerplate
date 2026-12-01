@@ -39,10 +39,10 @@
         "diglactic/laravel-breadcrumbs": "^10.1",
         "kyslik/column-sortable": "^8.2",
         "labs64/netlicensingclient-php": "^2.7",
+        "laravel/fortify": "^1.44",
         "laravel/framework": "^13.44",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.2",
-        "laravel/ui": "^4.6",
         "opcodesio/log-viewer": "^3.24"
     },
     "require-dev": {

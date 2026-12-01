@@ -40,6 +40,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
 | Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
+| Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
@@ -53,7 +54,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 ## Behaviour to preserve
 
 - Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on. A social sign-up from a provider that does not vouch for the address stays unconfirmed and gets the confirmation mail; show only providers that have credentials.
-- The account page: a user changes their name, their password (asking for the current one) and linked providers, signs out other devices, and deletes their account. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
+- The account page: a user changes their name, their password (asking for the current one) and linked providers, turns on two-factor authentication (authenticator app, recovery codes) and adds passkeys (asking for the password again), signs out other devices, and deletes their account. Social logins are not asked for a code; the provider does that. `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS` makes administrators set up a second factor before they use the admin area. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
 - Admin area: dashboard, users (with restore and invitations), roles, membership, log viewer.
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
@@ -65,7 +66,8 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 - Admin routes go in the `admin` middleware group (tested). Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
 - Anything that changes data uses POST, PUT, PATCH or DELETE in the `web` group, with `@csrf` (tested for routes). Ask for confirmation of destructive actions with `data-confirm`.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
-- Every way of signing in asks `User::signInRefusal()` before it signs anyone in (tested in `tests/Feature/SignInRulesTest.php`).
+- Every way of signing in asks `User::signInRefusal()` before it signs anyone in: the password form and the step after it (`EnsureChallengedUserMaySignIn`), passkeys (`Passkeys::authorizeLoginUsing`), social login, confirmation and reset links (tested in `SignInRulesTest`, `TwoFactorTest` and `PasskeyTest`).
+- A link in an e-mail does not replace a second factor: a password reset does not sign in a user with two-factor authentication (tested).
 - A user who may no longer sign in loses existing sessions through `EndRefusedSessions`. Keep it on the `web` and `admin` groups (tested).
 - Social login links to an existing account by email only for providers in `auth.socialite.verified_email_providers` in `config/auth.php` (tested).
 - Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).
@@ -96,6 +98,9 @@ Commit, push and publish only when asked.
 - Behaviour that needs a browser belongs in `scripts/browser-smoke.mjs`.
 
 ## Pitfalls
+
+- Fortify's own routes are switched off (`Fortify::ignoreRoutes()`): the ones we use are declared in `routes/web.php` with our addresses, and a Fortify feature you add needs its routes declared there too. Sign-in is processed by Fortify's pipeline; `Fortify::authenticateUsing()` in `FortifyServiceProvider` applies `signInRefusal()`.
+- Passkeys belong to the host of `APP_URL` and work only on HTTPS (or `localhost`). Set `PASSKEYS_RELYING_PARTY_ID` to share them across subdomains.
 
 - `AuthenticateSession` in the `web` and `admin` groups signs out sessions whose password hash no longer matches, so tests that switch users call `actingAs()`, which resets that hash (`tests/TestCase.php`). A model hook cycles `remember_token` whenever the password changes.
 - The account page lists devices only with `SESSION_DRIVER=database`; the `sessions` table exists but file sessions stay the default, so the list stays hidden until an installation switches.

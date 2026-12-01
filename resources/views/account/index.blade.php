@@ -45,6 +45,11 @@
             </form>
         </div>
 
+        @unless($user->email_is_placeholder)
+            @include('account.two-factor')
+            @include('account.passkeys')
+        @endunless
+
         <div class="card public-panel">
             <h2>{{ __('views.account.social.header') }}</h2>
             @forelse($providers as $provider)

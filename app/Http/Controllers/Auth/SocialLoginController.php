@@ -10,7 +10,6 @@ use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Contracts\Auth\StatefulGuard;
-use Illuminate\Foundation\Auth\RedirectsUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -21,8 +20,6 @@ use Laravel\Socialite\Two\AbstractProvider;
 
 class SocialLoginController extends Controller
 {
-    use RedirectsUsers;
-
     public const PROVIDERS = ['bitbucket', 'facebook', 'github', 'google', 'linkedin', 'twitter'];
 
     /**
@@ -147,16 +144,16 @@ class SocialLoginController extends Controller
         // Matching an address is no proof of owning the account behind it,
         // unless the provider has verified that address.
         if (! $user && $existing && ! $this->hasVerifiedEmail($provider, $socialUser)) {
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.social_link')]);
+            return redirect(route('login'))->withErrors(['email' => __('auth.social_link')]);
         }
 
         if ($existing?->trashed()) {
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.deleted')]);
+            return redirect(route('login'))->withErrors(['email' => __('auth.deleted')]);
         }
 
         // Refused users are turned away before anything is linked or changed.
         if ($existing && ($refusal = $existing->signInRefusal())) {
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
+            return redirect(route('login'))->withErrors(['email' => $refusal]);
         }
 
         if ($user) {
@@ -193,12 +190,12 @@ class SocialLoginController extends Controller
                 $user->notify(new ConfirmEmail);
             }
 
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
+            return redirect(route('login'))->withErrors(['email' => $refusal]);
         }
 
         // disable login with social auth form admin
         if (config('auth.socialite.except_roles') && $user->hasRoles(config('auth.socialite.except_roles'))) {
-            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.social')]);
+            return redirect(route('login'))->withErrors(['email' => __('auth.social')]);
         }
 
         session([config('auth.socialite.session_name') => $provider]);
@@ -285,7 +282,7 @@ class SocialLoginController extends Controller
     protected function sendLoginResponse()
     {
         return $this->socialAuthenticated($this->guard()->user())
-            ?: redirect()->intended($this->redirectPath());
+            ?: redirect()->intended('/');
     }
 
     /**
