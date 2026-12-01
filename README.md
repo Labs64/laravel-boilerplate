@@ -176,7 +176,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - Bootstrap 3, jQuery, Font Awesome and `laravelcollective/html` are gone. Custom views need Gentelella 4 markup.
 - Language files moved from `resources/lang` to `lang`.
 - The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
-- Deleting users needs `DELETE`; logging out and restoring users need `POST`.
+- Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
 - New passwords need at least eight characters.
 - The Docker database moved from `./data` to the `db-data` volume. Export the old data and import it.
 

@@ -35,7 +35,11 @@ class NetLicensing
         return $context;
     }
 
-    public function validate(User $user)
+    /**
+     * Whether the user is licensed. A stored answer is used until it expires,
+     * unless a fresh one is asked for. It is replaced only when the check succeeds.
+     */
+    public function validate(User $user, bool $fresh = false)
     {
         $licenseeName = $user->licensee_name;
         $licenseeNumber = $user->licensee_number;
@@ -43,7 +47,7 @@ class NetLicensing
 
         $protectionValidation = $user->protectionValidation ?? new ProtectionValidation(['ttl' => Carbon::now()]);
 
-        if ($protectionValidation->isExpired()) {
+        if ($fresh || $protectionValidation->isExpired()) {
             $validationParameters = new ValidationParameters;
             $validationParameters->setLicenseeName($licenseeName);
             $validationParameters->setProductNumber($productNumber);

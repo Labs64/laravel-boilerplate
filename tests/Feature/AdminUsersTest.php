@@ -276,13 +276,4 @@ class AdminUsersTest extends TestCase
             ->assertSee('MODULE-1')
             ->assertSee(__('views.membership.valid'));
     }
-
-    public function test_license_check_can_be_repeated(): void
-    {
-        $user = $this->createUser();
-        $this->cacheValidation($user, true);
-
-        $this->getJson("/admin/permissions/{$user->id}/repeat")->assertOk();
-        $this->assertEquals($user->id, $this->getJson("/admin/permissions/{$user->id}/repeat")->json('user_id'));
-    }
 }

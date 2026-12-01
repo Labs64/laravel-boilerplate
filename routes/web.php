@@ -90,7 +90,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
 
     Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
-    Route::get('permissions/{user}/repeat', [PermissionController::class, 'repeat'])->name('permissions.repeat');
+    Route::post('permissions/{user}/repeat', [PermissionController::class, 'repeat'])->name('permissions.repeat');
 });
 
 /*

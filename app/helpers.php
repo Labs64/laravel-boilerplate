@@ -121,9 +121,9 @@ if (! function_exists('protection_validate')) {
     /**
      * @return ProtectionValidation
      */
-    function protection_validate(User $user)
+    function protection_validate(User $user, bool $fresh = false)
     {
-        return app('netlicensing')->validate($user);
+        return app('netlicensing')->validate($user, $fresh);
     }
 }
 
