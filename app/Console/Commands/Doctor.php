@@ -60,6 +60,14 @@ class Doctor extends Command
             false,
         );
 
+        if (config('protection.driver') === 'fake') {
+            $this->check(
+                'Licensing: offline driver',
+                ! $this->inProduction(),
+                'Set NETLICENSING_DRIVER=netlicensing: the offline driver lets everybody in and refuses to run in production.',
+            );
+        }
+
         $this->check(
             'NetLicensing (optional)',
             (bool) (config('protection.product_number') && config('protection.connection.api_key')),

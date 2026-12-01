@@ -55,6 +55,19 @@ class DoctorTest extends TestCase
             ->assertFailed();
     }
 
+    public function test_the_offline_licensing_driver_fails_in_production_and_is_named_elsewhere(): void
+    {
+        config(['protection.driver' => 'fake']);
+
+        $this->artisan('app:doctor')->expectsOutputToContain('offline')->assertSuccessful();
+
+        $this->app['env'] = 'production';
+        config(['app.debug' => false]);
+        $this->app->usePublicPath(storage_path('framework/testing/no-assets'));
+
+        $this->artisan('app:doctor')->expectsOutputToContain('NETLICENSING_DRIVER=netlicensing')->assertFailed();
+    }
+
     public function test_licensing_is_reported_as_optional_and_not_as_a_failure(): void
     {
         config(['protection.product_number' => null, 'protection.connection.api_key' => null]);

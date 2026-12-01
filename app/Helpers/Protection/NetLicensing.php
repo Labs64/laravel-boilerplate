@@ -12,7 +12,7 @@ use NetLicensing\Token;
 use NetLicensing\TokenService;
 use NetLicensing\ValidationParameters;
 
-class NetLicensing
+class NetLicensing implements Licensing
 {
     public function context($securityMode = null)
     {
@@ -41,28 +41,13 @@ class NetLicensing
      */
     public function validate(User $user, bool $fresh = false)
     {
-        $licenseeName = $user->licensee_name;
-        $licenseeNumber = $user->licensee_number;
-        $productNumber = config('protection.product_number');
-
         $protectionValidation = $user->protectionValidation ?? new ProtectionValidation(['ttl' => Carbon::now()]);
 
         if ($fresh || $protectionValidation->isExpired()) {
-            $validationParameters = new ValidationParameters;
-            $validationParameters->setLicenseeName($licenseeName);
-            $validationParameters->setProductNumber($productNumber);
-
-            $validationResult = LicenseeService::validate($this->context(), $licenseeNumber, $validationParameters);
-            $validations = $validationResult->getValidations();
-
-            foreach ($validations as &$validation) {
-                $validation['valid'] = ($validation['valid'] == 'true') ? true : false;
-            }
+            [$validations, $ttl] = $this->requestValidations($user);
 
             $protectionValidation->validation_result = $validations;
-
-            // get ttl
-            $protectionValidation->ttl = new Carbon($validationResult->getTtl()->format(DATE_ISO8601));
+            $protectionValidation->ttl = $ttl;
 
             $protectionValidation->user()->associate($user);
             $protectionValidation->save();
@@ -71,6 +56,28 @@ class NetLicensing
         }
 
         return $protectionValidation;
+    }
+
+    /**
+     * Asks NetLicensing, and fails with its error. The offline driver answers
+     * from the configuration instead.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: Carbon} the validations of each module, and until when they hold
+     */
+    protected function requestValidations(User $user): array
+    {
+        $validationParameters = new ValidationParameters;
+        $validationParameters->setLicenseeName($user->licensee_name);
+        $validationParameters->setProductNumber(config('protection.product_number'));
+
+        $validationResult = LicenseeService::validate($this->context(), $user->licensee_number, $validationParameters);
+        $validations = $validationResult->getValidations();
+
+        foreach ($validations as &$validation) {
+            $validation['valid'] = ($validation['valid'] == 'true') ? true : false;
+        }
+
+        return [$validations, new Carbon($validationResult->getTtl()->format(DATE_ISO8601))];
     }
 
     /**

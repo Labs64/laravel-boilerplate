@@ -171,6 +171,8 @@ Use the `protection` route middleware, or in Blade:
 
 Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own.
 
+To develop the member area without network and without an account, set `NETLICENSING_DRIVER=fake`. The offline driver answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
+
 On `localhost` the shop has no link back to your application, because NetLicensing doesn't accept local addresses.
 
 ## Going to production
