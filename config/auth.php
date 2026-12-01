@@ -150,6 +150,19 @@ return [
         'except_roles' => ['administrator'],
 
         /*
+         * Providers whose email address may be used to link a social login to an
+         * existing account. The value names the field of the profile that must be
+         * true, or null when the provider only ever sends verified addresses.
+         * Add a provider only if it guarantees this: otherwise someone could take
+         * over an account by entering its address at the provider.
+         */
+        'verified_email_providers' => [
+            'bitbucket' => null,
+            'github' => null,
+            'google' => 'email_verified',
+        ],
+
+        /*
         * Socialite session variable name
         * Contains the name of the currently logged in provider in the users session
         * Makes it so social logins can not change passwords, etc.

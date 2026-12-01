@@ -11,6 +11,7 @@
   "auth.confirm": "A confirmation email has been sent.",
   "auth.need_confirm": "Please confirm your e-mail address, confirmation sent to your email.",
   "auth.social": "You are not allowed to login through the social network.",
+  "auth.social_link": "An account with this email address already exists. Please sign in with your password.",
   "************************ Pagination ***********************": "Pagination i18n",
   "pagination.previous": "&laquo; Previous",
   "pagination.next": "Next &raquo;",

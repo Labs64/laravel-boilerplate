@@ -110,6 +110,12 @@ class SocialLoginController extends Controller
         $user = $account?->user;
         $existing = $user ?? User::whereEmail($email)->first();
 
+        // Matching an address is no proof of owning the account behind it,
+        // unless the provider has verified that address.
+        if (! $user && $existing && ! $this->hasVerifiedEmail($provider, $socialUser)) {
+            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.social_link')]);
+        }
+
         // Refused users are turned away before anything is linked or changed.
         if ($existing && ($refusal = $existing->signInRefusal())) {
             return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
@@ -149,6 +155,25 @@ class SocialLoginController extends Controller
         $this->guard()->login($user);
 
         return $this->sendLoginResponse();
+    }
+
+    /**
+     * Whether the provider vouches for the email address it sent.
+     *
+     * @param  \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User  $socialUser
+     */
+    protected function hasVerifiedEmail(string $provider, $socialUser): bool
+    {
+        $trusted = config('auth.socialite.verified_email_providers', []);
+
+        if (! $socialUser->getEmail() || ! array_key_exists($provider, $trusted)) {
+            return false;
+        }
+
+        // Some providers send both kinds of address and say which is which.
+        $flag = $trusted[$provider];
+
+        return $flag === null || filter_var($socialUser->getRaw()[$flag] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

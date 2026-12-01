@@ -59,6 +59,8 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 - Anything that changes data uses POST, PUT, PATCH or DELETE in the `web` group, with `@csrf` (tested for routes). Ask for confirmation of destructive actions with `data-confirm`.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
 - Every way of signing in asks `User::signInRefusal()` before it signs anyone in (tested in `tests/Feature/SignInRulesTest.php`).
+- A user who may no longer sign in loses existing sessions through `EndRefusedSessions`. Keep it on the `web` and `admin` groups (tested).
+- Social login links to an existing account by email only for providers in `auth.socialite.verified_email_providers` in `config/auth.php` (tested).
 - Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).
 - Redirect only to this application's own pages. See `MembershipController::destination()`.
 - A license check that fails blocks access. Never catch its exceptions in order to continue.

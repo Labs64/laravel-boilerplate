@@ -3,6 +3,7 @@
 use App\Exceptions\ReportByEmail;
 use App\Http\Middleware\Authorize;
 use App\Http\Middleware\DetectLocale;
+use App\Http\Middleware\EndRefusedSessions;
 use App\Http\Middleware\Protection;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,9 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [DetectLocale::class]);
+        // DetectLocale comes first, so that messages are in the visitor's language.
+        $middleware->web(append: [DetectLocale::class, EndRefusedSessions::class]);
 
-        $middleware->group('admin', ['auth', 'authorize:view,backend']);
+        // Listed here too: some admin routes of packages are not in the "web" group.
+        $middleware->group('admin', ['auth', EndRefusedSessions::class, 'authorize:view,backend']);
 
         $middleware->alias([
             'authorize' => Authorize::class,

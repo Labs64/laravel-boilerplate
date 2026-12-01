@@ -30,9 +30,9 @@ class SignInRulesTest extends TestCase
 
         $driver = Mockery::mock();
         $driver->shouldReceive('user')->andReturn($profile);
-        Socialite::shouldReceive('driver')->with('facebook')->andReturn($driver);
+        Socialite::shouldReceive('driver')->with('github')->andReturn($driver);
 
-        return $this->get('/social/login/facebook');
+        return $this->get('/social/login/github');
     }
 
     private function resetPassword(User $user)
@@ -122,6 +122,79 @@ class SignInRulesTest extends TestCase
         $this->resetPassword($user)->assertRedirect('/');
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    /** Signs in through the login form and returns the "remember me" cookie. */
+    private function signInAndRemember(User $user): array
+    {
+        $response = $this->post('/login', ['email' => $user->email, 'password' => 'secret-password', 'remember' => 'on']);
+        $name = auth()->guard()->getRecallerName();
+
+        return [$name, $response->getCookie($name)->getValue()];
+    }
+
+    /** The next request reads the user again, as it would on a real server. */
+    private function forgetSignedInUser(): void
+    {
+        auth()->forgetGuards();
+    }
+
+    public function test_deactivating_a_user_ends_their_session(): void
+    {
+        $user = $this->createUser();
+        $this->signInAndRemember($user);
+        $this->forgetSignedInUser();
+        $this->get('/')->assertOk();
+        $this->assertAuthenticated();
+
+        $user->update(['active' => false]);
+        $this->forgetSignedInUser();
+
+        $this->get('/')->assertRedirect(route('login'))->assertSessionHasErrors(['email' => __('auth.active')]);
+        $this->assertGuest();
+    }
+
+    public function test_a_remember_me_cookie_does_not_bring_a_deactivated_user_back(): void
+    {
+        $user = $this->createUser();
+        [$name, $value] = $this->signInAndRemember($user);
+        $this->flushSession();
+        $this->forgetSignedInUser();
+        $user->update(['active' => false]);
+
+        $this->withCookie($name, $value)->get('/')->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_a_deactivated_user_gets_an_error_on_requests_that_expect_data(): void
+    {
+        $user = $this->createUser(['active' => false]);
+
+        $this->actingAs($user)->getJson('/')->assertUnauthorized();
+
+        $this->assertGuest();
+    }
+
+    public function test_a_deactivated_administrator_is_signed_out_of_the_admin_area(): void
+    {
+        $admin = $this->createAdmin(['active' => false]);
+
+        foreach (['/admin', '/admin/roles'] as $page) {
+            $this->actingAs($admin)->get($page)->assertRedirect(route('login'));
+            $this->assertGuest();
+        }
+    }
+
+    public function test_a_deactivated_administrator_gets_no_log_data(): void
+    {
+        $admin = $this->createAdmin(['active' => false]);
+
+        // The browser sends a referrer, which gives these package routes a session; other clients may not.
+        foreach ([['Referer' => url('/admin/log-viewer')], []] as $headers) {
+            $this->actingAs($admin)->getJson('/admin/log-viewer/api/folders', $headers)->assertUnauthorized();
+            $this->assertGuest();
+        }
     }
 
     public function test_asking_for_a_confirmation_mail_does_not_reveal_whether_an_account_exists(): void
