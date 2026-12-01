@@ -1,9 +1,9 @@
 <p align="center"><img src="https://laravel.com/assets/img/components/logo-laravel.svg"></p>
 
 <p align="center">
-<a href="https://travis-ci.org/Labs64/laravel-boilerplate"><img src="https://travis-ci.org/Labs64/laravel-boilerplate.svg" alt="Build Status"></a>
-<a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-v8-f05340.svg" alt="Laravel Version"></a>
-<a href="https://github.com/Labs64/laravel-boilerplate/blob/master/composer.json"><img src="https://img.shields.io/badge/php-%3E%3D%207.2.5-8892BF.svg" alt="PHP Badge"></a>
+<a href="https://github.com/Labs64/laravel-boilerplate/actions/workflows/ci.yml"><img src="https://github.com/Labs64/laravel-boilerplate/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
+<a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-v13-f05340.svg" alt="Laravel Version"></a>
+<a href="https://github.com/Labs64/laravel-boilerplate/blob/master/composer.json"><img src="https://img.shields.io/badge/php-%3E%3D%208.4-8892BF.svg" alt="PHP Badge"></a>
 <a href="https://packagist.org/packages/labs64/laravel-boilerplate"><img src="https://poser.pugx.org/labs64/laravel-boilerplate/v/stable.svg" alt="Latest Stable Version"></a>
 <a href="https://packagist.org/packages/labs64/laravel-boilerplate"><img src="https://poser.pugx.org/labs64/laravel-boilerplate/d/total.svg" alt="Total Downloads"></a>
 <a href="https://packagist.org/packages/labs64/laravel-boilerplate"><img src="https://poser.pugx.org/labs64/laravel-boilerplate/license.svg" alt="License"></a>
@@ -16,204 +16,168 @@ _Laravel Boilerplate_ provides a very flexible and extensible way of building yo
 ## Table of Contents
 
 - [Features](#features)
-- [Theme Demo](#theme-demo)
 - [System Requirements](#system-requirements)
-- [Installation](#installation)
-- [Run](#run)
 - [Docker](#docker) :point_left:
-- [How To's & Modules configuration](#how-tos--modules-configuration)
+- [Installation without Docker](#installation-without-docker)
+- [Development](#development)
+- [Configuration](#configuration)
+- [Upgrading from the Laravel 8 version](#upgrading-from-the-laravel-8-version)
+- [Troubleshooting](#troubleshooting)
 - [How to contribute](#how-to-contribute)
 - [Bugs and Feedback](#bugs-and-feedback)
 - [License](#license)
 
 ## Features
-- Administration Dashboard with [Gentelella Admin Theme](https://github.com/puikinsh/gentelella)
-- Responsive Layout
-- Bootstrap 3
-- Font Awesome
-- Socialite Integration
-- [Invisible reCAPTCHA](https://github.com/albertcht/invisible-recaptcha)
+- Laravel 13 on PHP 8.4+
+- Administration dashboard with the [Gentelella 4](https://github.com/ColorlibHQ/gentelella) admin theme: responsive, light and dark mode, no Bootstrap or jQuery
+- Front-end build with Vite; charts with Apache ECharts
 - **Membership plans and Access control management** by [NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) :thumbsup:
-- MySQL, SQLite, PostgreSQL databases support
-- AWS S3 support
-- Google Analytics support in frontend
-    - Configuration can be easily made via ```analytics.php``` and template ```ga.blade.php```
-- Automatic errors feedback via eMail
-- i18n support and automatic user client language recognition
-- Helper class ```ToJs``` to ease work with JavaScript variables using blade directive ```@tojs```
-- Helper class ```Meta``` blade directive ```@meta``` to ease work with meta tags & properties
-- Models for Users and Roles
-- Added Auth controller to allow registration activation by email
 - **Guided Tour** by [GuideChimp](https://www.labs64.com/guidechimp/) :thumbsup:
-- Extended Auth configuration by:
-    - Ability to switch on/off user registration
-    - Set up default user role
-    - Ability to switch on/off registration activation email
-    - Captcha configuration
-- Gravatar support in User model and flexible configuration via ```gravatar.php```
-- Added library log viewer to allow printing errors in a log file ```laravel.log```
-- Added library sortable for tables sorting
-- i18n: ```trans()``` method replaced by ```__()``` in order to support internationalization via JSON resources
-- Registration using social services (Google+, Facebook, Twitter)
-- Storing last social login in user session
-- Added event on SocialLogin
-- Added listeners on some events; e.g. Login, Logout, Registration, SocialLogin
-- Added notification ```ConfirmEmail``` on user account confirmation
-- Added policies to access backend services
-- Added database seeders for Users, Roles, and UserRoles
-- Improved migration ```create_users_table.php```; fields added active, confirm and deleted_at for soft deletion
-- JavaScript / CSS minification
-- JavaScript / CSS hashing
-- Some very useful helper functions to ease your live :)
-
-## Theme Demo
-![Gentelella Bootstrap Admin Template](https://colorlib.com/wp/wp-content/uploads/sites/2/gentelella-admin-template-preview.jpg "Gentelella Theme Browser Preview")
-
-**[Gentelella Admin Theme Demo](https://colorlib.com/polygon/gentelella/index.html)**
+- Users and roles, soft deletion and restore, policies protecting the admin area
+- Socialite integration (Bitbucket, Facebook, GitHub, Google, LinkedIn, Twitter), with a `SocialLogin` event
+- Registration with email confirmation; registration can be switched off; default user role
+- Google invisible reCAPTCHA
+- MySQL, MariaDB, PostgreSQL and SQLite support
+- Google Analytics 4 support
+- Automatic error reports by email
+- i18n with JSON language files and automatic detection of the visitor's language
+- Helper class ```ToJs``` and blade directive ```@tojs``` to pass values to JavaScript
+- Helper class ```Meta``` and blade directive ```@meta``` for meta tags and properties
+- ```@protection('MODULE')``` blade directive and ```protection``` route middleware
+- Gravatar support in the User model, configured in ```config/gravatar.php```
+- [Log Viewer](https://github.com/opcodesio/log-viewer) in the admin area and log statistics on the dashboard
+- Sortable tables and breadcrumbs
+- Developer tooling: Docker environment, PHPUnit tests, Laravel Pint, Larastan, GitHub Actions, Dependabot
 
 ## System Requirements
-To be able to run Laravel Boilerplate you have to meet the following requirements:
-- PHP >= 7.4
-- PHP Extensions: BCMath, Ctype, Fileinfo, JSON, Mbstring, OpenSSL, PDO, Tokenizer, XML, cURL, Mcrypt, GD
-- Node.js >= 8.x
-- Composer >= 1.9.x
 
-## Installation
-1. Install Composer using detailed installation instructions [here](https://getcomposer.org/doc/00-intro.md#installation-linux-unix-osx)
-    ```
-    wget --compression=auto https://getcomposer.org/composer.phar
-    ```
-    ```
-    chmod +x composer.phar
-    ```
-    ```
-    mv composer.phar /usr/local/bin/composer
-    ```
-2. Install Node.js using detailed installation instructions [here](https://nodejs.org/en/download/package-manager/)
-    ```
-    yum install npm
-    ```
-3. Clone repository
-    ```
-    git clone https://github.com/Labs64/laravel-boilerplate.git
-    ```
-4. Change into the working directory
-    ```
-    cd laravel-boilerplate
-    ```
-5. Copy `.env.example` to `.env` and modify according to your environment
-    ```
-    cp .env.example .env
-    ```
-6. Install composer dependencies
-    ```
-    composer install --prefer-dist
-    ```
-7. An application key can be generated with the command
-    ```
-    php artisan key:generate
-    ```
-8. Execute following commands to install other dependencies
-    ```
-    npm install
-    ```
-    ```
-    npm run dev
-    ```
-9. Run these commands to create the tables within the defined database and populate seed data
-    ```
-    php artisan migrate --seed
-    ```
+With Docker you only need [Docker](https://www.docker.com) with Docker Compose v2 (and optionally `make`).
 
-## Troubleshooting
-
-- If you get an error like a `PDOException` try editing your `.env` file and change `DB_HOST=127.0.0.1` to `DB_HOST=localhost` or `DB_HOST=mysql` (for *docker-compose* environment).
-
-- If you get a password error try this command:
-  ```
-  # ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'root';
-  ```
-
-## Run
-
-To start the PHP built-in server
-  ```
-  php artisan serve --port=8080
-  ```
-or
-  ```
-  php -S localhost:8080 -t public/
-  ```
-
-Now you can browse the site at [http://localhost:8080](http://localhost:8080)  🙌
+Without Docker:
+- PHP >= 8.4 with the extensions BCMath, Ctype, cURL, DOM, Fileinfo, Intl, JSON, Mbstring, OpenSSL, PDO (plus the driver for your database), Tokenizer, XML, Zip
+- Composer 2
+- Node.js 22.12 or newer (26 LTS is used in Docker and CI)
+- MariaDB 10.11+, MySQL 8.0+, PostgreSQL 14+ or SQLite
 
 ## Docker
 
-Here is a Docker based local development environment prepared, which provides a very flexible and extensible way of building your custom Laravel applications.
+| Service | Image | Address |
+| --- | --- | --- |
+| `nginx` | nginx 1.30 | http://localhost |
+| `laravel-env` | PHP 8.5 FPM, Composer 2, Node.js 26, Xdebug | |
+| `mysql` | MariaDB 12.3 | localhost:3306 (user `root`, password `secret`) |
+| `mailpit` (utils) | Mailpit | http://localhost:8025 |
+| `phpmyadmin` (utils) | phpMyAdmin 5.2 | http://localhost:8080 |
 
-### What's Inside
-This project is based on [docker-compose](https://docs.docker.com/compose/). By default, the following containers are started: _laravel-env (centos:7 based), mysql, nginx_. Additional containers (_phpmyadmin, mailhog_) are externalized into `docker-compose.utils.yml`. The `/var/www/laravel-boilerplate` directory is the web root which is mapped to the nginx container.
-You can directly edit configuration files from within the repo as they are mapped to the correct locations in containers.
+The project directory is mounted into the containers, so you edit files on your machine. Ports are published on `127.0.0.1` only.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Labs64/laravel-boilerplate/master/dockerfiles/img/laravel-boilerplate-docker.png" alt="Laravel Boilerplate Docker"></p>
+### Quick start
 
-### System Requirements
-To be able to run Laravel Boilerplate you have to meet the following requirements:
-* [docker](https://www.docker.com)
-* [docker-compose](https://docs.docker.com/compose/)
+```
+git clone https://github.com/Labs64/laravel-boilerplate.git
+cd laravel-boilerplate
+make setup
+```
 
-### Run
+`make setup` creates `.env`, builds and starts the containers, installs dependencies, creates the database tables with sample data, builds the assets and runs the tests. Then browse to [http://localhost](http://localhost) 🙌
 
-1. Clone repository
+Without `make`:
+
+```
+cp .env.example .env
+export HOST_UID=$(id -u) HOST_GID=$(id -g)
+docker compose -f docker-compose.yml -f docker-compose.utils.yml up -d --build --wait
+docker compose exec laravel-env ./dockerfiles/bin/prj-build.sh
+```
+
+The sample users are `admin.laravel@labs64.com` / `admin` and `demo.laravel@labs64.com` / `demo`.
+
+### Everyday commands
+
+| Command | What it does |
+| --- | --- |
+| `make up` / `make down` | Start or stop the containers (the database is kept) |
+| `make shell` | Shell in the PHP container (`php artisan`, `composer`, `npm`) |
+| `make dev` | Vite dev server with hot reload |
+| `make test` | Run the tests |
+| `make check` | Code style, static analysis and tests |
+
+- **Ports taken?** Set `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAIL_PORT`, `FORWARD_MAILPIT_PORT` or `FORWARD_PMA_PORT` in `.env`.
+- **Debugging:** `XDEBUG_MODE=debug make up`; Xdebug connects to your IDE on port 9003.
+- **Other PHP version:** `PHP_VERSION=8.4 make up`.
+- **Reset the database:** `docker compose down -v`, then `make setup`.
+
+## Installation without Docker
+
+1. Clone the repository and change into it
     ```
     git clone https://github.com/Labs64/laravel-boilerplate.git
+    cd laravel-boilerplate
     ```
-
-2. Copy `.env.example` to `.env` and modify according to your environment (make sure database host set to `DB_HOST=mysql`)
+2. Copy `.env.example` to `.env` and set your database connection (for SQLite: `DB_CONNECTION=sqlite`, remove the other `DB_*` lines and create `database/database.sqlite`)
     ```
     cp .env.example .env
     ```
-
-3. Start environment
+3. Install dependencies, generate the application key, create the tables with sample data and build the assets
     ```
-    docker-compose up -d  # to start base containers
+    composer setup
     ```
-    or
+4. Start the web server, queue worker and Vite together, then browse to [http://localhost:8080](http://localhost:8080)
     ```
-    docker-compose -f docker-compose.yml -f docker-compose.utils.yml up -d  # to start base and utils containers
-    ```
-
-4. Build project
-    ```
-    docker exec laravel-boilerplate_laravel-env_1 ./dockerfiles/bin/prj-build.sh
-    ```
-    or
-    ```
-    docker-compose run --rm laravel-boilerplate_laravel-env_1 ./dockerfiles/bin/prj-build.sh
+    composer dev
     ```
 
-Now you can browse the site at [http://localhost:80](http://localhost:80)  🙌
+## Development
 
----
+| Command | What it does |
+| --- | --- |
+| `composer test` | PHPUnit (SQLite in memory by default) |
+| `composer test:watch` | Run tests when files change |
+| `composer lint` | Fix code style with Laravel Pint |
+| `composer analyse` | Static analysis with Larastan |
+| `composer check` | Style check, analysis and tests |
+| `npm run dev` / `npm run build` | Vite dev server / production assets |
 
-5. Stop environment
-    ```
-    docker-compose down
-    ```
-    or
-    ```
-    docker-compose -f docker-compose.yml -f docker-compose.utils.yml down
-    ```
+Where things live:
 
-## How To's & Modules configuration
+- `resources/views` – Blade templates; the admin shell is in `admin/layouts` and `admin/sections`
+- `resources/css/app.scss` – imports the Gentelella design system, followed by the application styles
+- `resources/js` – `admin.js` (sidebar, theme, dialogs, guided tour) and `dashboard.js` (charts)
+- `lang/en.json` – all interface texts; add `lang/<locale>.json` and list the locale in `APP_ADDITIONAL_LOCALES`
+- `bootstrap/app.php` – middleware and exception handling
+- `routes/web.php` – routes
 
-Check out project [wiki](https://github.com/Labs64/laravel-boilerplate/wiki) pages for modules configuration and troubleshooting.
-For more detailed instructions on how to use Laravel and it's extensions, check out the full Laravel [documentation](https://laravel.com/docs/).
+An API is not enabled; `php artisan install:api` adds one with Sanctum.
+
+## Configuration
+
+Everything is configured in `.env`; see the comments in `.env.example`. The dashboard log statistics read the daily log files (`LOG_STACK=daily`).
+
+## Upgrading from the Laravel 8 version
+
+Database tables and migration file names are unchanged, so an existing database can be kept: run `php artisan migrate`. Check these when you move your own changes over:
+
+- **`.env`:** `CACHE_DRIVER` is now `CACHE_STORE`, `MAIL_DRIVER` is `MAIL_MAILER`, `BROADCAST_DRIVER` is `BROADCAST_CONNECTION`, and the `AWS_KEY`/`AWS_SECRET` names are `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`. Add `LOG_STACK=daily` and `GOOGLE_ANALYTICS_ID`.
+- **Structure:** HTTP and console kernels, the exception handler and several providers are gone; configure them in `bootstrap/app.php` and `app/Providers`.
+- **Forms and HTML:** `laravelcollective/html` was removed; use plain Blade.
+- **Assets:** Laravel Mix was replaced by Vite; `mix()` calls become `@vite`.
+- **Admin theme:** Bootstrap 3, jQuery and Font Awesome are gone. Custom views need Gentelella 4 markup.
+- **Packages:** the reCAPTCHA rule is now `App\Rules\Recaptcha`, the log viewer is `opcodesio/log-viewer`, breadcrumbs come from `diglactic/laravel-breadcrumbs`.
+- **Deleting users** now requires a `DELETE` request with a CSRF token.
+- **Language files** moved from `resources/lang` to `lang`.
+- **Docker database:** the data now lives in the `db-data` volume instead of `./data`; export the old database and import it into the new one.
+
+## Troubleshooting
+
+- `PDOException` / "Connection refused": inside Docker the database host is `mysql` (set automatically); on your machine it is `127.0.0.1`.
+- "Vite manifest not found": run `npm run build`, or keep `npm run dev` running.
+- Files owned by the wrong user on Linux: rebuild with `make up`, which passes your user id to the image.
+- See the project [wiki](https://github.com/Labs64/laravel-boilerplate/wiki) for module configuration and NetLicensing troubleshooting, and the [Laravel documentation](https://laravel.com/docs/).
 
 ## How to contribute
 
 Fork the repository, read the [CONTRIBUTE](CONTRIBUTE.md) file and make some changes.
-Once you're done with your changes send a pull request and check [CI validation status](https://travis-ci.org/Labs64/laravel-boilerplate).
+Run `composer check`, send a pull request and check the [CI status](https://github.com/Labs64/laravel-boilerplate/actions).
 Thanks!
 
 ### Contributors and Supporters

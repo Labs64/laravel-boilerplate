@@ -1,41 +1,55 @@
-!.gitkeep
+# Dependencies
+/vendor/
+/node_modules/
 
-data/
+# Build output and published package assets
+/public/build/
+/public/hot
+/public/storage
+/public/vendor/
+# Left over from Laravel Mix in older checkouts
+/public/assets/
+/public/mix-manifest.json
 
-# Laravel, nodeJS, Bower, Gulp exclusions, Composer exclusions
-.htaccess
-vendor/
-node_modules/
-npm-shrinkwrap.json
-bower_components/
-bootstrap/compiled.php
-bootstrap/cache/
-
-storage/
-storage/debugbar/
-storage/framework/views/
-storage/framework/sessions/
-
-composer.phar
-composer.lock
-phpunit.phar
-
-public/assets
-public/mix-manifest.json
-
+# Environment files and credentials (only the example is committed)
 .env
-.env.*.php
-.env.php
-.sass-cache
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
 
-# IDE exclusions
+# Local data and logs
+# Database files of the earlier Docker setup
+/data/
+*.sqlite
+*.log
+
+# Test, analysis and coverage output
+/.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+
+# Generated IDE helper files
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# Editors and operating systems
+/.idea/
+/.vscode/
+/.fleet/
+/.zed/
+.phpactor.json
+*.swp
+*~
 .DS_Store
 Thumbs.db
-.idea
-_ide_helper.php
-.phpstorm.meta.php
-*.sqlite
-.rocketeer/
-.env.testing
-graphify-out/
+
+# Personal overrides
+docker-compose.override.yml
+
+# AI assistant and analysis tool working files
+.claude/settings.local.json
+.claude/*.lock
 .superpowers/
+graphify-out/

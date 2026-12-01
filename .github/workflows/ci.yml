@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Code style and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer lint:check
+      - run: composer analyse
+      - run: composer audit
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+        database: [sqlite, mariadb, pgsql]
+    services:
+      mariadb:
+        image: mariadb:12.3
+        env:
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: laravel_boilerplate
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-retries=20
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: laravel_boilerplate
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready"
+          --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, pdo_mysql, pdo_pgsql
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env
+      - name: Select the database
+        if: matrix.database != 'sqlite'
+        run: |
+          # phpunit.xml defaults to SQLite; real environment variables take precedence
+          {
+            echo "DB_CONNECTION=${{ matrix.database }}"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=${{ matrix.database == 'pgsql' && '5432' || '3306' }}"
+            echo "DB_DATABASE=laravel_boilerplate"
+            echo "DB_USERNAME=root"
+            echo "DB_PASSWORD=secret"
+          } >> "$GITHUB_ENV"
+      - run: composer test
+
+  assets:
+    name: Front-end build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  docker:
+    name: Docker environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make setup
+      - run: curl --fail --silent --show-error http://localhost/up
+      - run: curl --fail --silent --show-error http://localhost/ > /dev/null

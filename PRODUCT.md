@@ -34,8 +34,8 @@ A Laravel starter that combines:
 
 ## Capabilities and Constraints
 
-- Existing stack: Laravel 8, PHP >= 7.4, Blade, Laravel Mix, Bootstrap 3, the Gentelella admin theme, Font Awesome 4; MySQL, SQLite and PostgreSQL support.
-- The front-end stack and admin theme are not binding: they may be modernized or replaced.
+- Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
+- The front-end stack and admin theme are not binding: they may be changed or replaced.
 - NetLicensing and GuideChimp integrations, and their Labs64 attribution, must be preserved.
 - All UI copy stays translatable through `__()` and the JSON language resources. Only English resources ship today; additional locales are configurable.
 - Registration, activation email, default role and captcha behavior are configurable.
@@ -49,9 +49,6 @@ A Laravel starter that combines:
 ## Evidence on Hand
 
 - `README.md`: feature list, installation and Docker instructions, contributors and supporters.
-- `dockerfiles/img/laravel-boilerplate-docker.png` and `.svg`: Docker environment diagram.
-- `public/svg/`: 403, 404, 500 and 503 illustrations.
-- The README's theme preview image shows the upstream Gentelella theme, hosted externally; it is not a screenshot of this project.
 - No testimonials, case studies, benchmarks or pricing are recorded; do not invent them.
 
 ## Product Principles

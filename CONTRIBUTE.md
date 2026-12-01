@@ -4,7 +4,7 @@ Contributions are welcome, and are accepted via pull requests. Please review the
 
 ## Guidelines
 
-* Please follow the [PSR-2 Coding Standard](http://www.php-fig.org/psr/psr-2/) and [PHP-FIG Naming Conventions](http://www.php-fig.org/bylaws/psr-naming-conventions/).
+* Please follow the [PSR-12 Coding Style](https://www.php-fig.org/psr/psr-12/) as applied by [Laravel Pint](https://laravel.com/docs/pint): run `composer lint`.
 * Ensure that the current tests pass, and if you've added something new, add the tests where relevant.
 * Remember that we follow [SemVer](http://semver.org). If you are changing the behaviour, or the public api, you may need to update the docs.
 * Send a coherent commit history, making sure each individual commit in your pull request is meaningful. If you had to make multiple intermediate commits while developing, please [squash](http://git-scm.com/book/en/Git-Tools-Rewriting-History) them before submitting.
@@ -13,20 +13,12 @@ Contributions are welcome, and are accepted via pull requests. Please review the
 
 ## Running Tests
 
-You will need an install of [Composer](https://getcomposer.org) before continuing.
-
-First, install the dependencies:
+Set the project up as described in the [README](README.md), with or without Docker. Then run all checks:
 
 ```bash
-$ composer install
+$ composer check   # code style, static analysis and tests
 ```
 
-Then run phpunit:
+If the checks pass on your local machine you should be good to go.
 
-```bash
-$ vendor/bin/phpunit
-```
-
-If the test suite passes on your local machine you should be good to go.
-
-When you make a pull request, the tests will automatically be run again by [Travis CI](https://travis-ci.org/) on multiple php versions and hhvm.
+When you make a pull request, [GitHub Actions](https://github.com/Labs64/laravel-boilerplate/actions) runs them again on the supported PHP versions and databases.
