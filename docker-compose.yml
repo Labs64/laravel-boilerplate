@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: nginx:1.30-alpine
+    image: nginx:1.31-alpine
     depends_on:
       laravel-env:
         condition: service_healthy
