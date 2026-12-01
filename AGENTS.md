@@ -42,6 +42,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
 | Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
+| The audit trail | `app/Support/Audit.php` (`Audit::log()`), `app/Observers/RoleObserver.php`, `app/Http/Controllers/Admin/ActivityController.php`, `config/activitylog.php` |
 | What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |

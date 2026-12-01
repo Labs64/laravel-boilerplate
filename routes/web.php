@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -145,6 +146,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
         Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
     });
+
+    Route::get('activity', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activity');
 
     Route::middleware('can:roles.manage')->group(function () {
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');

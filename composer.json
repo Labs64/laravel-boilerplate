@@ -43,7 +43,8 @@
         "laravel/framework": "^13.44",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.2",
-        "opcodesio/log-viewer": "^3.24"
+        "opcodesio/log-viewer": "^3.24",
+        "spatie/laravel-activitylog": "^5.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

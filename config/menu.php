@@ -34,6 +34,7 @@ return [
     [
         'label' => 'views.backend.section.navigation.sub_header_2',
         'items' => [
+            ['label' => 'views.backend.section.navigation.menu_2_2', 'route' => 'admin.activity', 'icon' => 'restore', 'can' => 'activity.view'],
             ['label' => 'views.backend.section.navigation.menu_2_1', 'route' => 'log-viewer.index', 'icon' => 'logs', 'can' => 'viewLogViewer'],
         ],
     ],

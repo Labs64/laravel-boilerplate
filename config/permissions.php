@@ -20,5 +20,6 @@ return [
         'roles.manage' => 'permissions.roles.manage',
         'membership.manage' => 'permissions.membership.manage',
         'logs.view' => 'permissions.logs.view',
+        'activity.view' => 'permissions.activity.view',
     ],
 ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use NetLicensing\RestException;
@@ -32,6 +33,8 @@ class MembershipController extends Controller
                 ? response(['message' => $message], 502)
                 : redirect()->back()->withFlashDanger($message);
         }
+
+        Audit::log('licensing.checked', $user, ['valid' => $protectionValidation->isValid(config('protection.membership.product_module_number'))]);
 
         if ($request->expectsJson()) {
             return response($protectionValidation->toArray());

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\InviteUser;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,6 +61,8 @@ class UserController extends Controller
 
         $user->notify(new InviteUser);
 
+        Audit::log('users.invited', $user);
+
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.create.created', ['email' => $user->email]));
     }
 
@@ -72,6 +75,8 @@ class UserController extends Controller
         }
 
         $user->restore();
+
+        Audit::log('users.restored', $user);
 
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.restored'));
     }
@@ -153,6 +158,12 @@ class UserController extends Controller
             $user->confirmed = $request->boolean('confirmed');
         }
 
+        // The status is a flag: 1 and true are the same.
+        $changes = collect($user->getDirty())->only(['name', 'email', 'active', 'confirmed'])
+            ->reject(fn ($new, $attribute) => in_array($attribute, ['active', 'confirmed'], true) && (bool) $user->getOriginal($attribute) === (bool) $new)
+            ->map(fn ($new, $attribute) => ['old' => $user->getOriginal($attribute), 'new' => $new])
+            ->all();
+
         $user->save();
 
         // Keeps this session when administrators change their own password:
@@ -167,7 +178,21 @@ class UserController extends Controller
             $requested = Role::whereIn('id', array_filter($request->input('roles', [])))->get()
                 ->filter(fn (Role $role) => $this->mayHandOut($actor, $role));
 
-            $user->roles()->sync($requested->modelKeys());
+            $synced = $user->roles()->sync($requested->modelKeys());
+        }
+
+        $roleNames = fn (array $ids) => Role::whereIn('id', $ids)->pluck('name')->all();
+
+        $logged = array_filter([
+            'changes' => $changes,
+            // The password itself is never logged.
+            'password_changed' => $request->filled('password'),
+            'roles_added' => $roleNames($synced['attached'] ?? []),
+            'roles_removed' => $roleNames($synced['detached'] ?? []),
+        ]);
+
+        if ($logged) {
+            Audit::log('users.updated', $user, $logged);
         }
 
         return redirect()->intended(route('admin.users'));
@@ -181,9 +206,13 @@ class UserController extends Controller
             return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.cant_delete_self'));
         }
 
-        if (! User::find($id)?->delete()) {
+        $target = User::find($id);
+
+        if (! $target?->delete()) {
             return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.delete_error'));
         }
+
+        Audit::log('users.deleted', $target);
 
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.deleted'));
     }
