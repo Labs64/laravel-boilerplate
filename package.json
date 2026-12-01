@@ -7,7 +7,8 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "smoke": "node scripts/browser-smoke.mjs"
+        "smoke": "node scripts/browser-smoke.mjs",
+        "screenshots": "node scripts/screenshots.mjs"
     },
     "dependencies": {
         "datatables.net": "^3.1.6",

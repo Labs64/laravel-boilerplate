@@ -23,6 +23,17 @@ A starter project for Laravel applications and their portal. Sign-in, account pa
 | **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
 | **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
 
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/sign-in.png" alt="The sign-in page with a link to register and to reset a password"><br><sub>Sign-in, registration and password reset</sub></td>
+    <td width="50%"><img src="assets/screenshots/dashboard.png" alt="The admin dashboard with user counts, log statistics and a sidebar"><br><sub>Admin dashboard</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/users.png" alt="The list of users with search, roles, status and an Add user button"><br><sub>Users, with invitations and restore</sub></td>
+    <td width="50%"><img src="assets/screenshots/account.png" alt="The account page with profile and password forms"><br><sub>The user's own account</sub></td>
+  </tr>
+</table>
+
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
 
 ## Quick start
@@ -95,7 +106,7 @@ Then open <http://localhost:8080>.
 | | `composer lint` | Fix code style |
 | | `npm run build` | Build assets for production |
 
-`npm run smoke` clicks through a running development installation. Run it on your own machine, since it needs Google Chrome.
+`npm run smoke` clicks through a running development installation. Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
 
 ## Make it yours
 

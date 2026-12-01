@@ -17,6 +17,7 @@ Docker is the supported environment. Run PHP, Composer and Node commands in the 
 | Fix code style | `docker compose exec laravel-env composer lint` |
 | Build assets | `docker compose exec laravel-env npm run build` |
 | Browser test of the running app (on the host, needs Node.js and Chrome) | `npm run smoke` |
+| Retake the README screenshots (same needs, sample data) | `npm run screenshots` |
 | Check an installation | `docker compose exec laravel-env php artisan app:doctor` |
 | Make an administrator | `docker compose exec laravel-env php artisan app:make-admin you@example.com` |
 | Routes | `docker compose exec laravel-env php artisan route:list --except-vendor` |
