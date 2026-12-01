@@ -58,8 +58,8 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 - Admin routes go in the `admin` middleware group (tested). Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
 - Anything that changes data uses POST, PUT, PATCH or DELETE in the `web` group, with `@csrf` (tested for routes). Ask for confirmation of destructive actions with `data-confirm`.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
-- Every way of signing in must respect the user's `active` and `confirmed` flags.
-- Responses must not reveal whether an email address has an account.
+- Every way of signing in asks `User::signInRefusal()` before it signs anyone in (tested in `tests/Feature/SignInRulesTest.php`).
+- Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).
 - Redirect only to this application's own pages. See `MembershipController::destination()`.
 - A license check that fails blocks access. Never catch its exceptions in order to continue.
 - Blade output uses `{{ }}`. Raw `{!! !!}` is limited to the files listed in `tests/Unit/ConventionsTest.php` (tested).

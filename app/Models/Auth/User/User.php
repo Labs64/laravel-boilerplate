@@ -101,6 +101,23 @@ class User extends Authenticatable
         return ['last_login' => 'datetime'];
     }
 
+    /**
+     * Why this user may not sign in, or null when they may. Every way of
+     * signing in has to ask. The message may contain a link, for the sign-in pages.
+     */
+    public function signInRefusal(): ?string
+    {
+        if (! $this->active) {
+            return __('auth.active');
+        }
+
+        if (config('auth.users.confirm_email') && ! $this->confirmed) {
+            return __('auth.notconfirmed', ['url' => route('confirm.send', [$this->email])]);
+        }
+
+        return null;
+    }
+
     protected static function newFactory(): UserFactory
     {
         return UserFactory::new();

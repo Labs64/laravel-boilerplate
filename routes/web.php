@@ -33,7 +33,7 @@ Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('
 
 if (config('auth.users.confirm_email')) {
     Route::get('confirm/{user_by_code}', [ConfirmController::class, 'confirm'])->name('confirm');
-    Route::get('confirm/resend/{user_by_email}', [ConfirmController::class, 'sendEmail'])
+    Route::get('confirm/resend/{email}', [ConfirmController::class, 'sendEmail'])
         ->middleware('throttle:6,1')
         ->name('confirm.send');
 }

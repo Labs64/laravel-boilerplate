@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Auth\User\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class ResetPasswordController extends Controller
 {
@@ -41,6 +44,30 @@ class ResetPasswordController extends Controller
         $this->middleware('guest');
     }
 
+    /** Why the user whose password was reset was not signed in. */
+    private ?string $refusal = null;
+
+    /**
+     * Store the new password, and sign in only a user who may sign in.
+     *
+     * @param  User  $user
+     * @param  string  $password
+     */
+    protected function resetPassword($user, $password): void
+    {
+        $this->setUserPassword($user, $password);
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        event(new PasswordReset($user));
+
+        $this->refusal = $user->signInRefusal();
+
+        if ($this->refusal === null) {
+            $this->guard()->login($user);
+        }
+    }
+
     /**
      * Get the response for a successful password reset.
      *
@@ -49,6 +76,12 @@ class ResetPasswordController extends Controller
      */
     protected function sendResetResponse(Request $request, $response)
     {
+        if ($this->refusal !== null) {
+            return redirect(route('login'))
+                ->with('status', __($response))
+                ->withErrors(['email' => $this->refusal]);
+        }
+
         return redirect($this->redirectPath())
             ->with('status', __($response));
     }

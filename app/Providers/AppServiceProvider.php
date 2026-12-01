@@ -29,7 +29,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewLogViewer', fn (User $user) => $user->hasRole('administrator'));
 
         Route::bind('user_by_code', fn (string $code) => User::where('confirmation_code', $code)->firstOrFail());
-        Route::bind('user_by_email', fn (string $email) => User::where('email', $email)->firstOrFail());
 
         // Listeners in app/Listeners are discovered automatically from the
         // type of their handle() argument, so there is nothing to register.

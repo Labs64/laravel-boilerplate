@@ -100,22 +100,28 @@ class SocialLoginController extends Controller
         /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
         $socialUser = $socialite->user();
 
-        $user = null;
-
         $account = SocialAccount::whereProvider($provider)
             ->whereProviderId($socialUser->getId())
             ->first();
 
-        if ($account) {
+        // User email may not provided.
+        $email = $socialUser->getEmail() ?: $socialUser->getId().'@'.$provider.'.com';
+
+        $user = $account?->user;
+        $existing = $user ?? User::whereEmail($email)->first();
+
+        // Refused users are turned away before anything is linked or changed.
+        if ($existing && ($refusal = $existing->signInRefusal())) {
+            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
+        }
+
+        if ($user) {
 
             $account->token = $socialUser->token;
             $account->avatar = $socialUser->getAvatar();
             $account->save();
 
-            $user = $account->user;
-        }
-
-        if (! $user) {
+        } else {
 
             $account = new SocialAccount([
                 'provider' => $provider,
@@ -124,14 +130,7 @@ class SocialLoginController extends Controller
                 'avatar' => $socialUser->getAvatar(),
             ]);
 
-            // User email may not provided.
-            $email = $socialUser->getEmail() ?: $socialUser->getId().'@'.$provider.'.com';
-
-            $user = User::whereEmail($email)->first();
-
-            if (! $user) {
-                $user = $this->create(['name' => $socialUser->getName(), 'email' => $email]);
-            }
+            $user = $existing ?? $this->create(['name' => $socialUser->getName(), 'email' => $email]);
 
             $account->user()->associate($user);
             $account->save();

@@ -88,22 +88,12 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
-        $errors = [];
-
-        if (config('auth.users.confirm_email') && ! $user->confirmed) {
-            $errors = [$this->username() => __('auth.notconfirmed', ['url' => route('confirm.send', [$user->email])])];
-        }
-
-        if (! $user->active) {
-            $errors = [$this->username() => __('auth.active')];
-        }
-
-        if ($errors) {
+        if ($refusal = $user->signInRefusal()) {
             auth()->logout();  // logout
 
             return redirect()->back()
                 ->withInput($request->only($this->username(), 'remember'))
-                ->withErrors($errors);
+                ->withErrors([$this->username() => $refusal]);
         }
 
         $user->last_login = now();
