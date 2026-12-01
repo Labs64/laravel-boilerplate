@@ -47,7 +47,7 @@ class NetLicensingTest extends TestCase
 
     private function respond(int $status, ?object $body): void
     {
-        $this->curl->shouldReceive('post')->andReturnUsing(function () use ($status, $body) {
+        $this->curl->shouldReceive('get', 'post')->andReturnUsing(function () use ($status, $body) {
             $this->curl->httpStatusCode = $status;
 
             return $body;

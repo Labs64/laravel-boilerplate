@@ -179,6 +179,7 @@
 .public-main .account h1 { font-size: 2rem; text-align: center; }
 .account h2 { margin-bottom: 12px; }
 .account .public-panel p { margin-bottom: 12px; }
+.impersonation-banner { position: sticky; top: 0; z-index: 200; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 8px 16px; background: var(--yellow); color: #1a1a1a; font-weight: 600; form { display: contents; } }
 .recovery-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 0 0 12px; padding: 0; list-style: none; }
 .two-factor-qr { display: block; margin: 0 0 12px; background: #fff; padding: 8px; border-radius: var(--radius-lg, 8px); }
 .auth-passkey { margin-top: 12px; }

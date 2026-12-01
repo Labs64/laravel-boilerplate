@@ -42,8 +42,9 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
 | Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
+| The audit trail | `app/Support/Audit.php` (`Audit::log()`), `app/Observers/RoleObserver.php`, `app/Http/Controllers/Admin/ActivityController.php`, `config/activitylog.php` |
 | What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
-| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
+| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
 | Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
@@ -92,7 +93,7 @@ Commit, push and publish only when asked.
 
 - Feature tests use `RefreshDatabase` and the `CreatesUsers` trait: `createUser()`, `createAdmin()`, `cacheValidation()`.
 - Tests never call external services. Use `Http::fake()` (see `RecaptchaTest`), mock Socialite (`SocialLoginTest`) or the NetLicensing transport (`NetLicensingTest`).
-- NetLicensing: `cacheValidation()` answers from the database. `NetLicensingTest` replaces the SDK's private `curl` property; `MembershipTest` replaces the `netlicensing` binding. Without one of these, the real network is called.
+- NetLicensing: `useFakeLicensing()` answers like the offline driver (`FakeLicensing`, `NETLICENSING_DRIVER=fake`) with no network; `cacheValidation()` answers from the database. `NetLicensingTest` replaces the SDK's private `curl` property; `MembershipTest` replaces the `netlicensing` binding. Without one of these, the real network is called.
 - Settings for tests are in `phpunit.xml`. Warnings and deprecations fail the run.
 - `TranslationsTest` checks every literal `__('...')` key that looks like a key. Keys built at runtime (`__('prefix.'.$name)`) are not checked, so keep the parts in `lang`.
 - Behaviour that needs a browser belongs in `scripts/browser-smoke.mjs`.
@@ -127,7 +128,7 @@ Commit, push and publish only when asked.
 
 - Laravel Boost is a development dependency. Its guidelines are generated into the `laravel-boost-guidelines` block at the end of `AGENTS.md` and `CLAUDE.md`, and `boost:update` replaces only that block. Keep this guide above it; `DocumentationTest` checks that it survives.
 - `boost.json` is configuration and stays in the repository. MCP settings are per developer, so they are not committed.
-- Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`. Each ends with the checks to run.
+- Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`, `add-licensed-feature`. Each ends with the checks to run.
 
 ## Keep in step
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\LicensedExampleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TourController;
 use App\Http\Middleware\EnsureChallengedUserMaySignIn;
@@ -101,6 +104,7 @@ Route::middleware('auth')->group(function () {
     // Guided tours: a page's tour is finished once, per user.
     Route::post('tours/{tour}', TourController::class)->where('tour', '[a-z][a-z0-9-]{0,39}')->name('tours.complete');
 
+    Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
     Route::get('account', [AccountController::class, 'show'])->name('account');
     Route::get('account/confirm-password', [AccountController::class, 'confirmPassword'])->name('account.confirm-password');
     Route::put('account', [AccountController::class, 'update'])->name('account.update');
@@ -130,6 +134,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
     Route::middleware('can:users.manage')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users');
+        Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
         Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
         Route::get('users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
@@ -144,6 +149,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
         Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
     });
+
+    Route::get('activity', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activity');
 
     Route::middleware('can:roles.manage')->group(function () {
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
@@ -160,6 +167,16 @@ Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'r
 Route::get('/', [HomeController::class, 'index']);
 
 /*
+ * An example of a feature behind a licence: the "protection" middleware names the
+ * module and the page that tells the user why they are not let in. Delete it
+ * with LicensedExampleController, resources/views/member, tests/Feature/LicensedExampleTest.php
+ * and the "views.example.*" texts (see .claude/skills/add-licensed-feature).
+ */
+Route::get('member/example', LicensedExampleController::class)
+    ->middleware('protection:'.config('protection.membership.product_module_number').',protection.membership.failed')
+    ->name('member.example');
+
+/*
  * Membership, protected by Labs64 NetLicensing
  */
 Route::name('protection.')->group(function () {
@@ -169,6 +186,7 @@ Route::name('protection.')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::get('membership/access-denied', [MembershipController::class, 'failed'])->name('membership.failed');
+        Route::post('membership/check', [MembershipController::class, 'check'])->middleware('throttle:6,1')->name('membership.check');
         Route::get('membership/clear-cache', [MembershipController::class, 'clearValidationCache'])->name('membership.clear_validation_cache');
     });
 });

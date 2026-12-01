@@ -136,7 +136,15 @@ Route::gentelella('admin/products', \App\Http\Controllers\Admin\ProductControlle
 
 It is available to administrators only. Adjust columns, fields and validation in the generated controller, then add it to `config/menu.php`. [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
 
-Two limits of that package: some table texts are English only, and CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text.
+One limit of that package: CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text. The texts of the tables come from `lang/` too (`views.table.*`), so a new language translates them with the rest.
+
+### Sign in as a user
+
+Administrators can open the session of a user from the users list (the eye-and-check button), to see what they see. It never works for another administrator or oneself, asks the sign-in rules, shows a banner with a way back, is read-only, and is recorded in the activity log.
+
+### Activity log
+
+Changes to users, roles (and their permissions) and licence checks by administrators are recorded with who did them: **Activity** in the admin area, for roles with the `activity.view` permission. Entries are removed after `ACTIVITYLOG_RETENTION_DAYS` (365) by `activitylog:clean`, which the scheduler runs daily: run `php artisan schedule:work`, or a cron job with `schedule:run`. Log your own events with `App\Support\Audit::log('area.what', $model, [...])` and add the text under `views.admin.activity.events`. Never put a secret in the properties.
 
 ### Give roles permissions
 
@@ -169,7 +177,11 @@ Use the `protection` route middleware, or in Blade:
 @endprotection
 ```
 
-Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own.
+Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own. `php artisan app:doctor` names a wrong or missing NetLicensing setting in plain words (`--licensing` also asks the service whether it knows the key, the product and the module).
+
+An example of a feature behind a licence is at `/member/example` (`LicensedExampleController`): copy it, or delete it as the `add-licensed-feature` skill says. The member area (`/membership`) shows the licence, when it ends (with a notice in the last two weeks), a button to check it again, and the plans. Write the plans in `protection.plans` of `config/protection.php`, or leave it empty to read the license templates of the module: that needs an API key whose role may read them. The demo key may not, and the page says so.
+
+To develop the member area without network and without an account, set `NETLICENSING_DRIVER=fake`. The offline driver answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
 
 On `localhost` the shop has no link back to your application, because NetLicensing doesn't accept local addresses.
 

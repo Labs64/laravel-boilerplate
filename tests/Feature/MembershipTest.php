@@ -2,9 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Helpers\Protection\NetLicensing;
-use App\Models\Auth\User\User;
-use App\Models\Protection\ProtectionShopToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
@@ -17,14 +14,9 @@ class MembershipTest extends TestCase
     {
         parent::setUp();
 
-        // Only the remote shop-token call is replaced; validation uses the real cache.
-        $this->app->instance('netlicensing', new class extends NetLicensing
-        {
-            public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
-            {
-                return new ProtectionShopToken(['shop_url' => 'https://shop.example.com/token']);
-            }
-        });
+        // The offline driver stands in for NetLicensing; the stored answers are the real cache.
+        $this->useFakeLicensing();
+        config(['protection.fake.shop_url' => 'https://shop.example.com/token']);
     }
 
     private function membershipUrl(): string

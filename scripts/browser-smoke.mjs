@@ -216,6 +216,29 @@ await check('role table loads rows and searches on the server', async () => {
     await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor({ state: 'detached' });
 });
 
+await check('table texts come from the page, so that they can be translated', async () => {
+    const translate = async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text())
+            .replace(/"searchLabel":"[^"]*"/, '"searchLabel":"Tabelle durchsuchen"')
+            .replace(/"search":"[^"]*"/, '"search":"Suche"')
+            .replace(/"info":"[^"]*"/, '"info":"Zeige _START_ bis _END_ von _TOTAL_"');
+        await route.fulfill({ response, body });
+    };
+
+    const rolesPage = (url) => url.pathname === '/admin/roles';
+
+    await page.route(rolesPage, translate);
+
+    try {
+        await visit('/admin/roles');
+        await page.locator('.dt-search input[placeholder="Suche"][aria-label="Tabelle durchsuchen"]').waitFor();
+        await page.locator('.dt-info', { hasText: 'Zeige' }).waitFor();
+    } finally {
+        await page.unroute(rolesPage, translate);
+    }
+});
+
 await check('role list can be exported', async () => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-export-btn]')]);
     expect(download.suggestedFilename().endsWith('.csv'), 'not a CSV file');

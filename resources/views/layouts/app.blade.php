@@ -35,6 +35,8 @@
     </head>
     <body @yield('body_attributes')>
 
+        @include('partials.impersonation')
+
         {{--Page--}}
         @yield('page')
 

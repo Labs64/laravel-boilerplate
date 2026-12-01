@@ -11,6 +11,37 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Driver
+    |--------------------------------------------------------------------------
+    |
+    | "netlicensing" asks NetLicensing. "fake" answers from the settings below,
+    | with no network and no account, to develop and test the member area. It
+    | refuses to run in production.
+    |
+    */
+
+    'driver' => env('NETLICENSING_DRIVER', 'netlicensing'),
+
+    'fake' => [
+        // What the answer is for everybody: valid, invalid, expired or error.
+        'default' => env('NETLICENSING_FAKE_STATE', 'valid'),
+        // The same by e-mail address, for example ['jane@example.com' => 'expired'].
+        'users' => [],
+        // The modules that are answered for; the module of the membership page when empty.
+        'modules' => [],
+        // Where the link to the shop leads; the membership page when empty.
+        'shop_url' => env('NETLICENSING_FAKE_SHOP_URL'),
+        // Minutes an answer is kept, as NetLicensing's "ttl".
+        'ttl' => 5,
+        // The plans the membership page lists.
+        'plans' => [
+            ['name' => 'Monthly', 'price' => 9, 'currency' => 'EUR'],
+            ['name' => 'Yearly', 'price' => 90, 'currency' => 'EUR'],
+        ],
+    ],
+
     'connection' => [
         'username' => env('NETLICENSING_USERNAME', 'laravel'),
         'password' => env('NETLICENSING_PASSWORD', 'laravel'),
@@ -53,6 +84,15 @@ return [
      * Skip validation if user has one of the role(-s)
      */
     'except_roles' => ['administrator'],
+
+    /**
+     * The plans the membership page lists, written by hand:
+     * [['name' => 'Gold', 'description' => '...', 'price' => 49, 'currency' => 'EUR']].
+     * When empty, they are read from the license templates of the membership
+     * module, which needs an API key whose role may read them (the demo key
+     * may not: the page then says so).
+     */
+    'plans' => [],
 
     'membership' => [
         'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER'),

@@ -68,6 +68,24 @@ trait CreatesUsers
         return app(Google2FA::class)->getCurrentOtp($secret);
     }
 
+    /**
+     * Answers licence checks from the configuration, with no network and no
+     * account (the offline driver): "valid", "invalid", "expired" or "error",
+     * for everybody and, by e-mail address, for single users.
+     */
+    protected function useFakeLicensing(string $state = 'valid', array $users = [], int $ttl = 5): void
+    {
+        config([
+            'protection.driver' => 'fake',
+            'protection.membership.product_module_number' => 'MODULE-1',
+            'protection.fake.default' => $state,
+            'protection.fake.users' => $users,
+            'protection.fake.ttl' => $ttl,
+        ]);
+
+        app()->forgetInstance('netlicensing');
+    }
+
     /** Stores a cached NetLicensing answer, so no network call is needed. */
     protected function cacheValidation(User $user, bool $valid, ?string $expires = null): void
     {

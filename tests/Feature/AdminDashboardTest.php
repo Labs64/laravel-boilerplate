@@ -49,7 +49,8 @@ class AdminDashboardTest extends TestCase
             'users' => 3,
             'users_unconfirmed' => 1,
             'users_inactive' => 1,
-            'protected_pages' => 1,
+            // The membership page and the licensed example.
+            'protected_pages' => 2,
         ]);
     }
 

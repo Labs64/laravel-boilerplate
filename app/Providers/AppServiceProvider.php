@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
+use App\Observers\RoleObserver;
 use App\Policies\Backend\BackendPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -20,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Keeps indexes within the limits of older MySQL/MariaDB installations.
         Schema::defaultStringLength(191);
+
+        Role::observe(RoleObserver::class);
 
         Paginator::defaultView('partials.pagination');
 
