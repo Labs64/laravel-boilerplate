@@ -19,3 +19,7 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: monthly }
+    ignore:
+      # Stay on the MariaDB long-term support release; raise it by hand
+      - dependency-name: mariadb
+        update-types: [version-update:semver-major]

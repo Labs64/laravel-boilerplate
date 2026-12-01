@@ -13,10 +13,10 @@ export default defineConfig({
         }),
     ],
     server: {
-        // Inside Docker the dev server must listen on all interfaces (VITE_HOST=0.0.0.0),
-        // while the browser still reaches it on localhost.
+        // docker-compose.yml sets both: inside Docker the dev server must listen on all
+        // interfaces, while the browser still reaches it on localhost.
         host: process.env.VITE_HOST || 'localhost',
-        port: 5173,
+        port: Number(process.env.VITE_PORT) || 5173,
         strictPort: true,
         hmr: { host: 'localhost' },
         watch: { ignored: ['**/storage/**', '**/vendor/**'] },

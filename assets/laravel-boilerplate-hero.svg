@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="t d">
+<title id="t">Laravel Boilerplate</title>
+<desc id="d">A stack of ready layers: Docker environment, Laravel 13, accounts, admin area, licensing and tours. Your features go on top.</desc>
+<defs>
+<pattern id="iso" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M48 0L0 24" fill="none" stroke="#E14817" stroke-opacity=".09"/></pattern>
+<radialGradient id="fade" cx=".62" cy=".5" r=".6"><stop offset=".35" stop-color="#FFF8F3" stop-opacity="0"/><stop offset="1" stop-color="#FFF8F3"/></radialGradient>
+<radialGradient id="shade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1F1310" stop-opacity=".28"/><stop offset="1" stop-color="#1F1310" stop-opacity="0"/></radialGradient>
+<clipPath id="card"><rect width="1200" height="640" rx="18"/></clipPath>
+<style>
+.sans{font-family:Roboto,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+</style>
+</defs>
+<g clip-path="url(#card)">
+<rect width="1200" height="640" fill="#FFF8F3"/>
+<rect width="1200" height="640" fill="url(#iso)"/>
+<rect width="1200" height="640" fill="url(#fade)"/>
+<text x="64" y="96" class="sans" font-size="13" fill="#E14817" font-weight="700" letter-spacing="3.2">OPEN-SOURCE STARTER BY LABS64</text>
+<text x="60" y="170" class="sans" font-size="68" fill="#1F1310" font-weight="800" letter-spacing="-2.4">Laravel</text>
+<text x="60" y="240" class="sans" font-size="68" fill="#1F1310" font-weight="800" letter-spacing="-2.4">Boilerplate</text>
+<text x="64" y="296" class="sans" font-size="25" fill="#7A6660" >The groundwork is done.</text>
+<text x="64" y="330" class="sans" font-size="25" fill="#E14817" font-weight="700">Put your idea on top.</text>
+<rect x="64" y="378" width="410" height="168" rx="12" fill="#1F1310"/>
+<circle cx="86" cy="400" r="4.5" fill="#E14817"/>
+<circle cx="104" cy="400" r="4.5" fill="#F6892F"/>
+<circle cx="122" cy="400" r="4.5" fill="#8A7A75"/>
+<text x="86" y="436" class="mono" font-size="14" fill="#FFF8F3" xml:space="preserve"><tspan fill="#F6892F">$ </tspan>make setup<animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.056;0.106;1" fill="freeze"/></text>
+<text x="86" y="466" class="mono" font-size="14" fill="#FFF8F3" xml:space="preserve"><tspan fill="#F6892F">✓ </tspan>containers are up<animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.250;0.300;1" fill="freeze"/></text>
+<text x="86" y="490" class="mono" font-size="14" fill="#FFF8F3" xml:space="preserve"><tspan fill="#F6892F">✓ </tspan>database ready, sample users<animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.417;0.467;1" fill="freeze"/></text>
+<text x="86" y="514" class="mono" font-size="14" fill="#FFF8F3" xml:space="preserve"><tspan fill="#F6892F">✓ </tspan>tests pass<animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.583;0.633;1" fill="freeze"/></text>
+<text x="86" y="537" class="mono" font-size="12.5" fill="#BCA9A3">→ http://localhost<animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.700;0.750;1" fill="freeze"/></text>
+<text x="64" y="592" class="mono" font-size="12.5" fill="#7A6660" >MIT license  ·  MariaDB, MySQL, PostgreSQL, SQLite</text>
+<ellipse cx="718" cy="610" rx="230" ry="34" fill="url(#shade)"/>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.056;0.181;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -46;0 -46;0 0;0 0" keyTimes="0;0.056;0.181;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<path d="M550,492 L718,576 L718,606 L550,522 Z" fill="#3E2F2B" />
+<path d="M718,576 L886,492 L886,522 L718,606 Z" fill="#2C201D" />
+<path d="M718,408 L886,492 L718,576 L550,492 Z" fill="#5A4641" />
+<path d="M550,492 L718,576 L886,492" fill="none" stroke="#FFF8F3" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M892,507.0 H916" stroke="#5A4641" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="886" cy="507.0" r="4" fill="#FFF8F3" stroke="#5A4641" stroke-width="2"/>
+<text x="930" y="504" class="sans" font-size="17" fill="#1F1310" font-weight="700">Docker environment</text>
+<text x="930" y="523" class="mono" font-size="11.5" fill="#7A6660" >PHP · MariaDB · Mailpit</text>
+</g>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.167;0.292;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -46;0 -46;0 0;0 0" keyTimes="0;0.167;0.292;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<path d="M550,438 L718,522 L718,552 L550,468 Z" fill="#66240F" />
+<path d="M718,522 L886,438 L886,468 L718,552 Z" fill="#4C1A0A" />
+<path d="M718,354 L886,438 L718,522 L550,438 Z" fill="#8A3320" />
+<path d="M550,438 L718,522 L886,438" fill="none" stroke="#FFF8F3" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M892,453.0 H916" stroke="#8A3320" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="886" cy="453.0" r="4" fill="#FFF8F3" stroke="#8A3320" stroke-width="2"/>
+<text x="930" y="450" class="sans" font-size="17" fill="#1F1310" font-weight="700">Laravel 13</text>
+<text x="930" y="469" class="mono" font-size="11.5" fill="#7A6660" >PHP 8.4+ · Blade · Vite</text>
+</g>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.278;0.403;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -46;0 -46;0 0;0 0" keyTimes="0;0.278;0.403;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<path d="M550,384 L718,468 L718,498 L550,414 Z" fill="#97300F" />
+<path d="M718,468 L886,384 L886,414 L718,498 Z" fill="#74240A" />
+<path d="M718,300 L886,384 L718,468 L550,384 Z" fill="#C23F1A" />
+<path d="M550,384 L718,468 L886,384" fill="none" stroke="#FFF8F3" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M892,399.0 H916" stroke="#C23F1A" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="886" cy="399.0" r="4" fill="#FFF8F3" stroke="#C23F1A" stroke-width="2"/>
+<text x="930" y="396" class="sans" font-size="17" fill="#1F1310" font-weight="700">Accounts</text>
+<text x="930" y="415" class="mono" font-size="11.5" fill="#7A6660" >sign-in · social · reCAPTCHA</text>
+</g>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.389;0.514;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -46;0 -46;0 0;0 0" keyTimes="0;0.389;0.514;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<path d="M550,330 L718,414 L718,444 L550,360 Z" fill="#BC4213" />
+<path d="M718,414 L886,330 L886,360 L718,444 Z" fill="#98340C" />
+<path d="M718,246 L886,330 L718,414 L550,330 Z" fill="#E85A20" />
+<path d="M550,330 L718,414 L886,330" fill="none" stroke="#FFF8F3" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M892,345.0 H916" stroke="#E85A20" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="886" cy="345.0" r="4" fill="#FFF8F3" stroke="#E85A20" stroke-width="2"/>
+<text x="930" y="342" class="sans" font-size="17" fill="#1F1310" font-weight="700">Admin area</text>
+<text x="930" y="361" class="mono" font-size="11.5" fill="#7A6660" >users · roles · CRUD · logs</text>
+</g>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.500;0.625;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -46;0 -46;0 0;0 0" keyTimes="0;0.500;0.625;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<path d="M550,276 L718,360 L718,390 L550,306 Z" fill="#D66C16" />
+<path d="M718,360 L886,276 L886,306 L718,390 Z" fill="#B3580C" />
+<path d="M718,192 L886,276 L718,360 L550,276 Z" fill="#F6892F" />
+<path d="M550,276 L718,360 L886,276" fill="none" stroke="#FFF8F3" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M892,291.0 H916" stroke="#F6892F" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="886" cy="291.0" r="4" fill="#FFF8F3" stroke="#F6892F" stroke-width="2"/>
+<text x="930" y="288" class="sans" font-size="17" fill="#1F1310" font-weight="700">Licensing and tours</text>
+<text x="930" y="307" class="mono" font-size="11.5" fill="#7A6660" >NetLicensing · GuideChimp</text>
+</g>
+<g><animate attributeName="opacity" dur="3.6s" values="0;0;1;1" keyTimes="0;0.667;0.861;1" fill="freeze"/><animateTransform attributeName="transform" type="translate" dur="3.6s" values="0 -70;0 -70;0 0;0 0" keyTimes="0;0.667;0.861;1" calcMode="spline" keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1" fill="freeze"/>
+<ellipse cx="718" cy="268" rx="92" ry="26" fill="url(#shade)"/>
+<path d="M614,178 V224" stroke="#E14817" stroke-width="1.5" stroke-dasharray="3 6" stroke-opacity=".7"><animate attributeName="stroke-dashoffset" dur="1.2s" values="9;0" repeatCount="indefinite"/></path>
+<path d="M822,178 V224" stroke="#E14817" stroke-width="1.5" stroke-dasharray="3 6" stroke-opacity=".7"><animate attributeName="stroke-dashoffset" dur="1.2s" values="9;0" repeatCount="indefinite"/></path>
+<path d="M718,230 V268" stroke="#E14817" stroke-width="1.5" stroke-dasharray="3 6" stroke-opacity=".7"><animate attributeName="stroke-dashoffset" dur="1.2s" values="9;0" repeatCount="indefinite"/></path>
+<g><animateTransform attributeName="transform" type="translate" begin="3.6s" dur="4s" values="0 0;0 -9;0 0" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite"/>
+<path d="M614,126 L718,178 L718,220 L614,168 Z" fill="#FFE6D9" stroke="#E14817" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M718,178 L822,126 L822,168 L718,220 Z" fill="#FFD6C2" stroke="#E14817" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M718,74 L822,126 L718,178 L614,126 Z" fill="#FFFFFF" stroke="#E14817" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="718" y="134" class="sans" font-size="22" fill="#E14817" text-anchor="middle" font-weight="800" letter-spacing="-.3">your idea</text>
+<path d="M830,147.0 H916" stroke="#E14817" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="822" cy="147.0" r="4" fill="#FFF8F3" stroke="#E14817" stroke-width="2"/>
+<text x="930" y="144" class="sans" font-size="17" fill="#E14817" font-weight="800">Your features</text>
+<text x="930" y="163" class="mono" font-size="11.5" fill="#7A6660" >routes · models · views</text>
+</g></g>
+</g>
+<rect x=".5" y=".5" width="1199" height="639" rx="18" fill="none" stroke="#1F1310" stroke-opacity=".14"/>
+</svg>

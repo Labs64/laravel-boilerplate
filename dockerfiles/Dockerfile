@@ -8,7 +8,7 @@ FROM php:${PHP_VERSION}-fpm-trixie
 ARG UID=1000
 ARG GID=1000
 
-COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 RUN apt-get update \
@@ -27,8 +27,7 @@ RUN groupadd --force --gid ${GID} app \
     && useradd --no-log-init --non-unique --uid ${UID} --gid ${GID} --create-home app
 
 RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
-COPY config/php/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
-COPY config/php/www.conf /usr/local/etc/php-fpm.d/zz-app.conf
+COPY php.ini $PHP_INI_DIR/conf.d/zz-app.ini
 
 WORKDIR /var/www/laravel-boilerplate
 USER app

@@ -3,9 +3,13 @@
 [![CI](https://github.com/Labs64/laravel-boilerplate/actions/workflows/ci.yml/badge.svg)](https://github.com/Labs64/laravel-boilerplate/actions/workflows/ci.yml)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-f05340.svg)](https://laravel.com)
 [![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-8892BF.svg)](composer.json)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Latest Stable Version](https://poser.pugx.org/labs64/laravel-boilerplate/v/stable.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
+[![Total Downloads](https://poser.pugx.org/labs64/laravel-boilerplate/d/total.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
+[![License](https://poser.pugx.org/labs64/laravel-boilerplate/license.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
 
 A starter project for Laravel applications. Sign-in, user management, an admin area and licensing are already built, so you can start with the features that make your app yours.
+
+<p align="center"><img src="assets/laravel-boilerplate-hero.svg" alt="Laravel Boilerplate: a stack of ready layers (Docker environment, Laravel 13, accounts, admin area, licensing and tours) with your idea going on top." width="880"></p>
 
 ## What you get
 
@@ -51,9 +55,11 @@ This builds the containers, installs everything, creates the database with sampl
 ```bash
 cp .env.example .env
 export HOST_UID=$(id -u) HOST_GID=$(id -g)
-docker compose -f docker-compose.yml -f docker-compose.utils.yml up -d --build --wait
-docker compose exec laravel-env ./dockerfiles/bin/prj-build.sh
+docker compose up -d --build --wait
+docker compose exec laravel-env composer setup
 ```
+
+On Linux, if your user ID isn't 1000, keep the `export` line so that new files belong to you.
 
 </details>
 
@@ -81,6 +87,7 @@ Then open <http://localhost:8080>.
 | Docker | Inside the container, or without Docker | What it does |
 | --- | --- | --- |
 | `make up` / `make down` | | Start or stop the containers. The database is kept |
+| `make clean` | | Delete the containers, the database and installed files |
 | `make shell` | | Open a shell in the PHP container |
 | `make dev` | `npm run dev` | Reload the browser as you edit |
 | `make test` | `composer test` | Run the tests |
@@ -145,7 +152,7 @@ php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you
 
 | Problem | Fix |
 | --- | --- |
-| A port is already in use | Set `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAIL_PORT`, `FORWARD_MAILPIT_PORT` or `FORWARD_PMA_PORT` in `.env` |
+| A port is already in use | Set `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAIL_PORT`, `FORWARD_MAILPIT_PORT` or `FORWARD_PMA_PORT` in `.env`. With `APP_PORT`, add the port to `APP_URL` too |
 | Database connection refused | The host is `mysql` inside Docker (set for you) and `127.0.0.1` outside |
 | "Vite manifest not found" | Run `npm run build`, or keep `npm run dev` running |
 | Files owned by the wrong user (Linux) | Rebuild with `make up` |
@@ -178,3 +185,10 @@ Pull requests are welcome. Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `composer
 ## License
 
 [MIT](LICENSE), by [Labs64](https://www.labs64.com).
+
+---
+
+<p align="center">
+  <a href="https://labs64.io"><img alt="Labs64.IO" src="https://labs64.io/docs/assets/images/labs64-logo.png" width="110"></a><br>
+  <sub>Made by the <a href="https://labs64.io">Labs64</a> team and community.</sub>
+</p>
