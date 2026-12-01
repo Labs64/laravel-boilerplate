@@ -21,6 +21,9 @@ use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Kyslik\ColumnSortable\Sortable;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * App\Models\Auth\User\User
@@ -33,6 +36,10 @@ use Kyslik\ColumnSortable\Sortable;
  * @property string $confirmation_code
  * @property bool $confirmed
  * @property bool $email_is_placeholder
+ * @property list<string>|null $completed_tours
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
  * @property string $remember_token
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -63,14 +70,16 @@ use Kyslik\ColumnSortable\Sortable;
  *
  * @mixin \Eloquent
  */
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
     use HasFactory,
         Notifiable,
+        PasskeyAuthenticatable,
         Protectable,
         Rolable,
         SoftDeletes,
         Sortable,
+        TwoFactorAuthenticatable,
         UserAttributes,
         UserRelations,
         UserScopes;
@@ -96,11 +105,16 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
-        return ['last_login' => 'datetime', 'email_is_placeholder' => 'boolean'];
+        return [
+            'last_login' => 'datetime',
+            'email_is_placeholder' => 'boolean',
+            'completed_tours' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+        ];
     }
 
     protected static function booted(): void
@@ -117,6 +131,42 @@ class User extends Authenticatable
                 $user->email_is_placeholder = false;
             }
         });
+    }
+
+    /**
+     * Whether a role of the user grants the permission (config/permissions.php).
+     * Administrators have all of them.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->hasRole('administrator')
+            || $this->roles->contains(fn (Role $role) => in_array($permission, $role->permissions ?? [], true));
+    }
+
+    /** The most guided tours remembered for one user. */
+    public const MAX_TOURS = 50;
+
+    public function hasCompletedTour(string $tour): bool
+    {
+        return in_array($tour, $this->completed_tours ?? [], true);
+    }
+
+    /**
+     * Remembers a finished tour without touching "updated_at", which
+     * administrators read as the time the account was last changed.
+     */
+    public function completeTour(string $tour): void
+    {
+        $tours = $this->completed_tours ?? [];
+
+        if (in_array($tour, $tours, true) || count($tours) >= self::MAX_TOURS) {
+            return;
+        }
+
+        $tours[] = $tour;
+
+        $this->newQuery()->whereKey($this->getKey())->toBase()->update(['completed_tours' => json_encode($tours)]);
+        $this->setAttribute('completed_tours', $tours)->syncOriginalAttribute('completed_tours');
     }
 
     /**

@@ -140,6 +140,18 @@ return [
     ],
 
     /**
+     * Two-factor authentication and passkeys (Laravel Fortify)
+     */
+    'two_factor' => [
+        /*
+         * Whoever may enter the admin area does so only with a second factor:
+         * two-factor authentication turned on (every password sign-in then asks
+         * for a code), or a session signed in with a passkey. Off by default.
+         */
+        'require_for_administrators' => (bool) env('REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS', false),
+    ],
+
+    /**
      * Configurations for the socialite
      */
     'socialite' => [

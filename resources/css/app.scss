@@ -73,6 +73,19 @@
     }
 }
 
+// The tour of this page has not been finished yet.
+.guided-tour[data-new] { position: relative; }
+.guided-tour[data-new]::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary, #0f7d68);
+}
+
 @media (max-width: 640px) {
     .user-menu .user-name,
     .tour-label { display: none; }
@@ -166,6 +179,10 @@
 .public-main .account h1 { font-size: 2rem; text-align: center; }
 .account h2 { margin-bottom: 12px; }
 .account .public-panel p { margin-bottom: 12px; }
+.recovery-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 0 0 12px; padding: 0; list-style: none; }
+.two-factor-qr { display: block; margin: 0 0 12px; background: #fff; padding: 8px; border-radius: var(--radius-lg, 8px); }
+.auth-passkey { margin-top: 12px; }
+.auth-passkey .form-error { margin-top: 8px; }
 .account-provider { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .public-credits { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
 

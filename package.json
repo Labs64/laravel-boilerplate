@@ -7,9 +7,11 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "smoke": "node scripts/browser-smoke.mjs"
+        "smoke": "node scripts/browser-smoke.mjs",
+        "screenshots": "node scripts/screenshots.mjs"
     },
     "dependencies": {
+        "@laravel/passkeys": "^0.4.1",
         "datatables.net": "^3.1.6",
         "echarts": "^6.1.0",
         "gentelella": "^4.2.2",

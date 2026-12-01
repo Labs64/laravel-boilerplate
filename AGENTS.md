@@ -17,6 +17,7 @@ Docker is the supported environment. Run PHP, Composer and Node commands in the 
 | Fix code style | `docker compose exec laravel-env composer lint` |
 | Build assets | `docker compose exec laravel-env npm run build` |
 | Browser test of the running app (on the host, needs Node.js and Chrome) | `npm run smoke` |
+| Retake the README screenshots (same needs, sample data) | `npm run screenshots` |
 | Check an installation | `docker compose exec laravel-env php artisan app:doctor` |
 | Make an administrator | `docker compose exec laravel-env php artisan app:make-admin you@example.com` |
 | Routes | `docker compose exec laravel-env php artisan route:list --except-vendor` |
@@ -39,9 +40,11 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
 | Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
+| Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
-| Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
+| What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
+| Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
 | Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
 | Interface texts | `lang/en.json`, `lang/en` |
@@ -51,8 +54,8 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 ## Behaviour to preserve
 
 - Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on. A social sign-up from a provider that does not vouch for the address stays unconfirmed and gets the confirmation mail; show only providers that have credentials.
-- The account page: a user changes their name, their password (asking for the current one) and linked providers, signs out other devices, and deletes their account. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
-- Admin area: dashboard, users (with restore and invitations), roles, membership, log viewer.
+- The account page: a user changes their name, their password (asking for the current one) and linked providers, turns on two-factor authentication (authenticator app, recovery codes) and adds passkeys (asking for the password again), signs out other devices, and deletes their account. A user with two-factor authentication gives the code after a social login too (`TwoFactorChallenge`). `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS` lets only sessions with a second factor into the admin area. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
+- Admin area: dashboard, users (with restore and invitations), roles, permissions, membership, log viewer. Administrators have every permission; other roles have the ones ticked in the matrix. Nobody changes an account, or hands out a role, with a permission they lack themselves; only administrators touch administrators (tested).
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
 
@@ -60,10 +63,11 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 
 Tests marked (tested) fail when the rule is broken. The others are on you.
 
-- Admin routes go in the `admin` middleware group (tested). Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
+- Admin routes go in the `admin` middleware group (tested), and each screen asks for its permission with `can:` (tested). Keep both, or a role with only `admin.access` could open everything. Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
 - Anything that changes data uses POST, PUT, PATCH or DELETE in the `web` group, with `@csrf` (tested for routes). Ask for confirmation of destructive actions with `data-confirm`.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
-- Every way of signing in asks `User::signInRefusal()` before it signs anyone in (tested in `tests/Feature/SignInRulesTest.php`).
+- Every way of signing in asks `User::signInRefusal()` before it signs anyone in: the password form and the step after it (`EnsureChallengedUserMaySignIn`), passkeys (`Passkeys::authorizeLoginUsing`), social login, confirmation and reset links (tested in `SignInRulesTest`, `TwoFactorTest` and `PasskeyTest`).
+- A link or a provider does not replace a second factor: a password reset does not sign in a user with two-factor authentication, and a social login or a confirmation link asks for the code (tested).
 - A user who may no longer sign in loses existing sessions through `EndRefusedSessions`. Keep it on the `web` and `admin` groups (tested).
 - Social login links to an existing account by email only for providers in `auth.socialite.verified_email_providers` in `config/auth.php` (tested).
 - Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).
@@ -94,6 +98,9 @@ Commit, push and publish only when asked.
 - Behaviour that needs a browser belongs in `scripts/browser-smoke.mjs`.
 
 ## Pitfalls
+
+- Fortify's own routes are switched off (`Fortify::ignoreRoutes()`): the ones we use are declared in `routes/web.php` with our addresses, and a Fortify feature you add needs its routes declared there too. Sign-in is processed by Fortify's pipeline; `Fortify::authenticateUsing()` in `FortifyServiceProvider` applies `signInRefusal()`.
+- Passkeys belong to the host of `APP_URL` and work only on HTTPS (or `localhost`). Set `PASSKEYS_RELYING_PARTY_ID` to share them across subdomains.
 
 - `AuthenticateSession` in the `web` and `admin` groups signs out sessions whose password hash no longer matches, so tests that switch users call `actingAs()`, which resets that hash (`tests/TestCase.php`). A model hook cycles `remember_token` whenever the password changes.
 - The account page lists devices only with `SESSION_DRIVER=database`; the `sessions` table exists but file sessions stay the default, so the list stays hidden until an installation switches.

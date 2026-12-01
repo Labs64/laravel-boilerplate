@@ -7,6 +7,7 @@
 //
 // Needs a development installation with the sample data (make setup, or
 // composer setup) and Google Chrome. It creates and removes one role.
+import { createHmac } from 'node:crypto';
 import { chromium } from 'playwright-core';
 
 const base = (process.env.APP_URL || 'http://localhost').replace(/\/$/, '');
@@ -53,6 +54,49 @@ const expect = (condition, message) => {
 };
 
 const visit = (path) => page.goto(base + path, { waitUntil: 'load' });
+
+// The code an authenticator app shows for a secret (RFC 6238: SHA-1, 30 seconds, 6 digits).
+const totp = (secret) => {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bytes = [];
+    let bits = '';
+    for (const character of secret.replace(/=+$/, '')) {
+        bits += alphabet.indexOf(character).toString(2).padStart(5, '0');
+    }
+    for (let i = 0; i + 8 <= bits.length; i += 8) {
+        bytes.push(parseInt(bits.slice(i, i + 8), 2));
+    }
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const hash = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+    const offset = hash[hash.length - 1] & 0xf;
+    const value = ((hash[offset] & 0x7f) << 24) | (hash[offset + 1] << 16) | (hash[offset + 2] << 8) | hash[offset + 3];
+
+    return String(value % 1000000).padStart(6, '0');
+};
+
+const signInWithPassword = async () => {
+    await visit('/login');
+    await page.fill('#email', email);
+    await page.fill('#password', password);
+    await page.click('form button[type="submit"]');
+    await page.waitForURL((url) => !url.pathname.endsWith('/login'));
+};
+
+// Changing security settings asks for the password again.
+const confirmPasswordIfAsked = async () => {
+    if (new URL(page.url()).pathname.endsWith('/user/confirm-password')) {
+        await page.fill('#password', password);
+        await page.click('form button[type="submit"]');
+        await page.waitForURL((url) => !url.pathname.endsWith('/user/confirm-password'));
+    }
+};
+
+const signOutFromAccountPage = async () => {
+    await visit('/account');
+    await page.click('.public-nav button[type="submit"]');
+    await page.waitForURL((url) => url.pathname === '/');
+};
 const roleName = `smoke-${Date.now()}`;
 const row = () => page.locator('table[data-datatable] tbody tr', { hasText: roleName });
 
@@ -85,10 +129,41 @@ await check('sidebar collapses', async () => {
     await page.click('.sidebar-toggle');
 });
 
-await check('guided tour opens', async () => {
+await check('guided tour opens, and finishing it is remembered', async () => {
     await page.click('.guided-tour');
     await page.locator('.gc-tooltip').first().waitFor();
+
+    // Walk to the last step: stopping there counts as finishing.
+    const steps = await page.evaluate(() => JSON.parse(document.getElementById('guided-tour-steps').dataset.steps)
+        .filter((step) => !step.element || document.querySelector(step.element)).length);
+
+    for (let step = 1; step < steps; step++) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(400);
+    }
+
+    // The tour finishes only once it has settled on its last step.
+    await page.waitForTimeout(600);
+    await Promise.all([
+        page.waitForResponse((response) => response.url().includes('/tours/')).then((response) => expect(response.status() === 204, `the tour was answered with ${response.status()}`)),
+        page.keyboard.press('Escape'),
+    ]);
+    expect(await page.locator('.guided-tour[data-new]').count() === 0, 'the tour is still marked as new');
+
+    await visit('/admin');
+    expect(await page.locator('#guided-tour-steps[data-completed]').count() === 1, 'the finished tour was not remembered');
+});
+
+await check('each page has its own tour', async () => {
+    await visit('/admin/users');
+    await page.click('.guided-tour');
+    await page.locator('.gc-tooltip').first().waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('.gc-tooltip', { hasText: 'Find users' }).waitFor();
     await page.keyboard.press('Escape');
+
+    await visit('/admin/membership');
+    expect(await page.locator('.guided-tour').count() === 0, 'a page without a tour offers one');
 });
 
 await check('command palette finds a page and opens it', async () => {
@@ -175,6 +250,13 @@ await check('account page saves a new name', async () => {
     await page.getByText('Your profile has been saved.').waitFor();
 });
 
+await check('the account page has a tour', async () => {
+    await visit('/account');
+    await page.click('.guided-tour');
+    await page.locator('.gc-tooltip').first().waitFor();
+    await page.keyboard.press('Escape');
+});
+
 await check('deleting the account asks first', async () => {
     await visit('/account');
     // A wrong password, so nothing is deleted even if no question is asked.
@@ -188,7 +270,7 @@ await check('deleting the account asks first', async () => {
 await check('every admin page fits a phone screen', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
 
-    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/membership']) {
+    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', '/admin/membership']) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow <= 0, `${path} is ${overflow}px too wide`);
@@ -213,6 +295,119 @@ await check('sign out ends the session', async () => {
     await page.waitForURL((url) => url.pathname === '/');
     await visit('/admin');
     expect(page.url().endsWith('/login'), 'still signed in');
+});
+
+await check('the sign-in page offers a passkey', async () => {
+    await visit('/login');
+    await page.locator('[data-passkey-login]').waitFor({ state: 'visible' });
+});
+
+await check('a passkey can be added, used to sign in and removed', async () => {
+    // Chrome's virtual authenticator answers the passkey prompts.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+        options: {
+            protocol: 'ctap2',
+            transport: 'internal',
+            hasResidentKey: true,
+            hasUserVerification: true,
+            isUserVerified: true,
+            automaticPresenceSimulation: true,
+        },
+    });
+    const name = `smoke-key-${Date.now()}`;
+    const entry = page.locator('#account-passkeys .account-provider', { hasText: name });
+
+    try {
+        await signInWithPassword();
+        await visit('/account');
+        await page.fill('#passkey_name', name);
+        await page.click('[data-passkey-register] button[type="submit"]');
+        // The first attempt sends the user to confirm the password, and back.
+        await page.waitForURL((url) => url.pathname.endsWith('/user/confirm-password'));
+        await confirmPasswordIfAsked();
+        await page.fill('#passkey_name', name);
+        await page.click('[data-passkey-register] button[type="submit"]');
+        await entry.waitFor();
+
+        await signOutFromAccountPage();
+        await visit('/login');
+        await page.click('[data-passkey-login]');
+        await page.waitForURL((url) => !url.pathname.endsWith('/login'));
+    } finally {
+        // Leave nothing behind, even when a step failed.
+        await visit('/account');
+        if (page.url().endsWith('/login')) {
+            await signInWithPassword();
+            await visit('/account');
+        }
+        if (await entry.count()) {
+            await entry.getByRole('button', { name: 'Remove' }).click();
+            await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+            await confirmPasswordIfAsked();
+            if (await entry.count()) {
+                await entry.getByRole('button', { name: 'Remove' }).click();
+                await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+            }
+            await entry.waitFor({ state: 'detached' });
+        }
+        await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
+        await signOutFromAccountPage();
+    }
+});
+
+await check('two-factor authentication can be turned on, asks for a code, and turned off', async () => {
+    const card = page.locator('#account-two-factor');
+    let recoveryCode = null;
+
+    try {
+        await signInWithPassword();
+        await visit('/account');
+        // The first attempt sends the user to confirm the password, and back.
+        await card.getByRole('button', { name: 'Turn on' }).click();
+        await page.waitForURL((url) => url.pathname.endsWith('/user/confirm-password'));
+        await confirmPasswordIfAsked();
+        await card.getByRole('button', { name: 'Turn on' }).click();
+        await page.locator('#two_factor_code').waitFor();
+
+        const secret = (await card.locator('code').first().innerText()).trim();
+        await page.fill('#two_factor_code', totp(secret));
+        await card.getByRole('button', { name: 'Confirm' }).click();
+        await card.locator('.recovery-codes code').first().waitFor();
+        recoveryCode = (await card.locator('.recovery-codes code').first().innerText()).trim();
+
+        await signOutFromAccountPage();
+        await visit('/login');
+        await page.fill('#email', email);
+        await page.fill('#password', password);
+        await page.click('form button[type="submit"]');
+        await page.waitForURL((url) => url.pathname.endsWith('/two-factor-challenge'));
+        await page.locator('summary').click();
+        await page.fill('#recovery_code', recoveryCode);
+        await page.click('form button[type="submit"]');
+        await page.waitForURL((url) => !url.pathname.endsWith('/two-factor-challenge'));
+    } finally {
+        // Leave the account as it was, even when a step failed.
+        await visit('/account');
+        if (page.url().endsWith('/login')) {
+            await signInWithPassword();
+        }
+        for (let attempt = 0; attempt < 3; attempt++) {
+            await visit('/account');
+            if (await card.getByRole('button', { name: 'Turn on' }).count()) {
+                break;
+            }
+            await card.getByRole('button', { name: /Turn off|Cancel/ }).click();
+            if (await page.getByRole('dialog').count()) {
+                await page.getByRole('dialog').getByRole('button', { name: 'Turn off' }).click();
+            }
+            await page.waitForTimeout(800);
+            await confirmPasswordIfAsked();
+        }
+        await card.getByRole('button', { name: 'Turn on' }).waitFor();
+    }
+    expect(recoveryCode !== null, 'two-factor authentication was not turned on');
 });
 
 await check('no JavaScript errors', async () => {

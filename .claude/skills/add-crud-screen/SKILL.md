@@ -36,10 +36,23 @@ live in `setup()`, and `resources/views/vendor/gentelella/page.blade.php` render
    ```
 
    `config/gentelella.php` already puts these routes behind `web`, `admin` and the
-   MariaDB/MySQL table search. Do not add middleware of your own here.
+   MariaDB/MySQL table search. Do not add middleware of your own here. The screen
+   asks for its own permission, which `ConventionsTest` checks: add `'products.manage' => 'permissions.products.manage'`
+   to `config/permissions.php`, its text to `lang/en.json`, and as in `RoleController`
+
+   ```php
+   public function __construct()
+   {
+       parent::__construct();
+
+       $this->middleware('can:products.manage');
+   }
+   ```
+
+   Administrators have every permission; other roles get it in the admin area, under "Permissions".
 
 4. **Menu and breadcrumbs** — an item in `config/menu.php` (`label`, `icon` from
-   `resources/views/components/icon.blade.php`, `'route' => 'admin.products.index'`, `'active' => ['admin.products.*']`)
+   `resources/views/components/icon.blade.php`, `'route' => 'admin.products.index'`, `'can' => 'products.manage'`, `'active' => ['admin.products.*']`)
    and the `admin.roles.*` block copied in `routes/breadcrumbs.php`.
 
 5. **Interface texts** — add `views.admin.products.*` to `lang/en.json`: `title`,
@@ -47,7 +60,7 @@ live in `setup()`, and `resources/views/vendor/gentelella/page.blade.php` render
    `TranslationsTest` fails on a missing literal key.
 
 6. **Tests** — copy `tests/Feature/RolesTest.php`: list, search, create, edit, delete,
-   validation, and that a plain user is refused (`assertForbidden()`).
+   validation, that a plain user is refused (`assertForbidden()`) and that a user whose role has the permission (`createUserWithPermissions(['admin.access', 'products.manage'])`) gets in.
 
 7. **Checks**
 

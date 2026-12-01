@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
+use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ConfirmController;
@@ -13,19 +14,62 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\TourController;
+use App\Http\Middleware\EnsureChallengedUserMaySignIn;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\ConfirmablePasswordController;
+use Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController;
+use Laravel\Fortify\Http\Controllers\ConfirmedTwoFactorAuthenticationController;
+use Laravel\Fortify\Http\Controllers\RecoveryCodeController;
+use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController;
+use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
+use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 
 /*
  * Authentication
  */
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('login', [LoginController::class, 'login']);
+Route::post('login', [AuthenticatedSessionController::class, 'store'])->middleware('guest')->name('login.store');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 if (config('auth.users.registration')) {
     Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:registration');
 }
+
+/*
+ * Two-factor codes and passkeys, by Laravel Fortify. Its controllers, our
+ * addresses and rules (see FortifyServiceProvider). Changing them asks for the
+ * password again ("password.confirm").
+ */
+Route::middleware('guest')->group(function () {
+    Route::get('two-factor-challenge', [TwoFactorAuthenticatedSessionController::class, 'create'])->name('two-factor.login');
+    Route::post('two-factor-challenge', [TwoFactorAuthenticatedSessionController::class, 'store'])
+        ->middleware(['throttle:two-factor', EnsureChallengedUserMaySignIn::class])
+        ->name('two-factor.login.store');
+
+    Route::get('passkeys/login/options', [PasskeyLoginController::class, 'index'])->middleware('throttle:passkeys')->name('passkey.login-options');
+    Route::post('passkeys/login', [PasskeyLoginController::class, 'store'])->middleware('throttle:passkeys')->name('passkey.login');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('user/confirm-password', [ConfirmablePasswordController::class, 'show'])->name('password.confirm');
+    Route::post('user/confirm-password', [ConfirmablePasswordController::class, 'store'])->name('password.confirm.store');
+    Route::get('user/confirmed-password-status', [ConfirmedPasswordStatusController::class, 'show'])->name('password.confirmation');
+
+    Route::middleware('password.confirm')->group(function () {
+        Route::post('user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'store'])->name('two-factor.enable');
+        Route::post('user/confirmed-two-factor-authentication', [ConfirmedTwoFactorAuthenticationController::class, 'store'])->name('two-factor.confirm');
+        Route::delete('user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'destroy'])->name('two-factor.disable');
+        Route::post('user/two-factor-recovery-codes', [RecoveryCodeController::class, 'store'])->name('two-factor.regenerate-recovery-codes');
+
+        Route::get('user/passkeys/options', [PasskeyRegistrationController::class, 'index'])->middleware('throttle:passkeys')->name('passkey.registration-options');
+        Route::post('user/passkeys', [PasskeyRegistrationController::class, 'store'])->middleware('throttle:passkeys')->name('passkey.store');
+        Route::delete('user/passkeys/{passkey}', [PasskeyRegistrationController::class, 'destroy'])->name('passkey.destroy');
+    });
+});
 
 Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
 Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])
@@ -54,7 +98,11 @@ Route::get('social/login/{provider}', [SocialLoginController::class, 'login'])
  * The signed-in user's own account
  */
 Route::middleware('auth')->group(function () {
+    // Guided tours: a page's tour is finished once, per user.
+    Route::post('tours/{tour}', TourController::class)->where('tour', '[a-z][a-z0-9-]{0,39}')->name('tours.complete');
+
     Route::get('account', [AccountController::class, 'show'])->name('account');
+    Route::get('account/confirm-password', [AccountController::class, 'confirmPassword'])->name('account.confirm-password');
     Route::put('account', [AccountController::class, 'update'])->name('account.update');
     Route::put('account/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::delete('account', [AccountController::class, 'destroy'])->name('account.destroy');
@@ -79,23 +127,33 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->name('dashboard.log.chart');
     Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
 
-    Route::get('users', [UserController::class, 'index'])->name('users');
-    Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
-    Route::get('users/create', [UserController::class, 'create'])->name('users.create');
-    Route::post('users', [UserController::class, 'store'])->name('users.store');
-    Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
-    Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
-    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
+    // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
+    Route::middleware('can:users.manage')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users');
+        Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
+        Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+        Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 
-    Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
-    Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
+    Route::middleware('can:membership.manage')->group(function () {
+        Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
+        Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
+    });
+
+    Route::middleware('can:roles.manage')->group(function () {
+        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
+        Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
+    });
 });
 
 /*
  * CRUD screens of the CRUD engine. config/gentelella.php puts them behind the
- * "admin" middleware group.
+ * "admin" middleware group; each controller adds the permission it needs.
  */
 Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 

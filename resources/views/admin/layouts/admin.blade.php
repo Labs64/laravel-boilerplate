@@ -47,12 +47,7 @@
         ],
     ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
-    <script type="application/json" id="guided-tour-steps">{!! json_encode([
-        ['element' => '.guided-tour', 'title' => __('views.tour.start.title'), 'description' => __('views.tour.start.description')],
-        ['element' => '#summary', 'title' => __('views.tour.summary.title'), 'description' => __('views.tour.summary.description')],
-        ['element' => '#log_levels', 'title' => __('views.tour.levels.title'), 'description' => __('views.tour.levels.description')],
-        ['title' => __('views.tour.about.title'), 'description' => __('views.tour.about.description')],
-    ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @stack('tour')
 @endsection
 
 @push('head')

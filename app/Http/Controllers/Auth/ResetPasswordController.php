@@ -5,98 +5,83 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Foundation\Auth\ResetsPasswords;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules;
+use Illuminate\View\View;
 
 class ResetPasswordController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Password Reset Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller is responsible for handling password reset requests
-    | and uses a simple trait to include this behavior. You're free to
-    | explore this trait and override any methods you wish to tweak.
-    |
-    */
+    /** Where the user goes after resetting their password. */
+    protected string $redirectTo = '/';
 
-    use ResetsPasswords;
+    /** Why the user whose password was reset was not signed in, if they were not. */
+    private ?string $notSignedIn = null;
 
-    /**
-     * Where to redirect users after resetting their password.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
-    /** Why the user whose password was reset was not signed in. */
-    private ?string $refusal = null;
+    public function showResetForm(Request $request): View
+    {
+        return view('auth.passwords.reset', ['token' => $request->route('token'), 'email' => $request->email]);
+    }
+
+    public function reset(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
+
+        $response = Password::broker()->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            fn (User $user, string $password) => $this->resetPassword($user, $password),
+        );
+
+        if ($response !== Password::PASSWORD_RESET) {
+            return redirect()->back()
+                ->withInput($request->only('email'))
+                // "No such user" is reported like a bad token, to keep accounts private.
+                ->withErrors(['email' => __($response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response)]);
+        }
+
+        if ($this->notSignedIn !== null) {
+            return redirect(route('login'))
+                ->with('status', __($response))
+                ->withErrors(['email' => $this->notSignedIn]);
+        }
+
+        return redirect($this->redirectTo)->with('status', __($response));
+    }
 
     /**
-     * Store the new password, and sign in only a user who may sign in.
-     *
-     * @param  User  $user
-     * @param  string  $password
+     * Stores the new password. The user is signed in only when they may sign
+     * in, and only when no second factor is needed: a link in an e-mail must
+     * not replace the code from their authenticator app.
      */
-    protected function resetPassword($user, $password): void
+    private function resetPassword(User $user, string $password): void
     {
-        $this->setUserPassword($user, $password);
+        $user->password = Hash::make($password);
         $user->setRememberToken(Str::random(60));
         $user->save();
 
         event(new PasswordReset($user));
 
-        $this->refusal = $user->signInRefusal();
+        $this->notSignedIn = $user->signInRefusal();
 
-        if ($this->refusal === null) {
-            $this->guard()->login($user);
-        }
-    }
-
-    /**
-     * Get the response for a successful password reset.
-     *
-     * @param  string  $response
-     * @return RedirectResponse|JsonResponse
-     */
-    protected function sendResetResponse(Request $request, $response)
-    {
-        if ($this->refusal !== null) {
-            return redirect(route('login'))
-                ->with('status', __($response))
-                ->withErrors(['email' => $this->refusal]);
+        if ($this->notSignedIn === null && $user->hasEnabledTwoFactorAuthentication()) {
+            $this->notSignedIn = __('auth.reset_needs_code');
         }
 
-        return redirect($this->redirectPath())
-            ->with('status', __($response));
-    }
-
-    /**
-     * Get the response for a failed password reset.
-     *
-     * @param  string  $response
-     * @return RedirectResponse
-     */
-    protected function sendResetFailedResponse(Request $request, $response)
-    {
-        return redirect()->back()
-            ->withInput($request->only('email'))
-            // "No such user" is reported like a bad token, to keep accounts private.
-            ->withErrors(['email' => __($response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response)]);
+        if ($this->notSignedIn === null) {
+            Auth::guard()->login($user);
+        }
     }
 }

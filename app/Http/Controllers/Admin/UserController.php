@@ -81,13 +81,49 @@ class UserController extends Controller
         return view('admin.users.show', ['user' => $user]);
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
-        return view('admin.users.edit', ['user' => $user, 'roles' => Role::get()]);
+        $this->mayChange($request, $user);
+
+        return view('admin.users.edit', [
+            'user' => $user,
+            'roles' => Role::get()->filter(fn (Role $role) => $this->mayHandOut($request->user(), $role)),
+        ]);
+    }
+
+    /**
+     * Whoever manages users but is no administrator could otherwise take over a
+     * stronger account (by changing its password) or hand a stronger role to
+     * themselves or a friend. Nobody changes or deletes an account that holds
+     * a permission they lack, and only administrators touch administrators.
+     */
+    private function mayChange(Request $request, ?User $target): void
+    {
+        $actor = $request->user();
+
+        if ($target === null || $actor->hasRole('administrator')) {
+            return;
+        }
+
+        abort_if($target->hasRole('administrator'), 403);
+
+        foreach (array_keys(config('permissions.list')) as $permission) {
+            abort_if($target->hasPermission($permission) && ! $actor->hasPermission($permission), 403);
+        }
+    }
+
+    /** Whether the user may give the role to somebody: only roles that grant nothing the user lacks. */
+    private function mayHandOut(User $actor, Role $role): bool
+    {
+        return $actor->hasRole('administrator')
+            || ($role->name !== 'administrator'
+                && collect($role->permissions ?? [])->every(fn (string $permission) => $actor->hasPermission($permission)));
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->mayChange($request, $user);
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255',
             'email' => 'required|email|max:255',
@@ -125,15 +161,22 @@ class UserController extends Controller
             Auth::setUser($user);
         }
 
-        if ($request->has('roles')) {
-            $user->roles()->sync(array_filter($request->input('roles', [])));
+        // Nobody but an administrator changes their own roles or hands out one they could not have.
+        if ($request->has('roles') && ($request->user()->hasRole('administrator') || ! $user->is($request->user()))) {
+            $actor = $request->user();
+            $requested = Role::whereIn('id', array_filter($request->input('roles', [])))->get()
+                ->filter(fn (Role $role) => $this->mayHandOut($actor, $role));
+
+            $user->roles()->sync($requested->modelKeys());
         }
 
         return redirect()->intended(route('admin.users'));
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $this->mayChange($request, User::find($id));
+
         if (Auth::id() === $id) {
             return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.cant_delete_self'));
         }

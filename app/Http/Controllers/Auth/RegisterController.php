@@ -8,12 +8,13 @@ use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use App\Rules\Recaptcha;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
@@ -27,8 +28,6 @@ class RegisterController extends Controller
     | provide this functionality without requiring any additional code.
     |
     */
-
-    use RegistersUsers;
 
     /**
      * Where to redirect users after registration.
@@ -90,38 +89,29 @@ class RegisterController extends Controller
         return $user;
     }
 
+    public function showRegistrationForm(): View
+    {
+        return view('auth.register');
+    }
+
     /**
-     * Handle a registration request for the application.
-     *
-     * @return Response
+     * Handle a registration request for the application. Someone who has to
+     * confirm their address first is not signed in.
      */
-    public function register(Request $request)
+    public function register(Request $request): RedirectResponse
     {
         $this->validator($request->all())->validate();
 
         event(new Registered($user = $this->create($request->all())));
 
-        $this->guard()->login($user);
-
-        return $this->registered($request, $user)
-            ?: redirect($this->redirectPath());
-    }
-
-    /**
-     * The user has been registered.
-     *
-     * @param  mixed  $user
-     * @return mixed
-     */
-    protected function registered(Request $request, $user)
-    {
         if (config('auth.users.confirm_email') && ! $user->confirmed) {
-
-            $this->guard()->logout();
-
             $user->notify(new ConfirmEmail);
 
             return redirect(route('login'));
         }
+
+        Auth::guard()->login($user);
+
+        return redirect($this->redirectTo);
     }
 }

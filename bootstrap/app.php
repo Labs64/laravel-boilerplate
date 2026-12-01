@@ -5,6 +5,7 @@ use App\Http\Middleware\Authorize;
 use App\Http\Middleware\DetectLocale;
 use App\Http\Middleware\EndRefusedSessions;
 use App\Http\Middleware\Protection;
+use App\Http\Middleware\RequireTwoFactorForAdministrators;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [DetectLocale::class, EndRefusedSessions::class, AuthenticateSession::class]);
 
         // Listed here too: some admin routes of packages are not in the "web" group.
-        $middleware->group('admin', ['auth', EndRefusedSessions::class, AuthenticateSession::class, 'authorize:view,backend']);
+        $middleware->group('admin', ['auth', EndRefusedSessions::class, AuthenticateSession::class, 'authorize:view,backend', RequireTwoFactorForAdministrators::class]);
 
         $middleware->alias([
             'authorize' => Authorize::class,

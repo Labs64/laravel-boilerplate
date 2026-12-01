@@ -34,7 +34,7 @@ Optional extra: membership plans and license-based access control through Labs64
 
 ## Capabilities and Constraints
 
-- Accounts: users change their name, password and linked providers, sign out other devices and delete their account; administrators invite new users.
+- Accounts: users change their name, password and linked providers, turn on two-factor authentication and passkeys, sign out other devices and delete their account; administrators invite new users.
 - Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
 - The front-end stack and admin theme are not binding: they may be changed or replaced.

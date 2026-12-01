@@ -7,6 +7,7 @@ use App\Models\Auth\User\User;
 use App\Models\Protection\ProtectionValidation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
 
 trait CreatesUsers
 {
@@ -28,9 +29,43 @@ trait CreatesUsers
         return $user->fresh();
     }
 
+    /** A user whose only role carries these permissions, like a delegated administrator. */
+    protected function createUserWithPermissions(array $permissions): User
+    {
+        $role = Role::create(['name' => 'delegate-'.Str::random(6)]);
+        $role->forceFill(['permissions' => $permissions])->save();
+
+        $user = $this->createUser([], ['authenticated']);
+        $user->roles()->attach($role);
+
+        return $user->fresh();
+    }
+
     protected function createAdmin(array $attributes = []): User
     {
         return $this->createUser($attributes, ['administrator', 'authenticated']);
+    }
+
+    /**
+     * Gives the user confirmed two-factor authentication and returns its secret.
+     * A test makes a valid code with codeFor().
+     */
+    protected function enableTwoFactor(User $user, array $recoveryCodes = ['recovery-code-1', 'recovery-code-2']): string
+    {
+        $secret = app(Google2FA::class)->generateSecretKey();
+
+        $user->forceFill([
+            'two_factor_secret' => encrypt($secret),
+            'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
+            'two_factor_confirmed_at' => now(),
+        ])->save();
+
+        return $secret;
+    }
+
+    protected function codeFor(string $secret): string
+    {
+        return app(Google2FA::class)->getCurrentOtp($secret);
     }
 
     /** Stores a cached NetLicensing answer, so no network call is needed. */

@@ -1,10 +1,9 @@
 // Behaviour shared by every admin page.
 import { mountShell } from 'gentelella/v4/shell';
 import { initTables } from 'gentelella/v4/tables';
-import guideChimp from 'guidechimp';
-import 'guidechimp/dist/guidechimp.min.css';
 import { confirmForms } from './confirm';
 import { initPalette } from './palette';
+import { initTour } from './tour';
 
 const shell = JSON.parse(document.getElementById('admin-shell').textContent);
 
@@ -74,17 +73,5 @@ document.addEventListener('keydown', (event) => {
 // Forms with data-confirm="question" ask before they are submitted.
 confirmForms(shell.labels.confirm);
 
-// Guided tour by GuideChimp. The translated steps are provided by the page.
-const tourSteps = document.getElementById('guided-tour-steps');
-
-if (tourSteps) {
-    const tour = guideChimp(JSON.parse(tourSteps.textContent));
-
-    document.querySelector('.guided-tour')?.addEventListener('click', () => {
-        // Steps that point at something missing on this page are left out.
-        tour.setTour(
-            JSON.parse(tourSteps.textContent).filter((step) => !step.element || document.querySelector(step.element)),
-        );
-        tour.start();
-    });
-}
+// Guided tour of the page, when it has one.
+initTour();

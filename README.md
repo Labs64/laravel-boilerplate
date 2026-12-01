@@ -15,13 +15,24 @@ A starter project for Laravel applications and their portal. Sign-in, account pa
 
 | | |
 | --- | --- |
-| **Accounts** | Registration with email confirmation, password reset, social login, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
-| **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
+| **Accounts** | Registration with email confirmation, password reset, social login, two-factor authentication (authenticator app and recovery codes) and passkeys, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
+| **Admin area** | Dashboard, users, roles and what each role may do (permissions), invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
-| **Guided tours** | Built into the interface with [GuideChimp](https://www.labs64.com/guidechimp/) |
+| **Guided tours** | Built into the interface, with steps for each page and the finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Translations, meta tags, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
 | **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/sign-in.png" alt="The sign-in page with a link to register and to reset a password"><br><sub>Sign-in, registration and password reset</sub></td>
+    <td width="50%"><img src="assets/screenshots/dashboard.png" alt="The admin dashboard with user counts, log statistics and a sidebar"><br><sub>Admin dashboard</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/users.png" alt="The list of users with search, roles, status and an Add user button"><br><sub>Users, with invitations and restore</sub></td>
+    <td width="50%"><img src="assets/screenshots/account.png" alt="The account page with profile and password forms"><br><sub>The user's own account</sub></td>
+  </tr>
+</table>
 
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
 
@@ -95,7 +106,7 @@ Then open <http://localhost:8080>.
 | | `composer lint` | Fix code style |
 | | `npm run build` | Build assets for production |
 
-`npm run smoke` clicks through a running development installation. Run it on your own machine, since it needs Google Chrome.
+`npm run smoke` clicks through a running development installation. Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
 
 ## Make it yours
 
@@ -106,6 +117,7 @@ Then open <http://localhost:8080>.
 | Styles and scripts | `resources/css`, `resources/js` |
 | Interface texts and languages | `lang/`, then list extra languages in `APP_ADDITIONAL_LOCALES` |
 | Middleware and error handling | `bootstrap/app.php` |
+| The guided tour of a page | `<x-tour>` in the page, see below |
 
 ### Add a CRUD screen
 
@@ -126,6 +138,27 @@ It is available to administrators only. Adjust columns, fields and validation in
 
 Two limits of that package: some table texts are English only, and CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text.
 
+### Give roles permissions
+
+Administrators may do everything. For other roles, tick what they may do in the admin area, under **Permissions**: entering the admin area, managing users, roles, memberships and viewing the logs. A screen of your own asks for a permission of your own:
+
+1. Add it to `config/permissions.php` and its text to `lang/en.json`.
+2. Ask for it: `can:products.manage` on a route, `'can' => 'products.manage'` on a menu entry, `@can('products.manage')` in Blade, or `$user->hasPermission('products.manage')` in code.
+
+Nobody changes or deletes an account that holds a permission they lack, or hands out a role that grants one, and only administrators touch administrators or change their own roles, so that managing users cannot be used to gain more access.
+
+### Add a guided tour to a page
+
+Put `<x-tour>` in the content of the page. The button that starts it appears in the top bar, and the first and last step are the same on every page:
+
+```blade
+<x-tour name="products" :steps="[
+    ['element' => '.list-search', 'title' => __('views.tour.products.search.title'), 'description' => __('views.tour.products.search.description')],
+]" />
+```
+
+`name` is a short lower-case word. It is stored in `users.completed_tours` when the user finishes the tour, and a dot on the button shows a tour they have not finished. Steps whose element is missing are skipped.
+
 ### Protect content with a license
 
 Use the `protection` route middleware, or in Blade:
@@ -143,6 +176,10 @@ On `localhost` the shop has no link back to your application, because NetLicensi
 ## Going to production
 
 All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production, set `APP_ENV=production` and `APP_DEBUG=false`.
+
+Passkeys need HTTPS and the right `APP_URL`: they belong to its host. To make everyone who enters the admin area use two-factor authentication (or sign in with a passkey), set `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS=true`.
+
+Behind a reverse proxy or load balancer, such as one that ends HTTPS, set `TRUSTED_PROXIES` to its addresses (or `*` when the application can only be reached through it). Otherwise links use `http` and every visitor shares the proxy's rate limits.
 
 No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`: it truncates the users and roles tables. Instead, register your account, then make it an administrator:
 
@@ -177,10 +214,13 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - Language files moved from `resources/lang` to `lang`.
 - The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
 - Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
+- Sign-in is processed by [Laravel Fortify](https://laravel.com/docs/13.x/fortify), and `laravel/ui` is gone. Addresses, route names and sign-in rules are unchanged. Run `php artisan migrate`: it adds the two-factor columns to `users` and the `passkeys` table. Custom code that used traits of `laravel/ui` (`AuthenticatesUsers` and others) needs its own code; see `app/Http/Controllers/Auth`.
+- Roles can have permissions. Run `php artisan migrate`; existing roles keep what they could do (nothing but the administrator's access), and the admin screens now ask for their permission, so a custom role that had access through the code of the old `BackendPolicy` needs `admin.access`. Your own admin routes should ask for a permission too.
 - The license screen moved from `/admin/permissions` to `/admin/membership`, with route names `admin.membership` and `admin.membership.repeat`.
 - `to_js()`, `@tojs` and the `ToJs` facade are gone, and so is `window.Laravel`. Use Laravel's `@js` or `Js::from()`.
 - `creativeorange/gravatar` is gone, with `gravatar()` and the `Gravatar` facade. Use `$user->getGravatar()`; `config/gravatar.php` still applies.
 - The repository classes in `app/Repositories` and `GeneralException` are gone. Use the models.
+- The steps of the guided tour are no longer in `admin/layouts/admin.blade.php`. Each page gives its own with `<x-tour>`, and the button shows only on pages that do. Run `php artisan migrate`: `users.completed_tours` remembers finished tours.
 - `barryvdh/laravel-ide-helper` is no longer installed. Require it yourself if your editor needs it.
 - New passwords need at least eight characters.
 - The Docker database moved from `./data` to the `db-data` volume. Export the old data and import it.

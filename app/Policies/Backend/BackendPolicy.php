@@ -28,10 +28,6 @@ class BackendPolicy
      */
     public function view(User $user)
     {
-        /**
-         * Add roles, who can view backend
-         * Administrator fill as example
-         */
-        return $user->hasRoles(['administrator']);
+        return $user->hasPermission('admin.access');
     }
 }

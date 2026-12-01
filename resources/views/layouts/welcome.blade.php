@@ -11,6 +11,12 @@
                 @endif
                 <a class="btn btn-primary" href="{{ url('/login') }}">{{ __('views.welcome.login') }}</a>
             @else
+                @hasstack('tour')
+                    <button class="btn btn-ghost guided-tour" type="button">
+                        <x-icon name="tour" />
+                        <span class="tour-label">{{ __('views.welcome.guide') }}</span>
+                    </button>
+                @endif
                 <a class="btn btn-ghost" href="{{ route('account') }}">{{ __('views.account.nav') }}</a>
 
                 @if(auth()->user()->hasRole('administrator'))
@@ -31,5 +37,7 @@
         <footer class="public-credits">
             @include('partials.supporters')
         </footer>
+
+        @stack('tour')
     </div>
 @endsection

@@ -103,6 +103,11 @@
             </div>
         </section>
     </div>
+
+    <x-tour name="dashboard" :steps="[
+        ['element' => '#summary', 'title' => __('views.tour.summary.title'), 'description' => __('views.tour.summary.description')],
+        ['element' => '#log_levels', 'title' => __('views.tour.levels.title'), 'description' => __('views.tour.levels.description')],
+    ]" />
 @endsection
 
 @push('head')

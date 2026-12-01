@@ -2,6 +2,10 @@
 
 @section('title', __('views.auth.login.header'))
 
+@push('head')
+    @vite('resources/js/passkeys.js')
+@endpush
+
 @section('content')
     <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -21,6 +25,12 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block">{{ __('views.auth.login.action_0') }}</button>
     </form>
+
+    {{-- Shown by resources/js/passkeys.js when the browser supports passkeys. --}}
+    <div class="auth-passkey" hidden>
+        <button type="button" class="btn btn-outline btn-block" data-passkey-login data-error="{{ __('views.auth.login.passkey_error') }}">{{ __('views.auth.login.passkey') }}</button>
+        <div class="form-error" role="alert" data-passkey-error hidden></div>
+    </div>
 
     @php($socialProviders = \App\Http\Controllers\Auth\SocialLoginController::configuredProviders())
 
