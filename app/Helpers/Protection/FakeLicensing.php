@@ -50,6 +50,11 @@ class FakeLicensing extends NetLicensing
         return [$validations, Carbon::now()->addMinutes((int) config('protection.fake.ttl', 5))];
     }
 
+    public function plans(): array
+    {
+        return (array) config('protection.fake.plans');
+    }
+
     public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
     {
         return new ProtectionShopToken(['shop_url' => config('protection.fake.shop_url') ?: route('protection.membership')]);

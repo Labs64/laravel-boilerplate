@@ -35,6 +35,11 @@ return [
         'shop_url' => env('NETLICENSING_FAKE_SHOP_URL'),
         // Minutes an answer is kept, as NetLicensing's "ttl".
         'ttl' => 5,
+        // The plans the membership page lists.
+        'plans' => [
+            ['name' => 'Monthly', 'price' => 9, 'currency' => 'EUR'],
+            ['name' => 'Yearly', 'price' => 90, 'currency' => 'EUR'],
+        ],
     ],
 
     'connection' => [
@@ -79,6 +84,15 @@ return [
      * Skip validation if user has one of the role(-s)
      */
     'except_roles' => ['administrator'],
+
+    /**
+     * The plans the membership page lists, written by hand:
+     * [['name' => 'Gold', 'description' => '...', 'price' => 49, 'currency' => 'EUR']].
+     * When empty, they are read from the license templates of the membership
+     * module, which needs an API key whose role may read them (the demo key
+     * may not: the page then says so).
+     */
+    'plans' => [],
 
     'membership' => [
         'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER'),

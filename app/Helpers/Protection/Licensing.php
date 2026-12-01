@@ -14,5 +14,13 @@ interface Licensing
     /** The answer for the user: the stored one until it expires, or a fresh one when asked. */
     public function validate(User $user, bool $fresh = false);
 
+    /**
+     * The plans on offer: name, price, currency and, when there is one, a description.
+     * Fails with the service's error when it does not let this key read them.
+     *
+     * @return list<array{name: string, price: float|int|null, currency: string|null, description?: string}>
+     */
+    public function plans(): array;
+
     public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null);
 }

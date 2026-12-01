@@ -8,6 +8,7 @@ use App\Models\Protection\ProtectionValidation;
 use Carbon\Carbon;
 use NetLicensing\Context;
 use NetLicensing\LicenseeService;
+use NetLicensing\LicenseTemplateService;
 use NetLicensing\Token;
 use NetLicensing\TokenService;
 use NetLicensing\ValidationParameters;
@@ -78,6 +79,21 @@ class NetLicensing implements Licensing
         }
 
         return [$validations, new Carbon($validationResult->getTtl()->format(DATE_ISO8601))];
+    }
+
+    public function plans(): array
+    {
+        $templates = LicenseTemplateService::getList($this->context(), 'productModuleNumber='.config('protection.membership.product_module_number'));
+
+        return collect($templates->getContent())
+            ->filter(fn ($template) => $template->active !== false)
+            ->map(fn ($template) => [
+                'name' => (string) $template->name,
+                'price' => $template->price,
+                'currency' => $template->currency,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

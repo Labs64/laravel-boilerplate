@@ -169,6 +169,7 @@ Route::name('protection.')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::get('membership/access-denied', [MembershipController::class, 'failed'])->name('membership.failed');
+        Route::post('membership/check', [MembershipController::class, 'check'])->middleware('throttle:6,1')->name('membership.check');
         Route::get('membership/clear-cache', [MembershipController::class, 'clearValidationCache'])->name('membership.clear_validation_cache');
     });
 });
