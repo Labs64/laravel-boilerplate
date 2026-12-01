@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,6 +55,9 @@ Route::get('social/login/{provider}', [SocialLoginController::class, 'login'])
  * The signed-in user's own account
  */
 Route::middleware('auth')->group(function () {
+    // Guided tours: a page's tour is finished once, per user.
+    Route::post('tours/{tour}', TourController::class)->where('tour', '[a-z][a-z0-9-]{0,39}')->name('tours.complete');
+
     Route::get('account', [AccountController::class, 'show'])->name('account');
     Route::put('account', [AccountController::class, 'update'])->name('account.update');
     Route::put('account/password', [AccountController::class, 'updatePassword'])->name('account.password');

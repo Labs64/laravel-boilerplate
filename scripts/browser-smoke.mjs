@@ -85,10 +85,41 @@ await check('sidebar collapses', async () => {
     await page.click('.sidebar-toggle');
 });
 
-await check('guided tour opens', async () => {
+await check('guided tour opens, and finishing it is remembered', async () => {
     await page.click('.guided-tour');
     await page.locator('.gc-tooltip').first().waitFor();
+
+    // Walk to the last step: stopping there counts as finishing.
+    const steps = await page.evaluate(() => JSON.parse(document.getElementById('guided-tour-steps').dataset.steps)
+        .filter((step) => !step.element || document.querySelector(step.element)).length);
+
+    for (let step = 1; step < steps; step++) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(400);
+    }
+
+    // The tour finishes only once it has settled on its last step.
+    await page.waitForTimeout(600);
+    await Promise.all([
+        page.waitForResponse((response) => response.url().includes('/tours/')).then((response) => expect(response.status() === 204, `the tour was answered with ${response.status()}`)),
+        page.keyboard.press('Escape'),
+    ]);
+    expect(await page.locator('.guided-tour[data-new]').count() === 0, 'the tour is still marked as new');
+
+    await visit('/admin');
+    expect(await page.locator('#guided-tour-steps[data-completed]').count() === 1, 'the finished tour was not remembered');
+});
+
+await check('each page has its own tour', async () => {
+    await visit('/admin/users');
+    await page.click('.guided-tour');
+    await page.locator('.gc-tooltip').first().waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('.gc-tooltip', { hasText: 'Find users' }).waitFor();
     await page.keyboard.press('Escape');
+
+    await visit('/admin/membership');
+    expect(await page.locator('.guided-tour').count() === 0, 'a page without a tour offers one');
 });
 
 await check('command palette finds a page and opens it', async () => {
@@ -173,6 +204,13 @@ await check('account page saves a new name', async () => {
     await page.fill('input[name="name"]', original);
     await page.click('form[action$="/account"] button[type="submit"]');
     await page.getByText('Your profile has been saved.').waitFor();
+});
+
+await check('the account page has a tour', async () => {
+    await visit('/account');
+    await page.click('.guided-tour');
+    await page.locator('.gc-tooltip').first().waitFor();
+    await page.keyboard.press('Escape');
 });
 
 await check('deleting the account asks first', async () => {

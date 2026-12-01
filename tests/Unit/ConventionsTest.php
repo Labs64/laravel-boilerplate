@@ -16,7 +16,7 @@ class ConventionsTest extends TestCase
 {
     /** Files that print unescaped HTML, with the number of places. Check new ones carefully. */
     private const RAW_OUTPUT = [
-        'resources/views/admin/layouts/admin.blade.php' => 2,
+        'resources/views/admin/layouts/admin.blade.php' => 1,
         'resources/views/admin/sections/header.blade.php' => 1,
         'resources/views/auth/layouts/auth.blade.php' => 1,
         'resources/views/components/icon.blade.php' => 1,

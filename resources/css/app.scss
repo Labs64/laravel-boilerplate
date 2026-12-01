@@ -73,6 +73,19 @@
     }
 }
 
+// The tour of this page has not been finished yet.
+.guided-tour[data-new] { position: relative; }
+.guided-tour[data-new]::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary, #0f7d68);
+}
+
 @media (max-width: 640px) {
     .user-menu .user-name,
     .tour-label { display: none; }

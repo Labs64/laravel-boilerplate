@@ -15,10 +15,12 @@
     </button>
 
     <div class="topbar-right">
-        <button class="btn btn-ghost guided-tour" type="button">
-            <x-icon name="tour" />
-            <span class="tour-label">{{ __('views.welcome.guide') }}</span>
-        </button>
+        @hasstack('tour')
+            <button class="btn btn-ghost guided-tour" type="button">
+                <x-icon name="tour" />
+                <span class="tour-label">{{ __('views.welcome.guide') }}</span>
+            </button>
+        @endif
 
         <button class="tb-btn theme-toggle" type="button" aria-label="{{ __('views.backend.section.header.toggle_theme') }}" title="{{ __('views.backend.section.header.toggle_theme') }}" aria-pressed="false">
             <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>

@@ -33,6 +33,7 @@ use Kyslik\ColumnSortable\Sortable;
  * @property string $confirmation_code
  * @property bool $confirmed
  * @property bool $email_is_placeholder
+ * @property list<string>|null $completed_tours
  * @property string $remember_token
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -100,7 +101,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['last_login' => 'datetime', 'email_is_placeholder' => 'boolean'];
+        return ['last_login' => 'datetime', 'email_is_placeholder' => 'boolean', 'completed_tours' => 'array'];
     }
 
     protected static function booted(): void
@@ -117,6 +118,32 @@ class User extends Authenticatable
                 $user->email_is_placeholder = false;
             }
         });
+    }
+
+    /** The most guided tours remembered for one user. */
+    public const MAX_TOURS = 50;
+
+    public function hasCompletedTour(string $tour): bool
+    {
+        return in_array($tour, $this->completed_tours ?? [], true);
+    }
+
+    /**
+     * Remembers a finished tour without touching "updated_at", which
+     * administrators read as the time the account was last changed.
+     */
+    public function completeTour(string $tour): void
+    {
+        $tours = $this->completed_tours ?? [];
+
+        if (in_array($tour, $tours, true) || count($tours) >= self::MAX_TOURS) {
+            return;
+        }
+
+        $tours[] = $tour;
+
+        $this->newQuery()->whereKey($this->getKey())->toBase()->update(['completed_tours' => json_encode($tours)]);
+        $this->setAttribute('completed_tours', $tours)->syncOriginalAttribute('completed_tours');
     }
 
     /**

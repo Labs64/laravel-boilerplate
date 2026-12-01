@@ -6,7 +6,7 @@
     <div class="account">
         <h1>{{ __('views.account.header') }}</h1>
 
-        <div class="card public-panel">
+        <div class="card public-panel" id="account-profile">
             <h2>{{ __('views.account.profile.header') }}</h2>
             <form method="POST" action="{{ route('account.update') }}">
                 @csrf
@@ -24,7 +24,7 @@
             </form>
         </div>
 
-        <div class="card public-panel">
+        <div class="card public-panel" id="account-password">
             <h2>{{ __('views.account.password.header') }}</h2>
             <form method="POST" action="{{ route('account.password') }}">
                 @csrf
@@ -85,7 +85,7 @@
             </div>
         @endif
 
-        <div class="card public-panel">
+        <div class="card public-panel" id="account-delete">
             <h2>{{ __('views.account.delete.header') }}</h2>
             <p>{{ __('views.account.delete.warning') }}</p>
             @if($confirmProviders && ! $identityConfirmed)
@@ -115,6 +115,12 @@
             @endif
         </div>
     </div>
+
+    <x-tour name="account" :steps="[
+        ['element' => '#account-profile', 'title' => __('views.tour.account.profile.title'), 'description' => __('views.tour.account.profile.description')],
+        ['element' => '#account-password', 'title' => __('views.tour.account.password.title'), 'description' => __('views.tour.account.password.description')],
+        ['element' => '#account-delete', 'title' => __('views.tour.account.delete.title'), 'description' => __('views.tour.account.delete.description')],
+    ]" />
 @endsection
 
 @push('head')

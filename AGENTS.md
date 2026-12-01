@@ -43,6 +43,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
+| Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
 | Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
 | Interface texts | `lang/en.json`, `lang/en` |

@@ -66,4 +66,10 @@
         </div>
         {{ $users->appends(request()->except('page'))->links() }}
     </div>
+
+    <x-tour name="users" :steps="[
+        ['element' => '.list-search', 'title' => __('views.tour.users.search.title'), 'description' => __('views.tour.users.search.description')],
+        ['element' => '.table-tools .btn-primary', 'title' => __('views.tour.users.add.title'), 'description' => __('views.tour.users.add.description')],
+        ['element' => '.table-responsive', 'title' => __('views.tour.users.list.title'), 'description' => __('views.tour.users.list.description')],
+    ]" />
 @endsection

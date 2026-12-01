@@ -18,7 +18,7 @@ A starter project for Laravel applications and their portal. Sign-in, account pa
 | **Accounts** | Registration with email confirmation, password reset, social login, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
 | **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
-| **Guided tours** | Built into the interface with [GuideChimp](https://www.labs64.com/guidechimp/) |
+| **Guided tours** | Built into the interface, with steps for each page and the finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Translations, meta tags, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
 | **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
@@ -117,6 +117,7 @@ Then open <http://localhost:8080>.
 | Styles and scripts | `resources/css`, `resources/js` |
 | Interface texts and languages | `lang/`, then list extra languages in `APP_ADDITIONAL_LOCALES` |
 | Middleware and error handling | `bootstrap/app.php` |
+| The guided tour of a page | `<x-tour>` in the page, see below |
 
 ### Add a CRUD screen
 
@@ -136,6 +137,18 @@ Route::gentelella('admin/products', \App\Http\Controllers\Admin\ProductControlle
 It is available to administrators only. Adjust columns, fields and validation in the generated controller, then add it to `config/menu.php`. [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
 
 Two limits of that package: some table texts are English only, and CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text.
+
+### Add a guided tour to a page
+
+Put `<x-tour>` in the content of the page. The button that starts it appears in the top bar, and the first and last step are the same on every page:
+
+```blade
+<x-tour name="products" :steps="[
+    ['element' => '.list-search', 'title' => __('views.tour.products.search.title'), 'description' => __('views.tour.products.search.description')],
+]" />
+```
+
+`name` is a short lower-case word. It is stored in `users.completed_tours` when the user finishes the tour, and a dot on the button shows a tour they have not finished. Steps whose element is missing are skipped.
 
 ### Protect content with a license
 
@@ -192,6 +205,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - `to_js()`, `@tojs` and the `ToJs` facade are gone, and so is `window.Laravel`. Use Laravel's `@js` or `Js::from()`.
 - `creativeorange/gravatar` is gone, with `gravatar()` and the `Gravatar` facade. Use `$user->getGravatar()`; `config/gravatar.php` still applies.
 - The repository classes in `app/Repositories` and `GeneralException` are gone. Use the models.
+- The steps of the guided tour are no longer in `admin/layouts/admin.blade.php`. Each page gives its own with `<x-tour>`, and the button shows only on pages that do. Run `php artisan migrate`: `users.completed_tours` remembers finished tours.
 - `barryvdh/laravel-ide-helper` is no longer installed. Require it yourself if your editor needs it.
 - New passwords need at least eight characters.
 - The Docker database moved from `./data` to the `db-data` volume. Export the old data and import it.
