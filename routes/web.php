@@ -65,6 +65,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('account/social/{provider}', [AccountController::class, 'unlinkProvider'])
         ->whereIn('provider', SocialLoginController::PROVIDERS)
         ->name('account.social.unlink');
+    Route::post('account/confirm/{provider}', [AccountController::class, 'confirmIdentity'])
+        ->whereIn('provider', SocialLoginController::PROVIDERS)
+        ->name('account.confirm');
     Route::delete('account/sessions/{session}', [AccountController::class, 'destroySession'])->name('account.sessions.destroy');
 });
 

@@ -27,8 +27,9 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
-        Schema::dropIfExists('sessions');
-    }
+    /**
+     * Leaves the table: up() may have found it there, with people signed in,
+     * and the database session driver stops working without it.
+     */
+    public function down(): void {}
 };

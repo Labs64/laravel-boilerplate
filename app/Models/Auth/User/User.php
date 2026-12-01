@@ -32,6 +32,7 @@ use Kyslik\ColumnSortable\Sortable;
  * @property bool $active
  * @property string $confirmation_code
  * @property bool $confirmed
+ * @property bool $email_is_placeholder
  * @property string $remember_token
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -99,7 +100,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['last_login' => 'datetime'];
+        return ['last_login' => 'datetime', 'email_is_placeholder' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -108,6 +109,12 @@ class User extends Authenticatable
         static::saving(function (User $user) {
             if ($user->isDirty('password')) {
                 $user->remember_token = Str::random(60);
+            }
+        });
+
+        static::updating(function (User $user) {
+            if ($user->isDirty('email')) {
+                $user->email_is_placeholder = false;
             }
         });
     }

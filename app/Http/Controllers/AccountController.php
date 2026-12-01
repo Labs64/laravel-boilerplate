@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Auth\SocialLoginController;
-use App\Models\Auth\User\SocialAccount;
+use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Database\Query\Builder;
@@ -19,6 +19,11 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
+    /** Session key of a recent identity check at a social provider. */
+    public const CONFIRMATION = 'identity_confirmed';
+
+    private const CONFIRMATION_MINUTES = 5;
+
     public function show(Request $request): View
     {
         /** @var User $user */
@@ -32,6 +37,8 @@ class AccountController extends Controller
             // A linked provider stays listed, so it can be unlinked after its credentials are gone.
             'providers' => $user->providers->pluck('provider')->merge($configured)->unique()->sort()->values(),
             'sessions' => $this->sessions($request),
+            'confirmProviders' => $this->confirmationProviders($user),
+            'identityConfirmed' => $this->hasConfirmedIdentity($request, $user),
         ]);
     }
 
@@ -96,17 +103,35 @@ class AccountController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate(['password' => ['required', 'current_password']]);
-
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->hasRole('administrator') && ! $this->hasAnotherAdministrator($user)) {
+        if (! $this->hasConfirmedIdentity($request, $user)) {
+            $request->validate(['password' => ['required', 'current_password']]);
+        }
+
+        // Read before the transaction: its first query has to be the lock.
+        $isAdministrator = $user->hasRole('administrator');
+
+        $deleted = DB::transaction(function () use ($user, $isAdministrator): bool {
+            if ($isAdministrator) {
+                // Administrators leave one at a time. Without the lock, two of
+                // them could each count on the other and both delete themselves.
+                Role::whereName('administrator')->lockForUpdate()->first();
+
+                if (! $this->hasAnotherAdministrator($user)) {
+                    return false;
+                }
+            }
+
+            return (bool) $user->delete();
+        });
+
+        if (! $deleted) {
             return back()->withErrors(['password' => __('views.account.delete.last_admin')]);
         }
 
         Auth::logout();
-        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -114,11 +139,28 @@ class AccountController extends Controller
         return redirect('/')->with('status', __('views.account.delete.done'));
     }
 
+    /**
+     * Send a user without a password they know to a provider, to prove who they are.
+     */
+    public function confirmIdentity(Request $request, string $provider): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless(in_array($provider, $this->confirmationProviders($user), true), 404);
+
+        session()->forget('social_link');
+        session(['social_confirm' => $provider]);
+
+        return redirect()->route('social.redirect', [$provider]);
+    }
+
     public function linkProvider(string $provider): RedirectResponse
     {
         abort_unless(in_array($provider, SocialLoginController::configuredProviders(), true), 404);
 
         // The provider round trip returns to the sign-in callback, which reads this.
+        session()->forget('social_confirm');
         session(['social_link' => true]);
 
         return redirect()->route('social.redirect', [$provider]);
@@ -129,10 +171,8 @@ class AccountController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        // An address made up for a provider that sent none can receive no mail,
-        // so that provider is the only sure way back into the account.
-        if ($user->providers->contains(fn (SocialAccount $account) => $account->provider === $provider
-            && $user->email === "{$account->provider_id}@{$provider}.com")) {
+        // No mail reaches a made-up address, so a provider is the only way back in.
+        if ($user->email_is_placeholder && array_diff($this->usableProviders($user), [$provider]) === []) {
             return back()->withErrors(['social' => __('views.account.social.needed')]);
         }
 
@@ -177,6 +217,40 @@ class AccountController extends Controller
             ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime'))->timestamp)
             ->orderByDesc('last_activity')
             ->get();
+    }
+
+    /**
+     * Linked providers that can still sign the user in.
+     *
+     * @return list<string>
+     */
+    private function usableProviders(User $user): array
+    {
+        return array_values(array_intersect(
+            SocialLoginController::configuredProviders(),
+            $user->providers->pluck('provider')->all(),
+        ));
+    }
+
+    /**
+     * Providers that may confirm the user's identity instead of a password.
+     * Only for accounts whose password can neither be known nor reset.
+     *
+     * @return list<string>
+     */
+    private function confirmationProviders(User $user): array
+    {
+        return $user->email_is_placeholder ? $this->usableProviders($user) : [];
+    }
+
+    private function hasConfirmedIdentity(Request $request, User $user): bool
+    {
+        $confirmation = $request->session()->get(self::CONFIRMATION);
+
+        return $user->email_is_placeholder
+            && is_array($confirmation)
+            && $confirmation['user'] === $user->id
+            && $confirmation['at'] >= now()->subMinutes(self::CONFIRMATION_MINUTES)->timestamp;
     }
 
     private function sessionQuery(User $user): Builder

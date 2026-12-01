@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
@@ -318,8 +320,8 @@ class AccountTest extends TestCase
 
     public function test_the_only_way_into_an_account_without_an_address_cannot_be_unlinked(): void
     {
-        $user = $this->createUser(['email' => '12345@facebook.com']);
-        $user->providers()->create(['provider' => 'facebook', 'provider_id' => '12345', 'token' => 'old']);
+        $this->configureProviders('facebook');
+        $user = $this->createUserWithoutAddress();
 
         $this->actingAs($user)
             ->delete('/account/social/facebook')
@@ -328,17 +330,161 @@ class AccountTest extends TestCase
         $this->assertSame(1, $user->providers()->count());
     }
 
-    public function test_an_account_without_an_address_unlinks_a_provider_while_another_remains(): void
+    public function test_an_account_without_an_address_can_give_up_each_provider_but_the_last_usable_one(): void
     {
-        $user = $this->createUser(['email' => '12345@facebook.com']);
-        $user->providers()->create(['provider' => 'facebook', 'provider_id' => '12345', 'token' => 'old']);
+        $this->configureProviders('facebook', 'github');
+        $user = $this->createUserWithoutAddress();
         $user->providers()->create(['provider' => 'github', 'provider_id' => '999', 'token' => 'old']);
 
-        $this->actingAs($user)
-            ->delete('/account/social/github')
-            ->assertSessionHasNoErrors();
+        // The provider the address was made from is as replaceable as any other.
+        $this->actingAs($user)->delete('/account/social/facebook')->assertSessionHasNoErrors();
+        $this->actingAs($user->fresh())->delete('/account/social/github')->assertSessionHasErrors(['social']);
 
-        $this->assertSame(['facebook'], $user->providers()->pluck('provider')->all());
+        $this->assertSame(['github'], $user->providers()->pluck('provider')->all());
+    }
+
+    public function test_a_provider_without_credentials_is_not_another_way_in(): void
+    {
+        $this->configureProviders('facebook');
+        $user = $this->createUserWithoutAddress();
+        $user->providers()->create(['provider' => 'github', 'provider_id' => '999', 'token' => 'old']);
+
+        $this->actingAs($user)->delete('/account/social/facebook')->assertSessionHasErrors(['social']);
+
+        $this->assertSame(2, $user->providers()->count());
+    }
+
+    public function test_a_new_address_replaces_the_placeholder(): void
+    {
+        config(['auth.users.change_email' => true]);
+        Notification::fake();
+        $user = $this->createUserWithoutAddress();
+
+        $this->actingAs($user)->put('/account', ['name' => $user->name, 'email' => 'real@example.com']);
+
+        $this->assertFalse($user->fresh()->email_is_placeholder);
+    }
+
+    public function test_an_account_without_an_address_is_asked_to_confirm_with_its_provider(): void
+    {
+        $this->configureProviders('facebook');
+
+        $this->actingAs($this->createUserWithoutAddress())
+            ->get('/account')
+            ->assertOk()
+            ->assertSee(route('account.confirm', ['facebook']))
+            ->assertDontSee('id="delete_password"', false);
+    }
+
+    public function test_an_account_without_an_address_is_deleted_after_confirming_with_its_provider(): void
+    {
+        $this->configureProviders('facebook');
+        $user = $this->createUserWithoutAddress();
+
+        $this->actingAs($user)
+            ->post('/account/confirm/facebook')
+            ->assertRedirect(route('social.redirect', ['facebook']));
+
+        $this->fakeProviderUser(null, 'facebook');
+        $this->get('/social/login/facebook')->assertRedirect(route('account'));
+        $this->assertNotSoftDeleted($user);
+
+        $this->get('/account')->assertSee(route('account.destroy'))->assertDontSee('id="delete_password"', false);
+        $this->delete('/account')->assertRedirect('/');
+
+        $this->assertSoftDeleted($user);
+    }
+
+    public function test_another_identity_at_the_provider_confirms_nothing(): void
+    {
+        $this->configureProviders('facebook');
+        $user = $this->createUserWithoutAddress('999');
+
+        $this->actingAs($user)->post('/account/confirm/facebook');
+        // The provider answers with identity 12345, which is not the linked one.
+        $this->fakeProviderUser(null, 'facebook');
+
+        $this->get('/social/login/facebook')
+            ->assertRedirect(route('account'))
+            ->assertSessionHasErrors(['social']);
+        $this->delete('/account')->assertSessionHasErrors(['password']);
+
+        $this->assertNotSoftDeleted($user);
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_a_confirmation_expires(): void
+    {
+        $this->configureProviders('facebook');
+        $user = $this->createUserWithoutAddress();
+        $this->actingAs($user)->post('/account/confirm/facebook');
+        $this->fakeProviderUser(null, 'facebook');
+        $this->get('/social/login/facebook');
+
+        $this->travel(6)->minutes();
+        $this->delete('/account')->assertSessionHasErrors(['password']);
+
+        $this->assertNotSoftDeleted($user);
+    }
+
+    public function test_a_confirmation_counts_only_for_the_user_who_gave_it(): void
+    {
+        $user = $this->createUserWithoutAddress();
+
+        $this->actingAs($user)
+            ->withSession(['identity_confirmed' => ['user' => $user->id + 1, 'at' => now()->timestamp]])
+            ->delete('/account')
+            ->assertSessionHasErrors(['password']);
+
+        $this->assertNotSoftDeleted($user);
+    }
+
+    public function test_a_user_with_an_address_confirms_with_their_password_only(): void
+    {
+        $this->configureProviders('facebook');
+        $user = $this->createUser();
+        $user->providers()->create(['provider' => 'facebook', 'provider_id' => '12345', 'token' => 'old']);
+
+        $this->actingAs($user)->post('/account/confirm/facebook')->assertNotFound();
+        $this->withSession(['identity_confirmed' => ['user' => $user->id, 'at' => now()->timestamp]])
+            ->delete('/account')
+            ->assertSessionHasErrors(['password']);
+
+        $this->assertNotSoftDeleted($user);
+    }
+
+    public function test_the_last_administrator_is_checked_again_inside_the_deletion(): void
+    {
+        $admin = $this->createAdmin();
+        $other = $this->createAdmin();
+
+        // The other administrator's deletion finishes just before this one starts to write.
+        Event::listen(TransactionBeginning::class, fn () => DB::table('users')
+            ->where('id', $other->id)
+            ->update(['deleted_at' => now()]));
+
+        $this->actingAs($admin)
+            ->delete('/account', ['password' => 'secret-password'])
+            ->assertSessionHasErrors(['password']);
+
+        $this->assertNotSoftDeleted($admin);
+    }
+
+    private function configureProviders(string ...$providers): void
+    {
+        foreach ($providers as $provider) {
+            config(["services.{$provider}.client_id" => 'id', "services.{$provider}.client_secret" => 'secret']);
+        }
+    }
+
+    /** An account as social sign-up makes it when the provider sends no address. */
+    private function createUserWithoutAddress(string $providerId = '12345'): User
+    {
+        $user = $this->createUser(['email' => "{$providerId}@facebook.com"]);
+        $user->forceFill(['email_is_placeholder' => true])->save();
+        $user->providers()->create(['provider' => 'facebook', 'provider_id' => $providerId, 'token' => 'old']);
+
+        return $user;
     }
 
     private function storeSession(string $id, int $userId, ?int $lastActivity = null): void

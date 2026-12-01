@@ -66,6 +66,7 @@ class SocialLoginTest extends TestCase
 
         $user = User::whereEmail('12345@facebook.com')->firstOrFail();
         $this->assertTrue((bool) $user->confirmed);
+        $this->assertTrue($user->email_is_placeholder);
         $this->assertAuthenticatedAs($user);
     }
 

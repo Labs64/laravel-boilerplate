@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Events\Auth\SocialLogin;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\SocialAccount;
@@ -10,6 +11,7 @@ use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Foundation\Auth\RedirectsUsers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -70,6 +72,10 @@ class SocialLoginController extends Controller
             'active' => true,
         ]);
 
+        if ($data['placeholder'] ?? false) {
+            $user->forceFill(['email_is_placeholder' => true])->save();
+        }
+
         if (config('auth.users.default_role')) {
             $user->roles()->attach(Role::firstOrCreate(['name' => config('auth.users.default_role')]));
         }
@@ -115,6 +121,11 @@ class SocialLoginController extends Controller
 
         /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
         $socialUser = $socialite->user();
+
+        // Started from the account page: prove who is signed in.
+        if (session()->pull('social_confirm') === $provider && auth()->check()) {
+            return $this->confirmCurrentUser($provider, $socialUser);
+        }
 
         // Started from the account page: attach the provider instead of signing in.
         if (session()->pull('social_link') && auth()->check()) {
@@ -168,6 +179,7 @@ class SocialLoginController extends Controller
                 'email' => $email,
                 // A provider that sends no address at all cannot be confirmed by mail.
                 'confirmed' => $this->hasVerifiedEmail($provider, $socialUser) || ! $socialUser->getEmail(),
+                'placeholder' => ! $socialUser->getEmail(),
             ]);
 
             $account->user()->associate($user);
@@ -197,6 +209,26 @@ class SocialLoginController extends Controller
         $this->guard()->login($user);
 
         return $this->sendLoginResponse();
+    }
+
+    /**
+     * Remember that the signed-in user has just shown access to a linked
+     * provider account. This stands in for a password the user does not have.
+     *
+     * @param  \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User  $socialUser
+     */
+    protected function confirmCurrentUser(string $provider, $socialUser): RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        if (! $user->providers()->where('provider', $provider)->where('provider_id', $socialUser->getId())->exists()) {
+            return redirect()->route('account')->withErrors(['social' => __('views.account.social.other_identity')]);
+        }
+
+        session([AccountController::CONFIRMATION => ['user' => $user->id, 'at' => now()->timestamp]]);
+
+        return redirect()->route('account')->with('status', __('views.account.delete.confirmed'));
     }
 
     /**

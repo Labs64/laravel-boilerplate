@@ -51,7 +51,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 ## Behaviour to preserve
 
 - Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on. A social sign-up from a provider that does not vouch for the address stays unconfirmed and gets the confirmation mail; show only providers that have credentials.
-- The account page: a user changes their name, their password (asking for the current one) and linked providers, signs out other devices, and deletes their account. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
+- The account page: a user changes their name, their password (asking for the current one) and linked providers, signs out other devices, and deletes their account. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
 - Admin area: dashboard, users (with restore and invitations), roles, permissions, log viewer.
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.

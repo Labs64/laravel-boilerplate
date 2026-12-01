@@ -88,19 +88,31 @@
         <div class="card public-panel">
             <h2>{{ __('views.account.delete.header') }}</h2>
             <p>{{ __('views.account.delete.warning') }}</p>
-            <form method="POST" action="{{ route('account.destroy') }}"
-                  data-confirm="{{ __('views.account.delete.confirm') }}"
-                  data-confirm-title="{{ __('views.confirm.title') }}"
-                  data-confirm-action="{{ __('views.account.delete.action') }}"
-                  data-confirm-cancel="{{ __('views.admin.users.edit.cancel') }}">
-                @csrf
-                @method('DELETE')
-                <div class="form-group">
-                    <label class="form-label" for="delete_password">{{ __('views.account.delete.password') }}</label>
-                    <input class="form-control" id="delete_password" type="password" name="password" autocomplete="current-password" required>
-                </div>
-                <button class="btn btn-danger" type="submit">{{ __('views.account.delete.action') }}</button>
-            </form>
+            @if($confirmProviders && ! $identityConfirmed)
+                <p>{{ __('views.account.delete.confirm_identity') }}</p>
+                @foreach($confirmProviders as $provider)
+                    <form method="POST" action="{{ route('account.confirm', [$provider]) }}">
+                        @csrf
+                        <button class="btn btn-outline" type="submit">{{ __('views.account.delete.confirm_with', ['provider' => __("views.auth.social.{$provider}")]) }}</button>
+                    </form>
+                @endforeach
+            @else
+                <form method="POST" action="{{ route('account.destroy') }}"
+                      data-confirm="{{ __('views.account.delete.confirm') }}"
+                      data-confirm-title="{{ __('views.confirm.title') }}"
+                      data-confirm-action="{{ __('views.account.delete.action') }}"
+                      data-confirm-cancel="{{ __('views.admin.users.edit.cancel') }}">
+                    @csrf
+                    @method('DELETE')
+                    @unless($identityConfirmed)
+                        <div class="form-group">
+                            <label class="form-label" for="delete_password">{{ __('views.account.delete.password') }}</label>
+                            <input class="form-control" id="delete_password" type="password" name="password" autocomplete="current-password" required>
+                        </div>
+                    @endunless
+                    <button class="btn btn-danger" type="submit">{{ __('views.account.delete.action') }}</button>
+                </form>
+            @endif
         </div>
     </div>
 @endsection
