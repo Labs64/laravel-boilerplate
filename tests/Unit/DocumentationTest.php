@@ -24,9 +24,52 @@ class DocumentationTest extends TestCase
     public function test_artisan_commands_exist(): void
     {
         $commands = $this->named('/php artisan ([a-z][a-z0-9:-]+)/');
+        $known = array_keys(Artisan::all());
+
+        $unknown = array_filter($commands, fn (string $command) => str_ends_with($command, ':')
+            // "php artisan make:" names a family; any command in it will do.
+            ? ! array_filter($known, fn (string $name) => str_starts_with($name, $command))
+            : ! in_array($command, $known, true));
 
         $this->assertNotEmpty($commands);
-        $this->assertSame([], array_values(array_diff($commands, array_keys(Artisan::all()))));
+        $this->assertSame([], array_values($unknown));
+    }
+
+    /**
+     * Boost appends generated guidelines to both agent files and replaces only
+     * that block on update. Our guide lives outside it.
+     */
+    public function test_the_boost_guidelines_keep_our_guide(): void
+    {
+        foreach (['AGENTS.md', 'CLAUDE.md'] as $file) {
+            $contents = File::get(base_path($file));
+
+            $this->assertSame(1, substr_count($contents, '<laravel-boost-guidelines>'), $file);
+            $this->assertSame(1, substr_count($contents, '</laravel-boost-guidelines>'), $file);
+        }
+
+        $this->assertStringStartsWith('@AGENTS.md', File::get(base_path('CLAUDE.md')));
+
+        [$guide] = explode('<laravel-boost-guidelines>', File::get(base_path('AGENTS.md')));
+
+        foreach (['## Commands', '## Behaviour to preserve', '## Security rules', '## Working method', '## Testing', '## Pitfalls'] as $section) {
+            $this->assertStringContainsString($section, $guide);
+        }
+    }
+
+    public function test_the_named_skills_exist(): void
+    {
+        preg_match_all('/`(add-[a-z-]+)`/', File::get(base_path('AGENTS.md')), $matches);
+        $skills = array_unique($matches[1]);
+
+        $this->assertNotEmpty($skills);
+
+        foreach ($skills as $skill) {
+            $file = base_path(".claude/skills/{$skill}/SKILL.md");
+
+            $this->assertFileExists($file);
+            $this->assertStringStartsWith("---\nname: {$skill}\n", File::get($file));
+        }
     }
 
     public function test_composer_and_npm_scripts_exist(): void

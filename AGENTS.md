@@ -17,6 +17,8 @@ Docker is the supported environment. Run PHP, Composer and Node commands in the 
 | Fix code style | `docker compose exec laravel-env composer lint` |
 | Build assets | `docker compose exec laravel-env npm run build` |
 | Browser test of the running app (on the host, needs Node.js and Chrome) | `npm run smoke` |
+| Check an installation | `docker compose exec laravel-env php artisan app:doctor` |
+| Make an administrator | `docker compose exec laravel-env php artisan app:make-admin you@example.com` |
 | Routes | `docker compose exec laravel-env php artisan route:list --except-vendor` |
 
 Without Docker, use the same `composer` and `npm` commands directly. `make clean` deletes the database: ask before running it.
@@ -37,6 +39,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
 | Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
+| A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
@@ -47,8 +50,9 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 
 ## Behaviour to preserve
 
-- Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on.
-- Admin area: dashboard, users (with restore), roles, permissions, log viewer.
+- Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on. A social sign-up from a provider that does not vouch for the address stays unconfirmed and gets the confirmation mail; show only providers that have credentials.
+- The account page: a user changes their name, their password (asking for the current one) and linked providers, signs out other devices, and deletes their account. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
+- Admin area: dashboard, users (with restore and invitations), roles, permissions, log viewer.
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
 
@@ -91,6 +95,8 @@ Commit, push and publish only when asked.
 
 ## Pitfalls
 
+- `AuthenticateSession` in the `web` and `admin` groups signs out sessions whose password hash no longer matches, so tests that switch users call `actingAs()`, which resets that hash (`tests/TestCase.php`). A model hook cycles `remember_token` whenever the password changes.
+- The account page lists devices only with `SESSION_DRIVER=database`; the `sessions` table exists but file sessions stay the default, so the list stays hidden until an installation switches.
 - Every interface text goes through `__()` with a key in `lang` (literal keys are tested).
 - `php artisan db:seed` is a reset, not an install: `database/seeders/Auth/UsersSeeder.php` and `database/seeders/Auth/RolesSeeder.php` truncate the `users` and `roles` tables. `php artisan app:setup` seeds only an empty database. Never run `db:seed` over data you want to keep.
 - Some routes are registered depending on configuration (`auth.users.registration`, `auth.users.confirm_email`), and the membership route reads its module number at that time.
@@ -110,6 +116,12 @@ Commit, push and publish only when asked.
 - Pin actions to a commit with the version in a comment. Dependabot updates both.
 - Releases are made by `.github/workflows/release.yml`. Don't create tags or releases unless asked.
 
+## AI assistance
+
+- Laravel Boost is a development dependency. Its guidelines are generated into the `laravel-boost-guidelines` block at the end of `AGENTS.md` and `CLAUDE.md`, and `boost:update` replaces only that block. Keep this guide above it; `DocumentationTest` checks that it survives.
+- `boost.json` is configuration and stays in the repository. MCP settings are per developer, so they are not committed.
+- Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`. Each ends with the checks to run.
+
 ## Keep in step
 
 - README: commands, settings and behaviour it describes (partly tested).
@@ -117,3 +129,137 @@ Commit, push and publish only when asked.
 - `PRODUCT.md` when the positioning or a product constraint changes.
 - This file, when a convention or location changes (paths and commands are tested).
 - The [wiki](https://github.com/Labs64/laravel-boilerplate/wiki) is a separate repository. Say when it needs an update.
+
+===
+
+<laravel-boost-guidelines>
+=== foundation rules ===
+
+# Laravel Boost Guidelines
+
+## Foundational Context
+
+This application is a Laravel application running on PHP 8.5. Always use the APIs that match the installed major version of each package — do not assume a version.
+
+Before relying on a package's API, confirm its installed version:
+- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
+- JS packages: check `package.json` for the installed versions.
+
+## Conventions
+
+- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
+- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
+- Check for existing components to reuse before writing a new one.
+
+## Verification Scripts
+
+- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+
+## Application Structure & Architecture
+
+- Stick to existing directory structure; don't create new base folders without approval.
+- Do not change the application's dependencies without approval.
+
+## Frontend Bundling
+
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+
+## Documentation Files
+
+- You must only create documentation files if explicitly requested by the user.
+
+=== boost rules ===
+
+# Laravel Boost
+
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+
+## Artisan
+
+- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
+- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
+- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
+
+## Tinker
+
+- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
+- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
+  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
+
+=== php rules ===
+
+# PHP
+
+- Always use curly braces for control structures, even for single-line bodies.
+- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
+- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
+- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
+- Use array shape type definitions in PHPDoc blocks.
+
+=== deployments rules ===
+
+# Deployment
+
+- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
+=== laravel/core rules ===
+
+# Do Things the Laravel Way
+
+- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
+- If you're creating a generic PHP class, use `php artisan make:class`.
+- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+
+### Model Creation
+
+- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
+
+## APIs & Eloquent Resources
+
+- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+
+## URL Generation
+
+- When generating links to other pages, prefer named routes and the `route()` function.
+
+## Testing
+
+- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
+- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
+- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
+
+=== pint/core rules ===
+
+# Laravel Pint Code Formatter
+
+- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
+- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
+
+=== phpunit/core rules ===
+
+# PHPUnit
+
+- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
+- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
+- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+
+## Running Tests
+
+- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
+- Rerun a test after each change to it.
+- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+</laravel-boost-guidelines>

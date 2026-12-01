@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Models\Auth\User\User;
 use App\Policies\Backend\BackendPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewLogViewer', fn (User $user) => $user->hasRole('administrator'));
 
         Route::bind('user_by_code', fn (string $code) => User::where('confirmation_code', $code)->firstOrFail());
+
+        // Sign-in has its own limit in laravel/ui. These cover the other ways in.
+        RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('social', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         // Listeners in app/Listeners are discovered automatically from the
         // type of their handle() argument, so there is nothing to register.

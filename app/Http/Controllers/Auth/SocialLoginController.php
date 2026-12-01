@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
+use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Foundation\Auth\RedirectsUsers;
 use Illuminate\Http\Response;
@@ -21,6 +22,19 @@ class SocialLoginController extends Controller
     use RedirectsUsers;
 
     public const PROVIDERS = ['bitbucket', 'facebook', 'github', 'google', 'linkedin', 'twitter'];
+
+    /**
+     * Providers that have credentials, in the order the sign-in page offers them.
+     *
+     * @return list<string>
+     */
+    public static function configuredProviders(): array
+    {
+        return array_values(array_filter(
+            self::PROVIDERS,
+            fn (string $provider) => config("services.{$provider}.client_id") && config("services.{$provider}.client_secret"),
+        ));
+    }
 
     /**
      * Where to redirect users after registration.
@@ -52,7 +66,7 @@ class SocialLoginController extends Controller
             'email' => $data['email'],
             'password' => bcrypt(Str::random(40)),
             'confirmation_code' => (string) Str::uuid(),
-            'confirmed' => true,
+            'confirmed' => $data['confirmed'] ?? true,
             'active' => true,
         ]);
 
@@ -70,6 +84,8 @@ class SocialLoginController extends Controller
      */
     public function redirect($provider)
     {
+        abort_unless(in_array($provider, self::configuredProviders(), true), 404);
+
         /** @var AbstractProvider|OAuth1Provider $socialite */
         $socialite = Socialite::driver($provider);
 
@@ -100,6 +116,11 @@ class SocialLoginController extends Controller
         /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
         $socialUser = $socialite->user();
 
+        // Started from the account page: attach the provider instead of signing in.
+        if (session()->pull('social_link') && auth()->check()) {
+            return $this->linkCurrentUser($provider, $socialUser);
+        }
+
         $account = SocialAccount::whereProvider($provider)
             ->whereProviderId($socialUser->getId())
             ->first();
@@ -107,13 +128,19 @@ class SocialLoginController extends Controller
         // User email may not provided.
         $email = $socialUser->getEmail() ?: $socialUser->getId().'@'.$provider.'.com';
 
-        $user = $account?->user;
-        $existing = $user ?? User::whereEmail($email)->first();
+        // Deleted accounts are found too: their address is still taken, and
+        // an administrator may restore them.
+        $user = $account ? User::withTrashed()->find($account->user_id) : null;
+        $existing = $user ?? User::withTrashed()->whereEmail($email)->first();
 
         // Matching an address is no proof of owning the account behind it,
         // unless the provider has verified that address.
         if (! $user && $existing && ! $this->hasVerifiedEmail($provider, $socialUser)) {
             return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.social_link')]);
+        }
+
+        if ($existing?->trashed()) {
+            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.deleted')]);
         }
 
         // Refused users are turned away before anything is linked or changed.
@@ -136,10 +163,25 @@ class SocialLoginController extends Controller
                 'avatar' => $socialUser->getAvatar(),
             ]);
 
-            $user = $existing ?? $this->create(['name' => $socialUser->getName(), 'email' => $email]);
+            $user = $existing ?? $this->create([
+                'name' => $socialUser->getName(),
+                'email' => $email,
+                // A provider that sends no address at all cannot be confirmed by mail.
+                'confirmed' => $this->hasVerifiedEmail($provider, $socialUser) || ! $socialUser->getEmail(),
+            ]);
 
             $account->user()->associate($user);
             $account->save();
+        }
+
+        // A new account from a provider that does not vouch for the address
+        // waits for the confirmation mail, like a normal registration.
+        if ($refusal = $user->signInRefusal()) {
+            if ($user->wasRecentlyCreated) {
+                $user->notify(new ConfirmEmail);
+            }
+
+            return redirect(route('login'))->withErrors([app(LoginController::class)->username() => $refusal]);
         }
 
         // disable login with social auth form admin
@@ -155,6 +197,33 @@ class SocialLoginController extends Controller
         $this->guard()->login($user);
 
         return $this->sendLoginResponse();
+    }
+
+    /**
+     * Attach a provider account to the signed-in user.
+     *
+     * @param  \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User  $socialUser
+     */
+    protected function linkCurrentUser(string $provider, $socialUser)
+    {
+        $user = auth()->user();
+
+        $account = SocialAccount::whereProvider($provider)
+            ->whereProviderId($socialUser->getId())
+            ->first();
+
+        if ($account && $account->user_id !== $user->id) {
+            return redirect()->route('account')->withErrors(['social' => __('views.account.social.taken')]);
+        }
+
+        $account ?? $user->providers()->create([
+            'provider' => $provider,
+            'provider_id' => $socialUser->getId(),
+            'token' => $socialUser->token,
+            'avatar' => $socialUser->getAvatar(),
+        ]);
+
+        return redirect()->route('account')->with('status', __('views.account.social.linked'));
     }
 
     /**

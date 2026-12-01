@@ -11,6 +11,8 @@
                 @endif
                 <a class="btn btn-primary" href="{{ url('/login') }}">{{ __('views.welcome.login') }}</a>
             @else
+                <a class="btn btn-ghost" href="{{ route('account') }}">{{ __('views.account.nav') }}</a>
+
                 @if(auth()->user()->hasRole('administrator'))
                     <a class="btn btn-primary" href="{{ url('/admin') }}">{{ __('views.welcome.admin') }}</a>
                 @endif
@@ -22,6 +24,7 @@
         </nav>
 
         <main class="public-main">
+            @include('partials.flash')
             @yield('content')
         </main>
 

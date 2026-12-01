@@ -19,6 +19,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Kyslik\ColumnSortable\Sortable;
 
 /**
@@ -99,6 +100,16 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return ['last_login' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // A new password ends "remember me" cookies that were handed out before.
+        static::saving(function (User $user) {
+            if ($user->isDirty('password')) {
+                $user->remember_token = Str::random(60);
+            }
+        });
     }
 
     /**

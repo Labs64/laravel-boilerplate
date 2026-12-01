@@ -22,11 +22,16 @@
         <button type="submit" class="btn btn-primary btn-block">{{ __('views.auth.login.action_0') }}</button>
     </form>
 
-    <div class="auth-divider">{{ __('views.auth.login.message_0') }}</div>
-    <div class="social-buttons">
-        <a class="btn btn-outline" href="{{ route('social.redirect', ['facebook']) }}">Facebook</a>
-        <a class="btn btn-outline" href="{{ route('social.redirect', ['twitter']) }}">Twitter</a>
-    </div>
+    @php($socialProviders = \App\Http\Controllers\Auth\SocialLoginController::configuredProviders())
+
+    @if($socialProviders)
+        <div class="auth-divider">{{ __('views.auth.login.message_0') }}</div>
+        <div class="social-buttons">
+            @foreach($socialProviders as $provider)
+                <a class="btn btn-outline" href="{{ route('social.redirect', [$provider]) }}">{{ __("views.auth.social.{$provider}") }}</a>
+            @endforeach
+        </div>
+    @endif
 
     @if(config('auth.users.registration'))
         <div class="auth-footer">

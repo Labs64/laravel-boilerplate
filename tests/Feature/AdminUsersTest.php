@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
+use App\Notifications\Auth\InviteUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
 
@@ -20,6 +22,71 @@ class AdminUsersTest extends TestCase
         parent::setUp();
         $this->admin = $this->createAdmin(['name' => 'Admin', 'email' => 'm@example.com']);
         $this->actingAs($this->admin);
+    }
+
+    public function test_an_administrator_creates_and_invites_a_user(): void
+    {
+        Notification::fake();
+
+        $this->post('/admin/users', ['name' => 'New Person', 'email' => 'new@example.com'])
+            ->assertRedirect(route('admin.users'));
+
+        $user = User::whereEmail('new@example.com')->firstOrFail();
+        $this->assertTrue((bool) $user->confirmed);
+        $this->assertTrue($user->hasRole(config('auth.users.default_role')));
+        Notification::assertSentTo($user, InviteUser::class);
+    }
+
+    public function test_an_invited_user_chooses_their_own_password(): void
+    {
+        Notification::fake();
+        $this->post('/admin/users', ['name' => 'New Person', 'email' => 'new@example.com']);
+        $user = User::whereEmail('new@example.com')->firstOrFail();
+
+        // The link exactly as the invitation mail carries it.
+        $link = Notification::sent($user, InviteUser::class)->sole()->toMail($user)->actionUrl;
+        $token = basename(parse_url($link, PHP_URL_PATH));
+        auth()->logout();
+
+        $this->get($link)->assertOk();
+        $this->post('/password/reset', [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'chosen-by-the-user',
+            'password_confirmation' => 'chosen-by-the-user',
+        ])->assertRedirect('/');
+
+        $this->assertTrue(Hash::check('chosen-by-the-user', $user->fresh()->password));
+    }
+
+    public function test_the_invitation_says_when_its_link_expires_and_how_to_get_another(): void
+    {
+        config(['auth.passwords.users.expire' => 45]);
+        $user = $this->createUser();
+
+        $mail = (string) (new InviteUser)->toMail($user)->render();
+
+        $this->assertStringContainsString('45 minutes', $mail);
+        $this->assertStringContainsString(route('password.request'), $mail);
+    }
+
+    public function test_the_page_that_adds_a_user_shows_where_it_belongs(): void
+    {
+        $this->get('/admin/users/create')
+            ->assertOk()
+            ->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('href="'.route('account').'"', false);
+    }
+
+    public function test_an_address_that_already_has_an_account_is_not_invited_again(): void
+    {
+        Notification::fake();
+        $this->createUser(['email' => 'taken@example.com']);
+
+        $this->post('/admin/users', ['name' => 'Someone', 'email' => 'taken@example.com'])
+            ->assertSessionHasErrors(['email']);
+
+        Notification::assertNothingSent();
     }
 
     private function form(User $user, array $overrides = []): array

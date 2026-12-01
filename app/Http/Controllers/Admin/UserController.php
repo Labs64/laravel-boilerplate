@@ -6,10 +6,13 @@ use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
+use App\Notifications\Auth\InviteUser;
 use App\Repositories\Access\User\EloquentUserRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -29,6 +32,39 @@ class UserController extends Controller
         return view('admin.users.restore', [
             'users' => User::onlyTrashed()->with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.users.create');
+    }
+
+    /**
+     * Create an account and invite it to choose its own password.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => bcrypt(Str::random(40)),
+            'confirmation_code' => (string) Str::uuid(),
+            'confirmed' => true,
+            'active' => true,
+        ]);
+
+        if (config('auth.users.default_role')) {
+            $user->roles()->attach(Role::firstOrCreate(['name' => config('auth.users.default_role')]));
+        }
+
+        $user->notify(new InviteUser);
+
+        return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.create.created', ['email' => $user->email]));
     }
 
     public function restoreUser(int $id): RedirectResponse
@@ -84,6 +120,12 @@ class UserController extends Controller
         }
 
         $user->save();
+
+        // Keeps this session when administrators change their own password:
+        // AuthenticateSession stores the hash of the signed-in user.
+        if ($user->is($request->user())) {
+            Auth::setUser($user);
+        }
 
         if ($request->has('roles')) {
             $user->roles()->sync(array_filter($request->input('roles', [])));

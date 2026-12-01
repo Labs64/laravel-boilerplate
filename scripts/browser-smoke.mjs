@@ -162,10 +162,33 @@ await check('confirming deletes the role', async () => {
     expect(!(await row().count()), 'the role is still listed');
 });
 
+await check('account page saves a new name', async () => {
+    await visit('/account');
+    const original = await page.inputValue('input[name="name"]');
+    await page.fill('input[name="name"]', 'Smoke Name');
+    await page.click('form[action$="/account"] button[type="submit"]');
+    await page.getByText('Your profile has been saved.').waitFor();
+    expect((await page.inputValue('input[name="name"]')) === 'Smoke Name', 'the new name is not shown');
+
+    await page.fill('input[name="name"]', original);
+    await page.click('form[action$="/account"] button[type="submit"]');
+    await page.getByText('Your profile has been saved.').waitFor();
+});
+
+await check('deleting the account asks first', async () => {
+    await visit('/account');
+    // A wrong password, so nothing is deleted even if no question is asked.
+    await page.fill('#delete_password', 'not-the-password');
+    await page.click('form[data-confirm] button[type="submit"]');
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    expect(new URL(page.url()).pathname.endsWith('/account'), 'the account page was left');
+});
+
 await check('every admin page fits a phone screen', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
 
-    for (const path of ['/', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions']) {
+    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions']) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow <= 0, `${path} is ${overflow}px too wide`);

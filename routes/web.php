@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
@@ -23,11 +24,13 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 if (config('auth.users.registration')) {
     Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('register', [RegisterController::class, 'register']);
+    Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:registration');
 }
 
 Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])
+    ->middleware('throttle:password-reset')
+    ->name('password.email');
 Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
 Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
@@ -40,10 +43,30 @@ if (config('auth.users.confirm_email')) {
 
 Route::get('social/redirect/{provider}', [SocialLoginController::class, 'redirect'])
     ->whereIn('provider', SocialLoginController::PROVIDERS)
+    ->middleware('throttle:social')
     ->name('social.redirect');
 Route::get('social/login/{provider}', [SocialLoginController::class, 'login'])
     ->whereIn('provider', SocialLoginController::PROVIDERS)
+    ->middleware('throttle:social')
     ->name('social.login');
+
+/*
+ * The signed-in user's own account
+ */
+Route::middleware('auth')->group(function () {
+    Route::get('account', [AccountController::class, 'show'])->name('account');
+    Route::put('account', [AccountController::class, 'update'])->name('account.update');
+    Route::put('account/password', [AccountController::class, 'updatePassword'])->name('account.password');
+    Route::delete('account', [AccountController::class, 'destroy'])->name('account.destroy');
+
+    Route::get('account/social/{provider}', [AccountController::class, 'linkProvider'])
+        ->whereIn('provider', SocialLoginController::PROVIDERS)
+        ->name('account.social.link');
+    Route::delete('account/social/{provider}', [AccountController::class, 'unlinkProvider'])
+        ->whereIn('provider', SocialLoginController::PROVIDERS)
+        ->name('account.social.unlink');
+    Route::delete('account/sessions/{session}', [AccountController::class, 'destroySession'])->name('account.sessions.destroy');
+});
 
 /*
  * Administration
@@ -55,6 +78,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     Route::get('users', [UserController::class, 'index'])->name('users');
     Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
+    Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
     Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
