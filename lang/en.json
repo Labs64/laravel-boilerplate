@@ -100,7 +100,7 @@
   "views.account.sessions.device": ":address, last active :time.",
   "views.account.sessions.sign_out": "Sign out",
   "views.account.sessions.removed": "The device has been signed out.",
-  "auth.two_factor_required": "Administrators must set up two-factor authentication or a passkey first.",
+  "auth.two_factor_required": "Turn on two-factor authentication to use the admin area, or sign out and sign in with a passkey.",
   "The provided two factor authentication code was invalid.": "The provided code was not valid.",
   "The provided two factor recovery code was invalid.": "The provided recovery code was not valid.",
   "views.auth.login.passkey": "Sign in with a passkey",

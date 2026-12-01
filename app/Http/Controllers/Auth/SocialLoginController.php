@@ -9,6 +9,7 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
+use App\Support\TwoFactorChallenge;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -202,6 +203,11 @@ class SocialLoginController extends Controller
 
         // fire social login event
         event(new SocialLogin($user, $provider, $socialite));
+
+        // A user with two-factor authentication gives the code as well.
+        if ($challenge = TwoFactorChallenge::for(request(), $user)) {
+            return $challenge;
+        }
 
         $this->guard()->login($user);
 

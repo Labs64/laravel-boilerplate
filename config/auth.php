@@ -144,8 +144,9 @@ return [
      */
     'two_factor' => [
         /*
-         * Administrators may use the admin area only after they set up a second
-         * factor: an authenticator app or a passkey. Off by default.
+         * Whoever may enter the admin area does so only with a second factor:
+         * two-factor authentication turned on (every password sign-in then asks
+         * for a code), or a session signed in with a passkey. Off by default.
          */
         'require_for_administrators' => (bool) env('REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS', false),
     ],

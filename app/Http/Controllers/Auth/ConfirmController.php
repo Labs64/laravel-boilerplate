@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
+use App\Support\TwoFactorChallenge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
@@ -37,6 +38,10 @@ class ConfirmController extends Controller
 
         if ($refusal = $user->signInRefusal()) {
             return redirect(route('login'))->withErrors(['email' => $refusal]);
+        }
+
+        if ($challenge = TwoFactorChallenge::for(request(), $user)) {
+            return $challenge;
         }
 
         auth()->login($user);

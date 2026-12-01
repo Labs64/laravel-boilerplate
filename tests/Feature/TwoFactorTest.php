@@ -3,9 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Auth\User\User;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
+use Mockery;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
 
@@ -163,6 +168,43 @@ class TwoFactorTest extends TestCase
         $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
     }
 
+    private function signInWithGithub(User $user)
+    {
+        $profile = new \Laravel\Socialite\Two\User;
+        $profile->id = '12345';
+        $profile->name = $user->name;
+        $profile->email = $user->email;
+        $profile->token = 'token';
+
+        $driver = Mockery::mock();
+        $driver->shouldReceive('user')->andReturn($profile);
+        Socialite::shouldReceive('driver')->with('github')->andReturn($driver);
+
+        return $this->get('/social/login/github');
+    }
+
+    public function test_a_social_login_asks_for_the_code_of_a_user_with_two_factor_authentication(): void
+    {
+        $user = $this->createUser();
+        $secret = $this->enableTwoFactor($user);
+
+        $this->signInWithGithub($user)->assertRedirect(route('two-factor.login'));
+        $this->assertGuest();
+
+        $this->post(route('two-factor.login.store'), ['code' => $this->codeFor($secret)])->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_a_social_login_without_two_factor_authentication_signs_in_as_before(): void
+    {
+        $user = $this->createUser();
+
+        $this->signInWithGithub($user)->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_the_secret_and_recovery_codes_are_never_shown(): void
     {
         $user = $this->createUser();
@@ -186,13 +228,33 @@ class TwoFactorTest extends TestCase
         $this->get('/admin')->assertOk();
     }
 
-    public function test_a_passkey_also_satisfies_the_requirement_for_administrators(): void
+    public function test_a_passkey_satisfies_the_requirement_only_for_a_session_that_used_it(): void
     {
         config(['auth.two_factor.require_for_administrators' => true]);
         $admin = $this->createAdmin();
         $admin->passkeys()->create(['name' => 'Laptop', 'credential_id' => 'abc', 'credential' => ['id' => 'abc']]);
 
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        // Signed in with the password alone, the passkey proves nothing.
+        $this->actingAs($admin)->get('/admin')->assertRedirect(route('account'));
+
+        $this->withSession(['auth.signed_in_with_passkey' => true])->get('/admin')->assertOk();
+    }
+
+    public function test_the_session_remembers_whether_the_passkey_signed_the_user_in(): void
+    {
+        $user = $this->createUser();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password']);
+        $this->assertFalse(session('auth.signed_in_with_passkey'));
+
+        auth()->logout();
+        $request = Request::create('/passkeys/login', 'POST');
+        $request->setRouteResolver(fn () => Route::getRoutes()->match($request));
+        $this->app->instance('request', $request);
+
+        event(new Login('web', $user, false));
+
+        $this->assertTrue(session('auth.signed_in_with_passkey'));
     }
 
     public function test_the_requirement_is_off_by_default_and_never_applies_to_other_users(): void
