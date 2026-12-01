@@ -20,6 +20,7 @@ class RouteHealthTest extends TestCase
     private const SKIP = [
         'confirm/resend/{email}',
         'confirm/{user_by_code}',
+        'member/example',
         'membership',
         'membership/access-denied',
         'membership/clear-cache',

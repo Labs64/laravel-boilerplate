@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LicensedExampleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TourController;
 use App\Http\Middleware\EnsureChallengedUserMaySignIn;
@@ -158,6 +159,16 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 
 Route::get('/', [HomeController::class, 'index']);
+
+/*
+ * An example of a feature behind a licence: the "protection" middleware names the
+ * module and the page that tells the user why they are not let in. Delete it
+ * with LicensedExampleController, resources/views/member, tests/Feature/LicensedExampleTest.php
+ * and the "views.example.*" texts (see .claude/skills/add-licensed-feature).
+ */
+Route::get('member/example', LicensedExampleController::class)
+    ->middleware('protection:'.config('protection.membership.product_module_number').',protection.membership.failed')
+    ->name('member.example');
 
 /*
  * Membership, protected by Labs64 NetLicensing

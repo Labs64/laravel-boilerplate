@@ -127,7 +127,7 @@ Commit, push and publish only when asked.
 
 - Laravel Boost is a development dependency. Its guidelines are generated into the `laravel-boost-guidelines` block at the end of `AGENTS.md` and `CLAUDE.md`, and `boost:update` replaces only that block. Keep this guide above it; `DocumentationTest` checks that it survives.
 - `boost.json` is configuration and stays in the repository. MCP settings are per developer, so they are not committed.
-- Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`. Each ends with the checks to run.
+- Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`, `add-licensed-feature`. Each ends with the checks to run.
 
 ## Keep in step
 
