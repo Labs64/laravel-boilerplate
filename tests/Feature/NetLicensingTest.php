@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Mockery;
 use NetLicensing\NetLicensingCurl;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
@@ -125,6 +127,62 @@ class NetLicensingTest extends TestCase
         $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 0]);
 
         $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+    }
+
+    /** Answers token requests like NetLicensing does, and records what was sent. */
+    private function acceptTokens(array &$sent): void
+    {
+        $this->curl->shouldReceive('post')->andReturnUsing(function ($url, $data) use (&$sent) {
+            $this->curl->httpStatusCode = 200;
+            $sent[] = $data;
+
+            return (object) ['items' => (object) ['item' => [$this->item(array_merge($data, [
+                'number' => 'TOKEN-'.count($sent),
+                'expirationTime' => now()->addDay()->toIso8601String(),
+                'shopURL' => 'https://shop.example.com/'.count($sent),
+            ]))]]];
+        });
+    }
+
+    public static function localAddresses(): array
+    {
+        return array_map(fn (string $url) => [$url], [
+            'http://localhost', 'http://localhost:8080/membership', 'http://app.localhost/x',
+            'http://127.0.0.1/membership', 'http://[::1]/membership',
+        ]);
+    }
+
+    #[DataProvider('localAddresses')]
+    public function test_local_return_addresses_are_not_sent_to_netlicensing(string $local): void
+    {
+        // NetLicensing answers "403" to a shop link that returns to a local address.
+        $sent = [];
+        $this->acceptTokens($sent);
+        $user = $this->createUser();
+
+        $token = protection_shop_token($user, $local, $local);
+        $again = protection_shop_token($user, $local, $local);
+
+        $this->assertArrayNotHasKey('successURL', $sent[0]);
+        $this->assertArrayNotHasKey('cancelURL', $sent[0]);
+        $this->assertSame('https://shop.example.com/1', $token->shop_url);
+        $this->assertSame($token->shop_url, $again->shop_url);
+        $this->assertCount(1, $sent);
+    }
+
+    public function test_the_membership_page_works_when_the_shop_link_is_refused(): void
+    {
+        Exceptions::fake();
+        $user = $this->createUser();
+        $this->cacheValidation($user, false);
+        $this->respond(403, (object) []);
+
+        $this->actingAs($user)->get(route('protection.membership.failed'))
+            ->assertOk()
+            ->assertSee(__('views.membership.page.not_confirmed'))
+            ->assertSee(__('views.membership.page.shop_unavailable'));
+
+        Exceptions::assertReported(RestException::class);
     }
 
     public function test_a_shop_token_is_created_reused_and_replaced(): void

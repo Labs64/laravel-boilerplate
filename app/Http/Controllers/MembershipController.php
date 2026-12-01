@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Auth\User\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use NetLicensing\RestException;
 
 class MembershipController extends Controller
 {
@@ -12,12 +13,13 @@ class MembershipController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $membership = ['valid' => true, 'shopUrl' => null, 'expires' => null];
+        $membership = ['valid' => true, 'shopUrl' => null, 'expires' => null, 'shopRequested' => false];
 
         if ($user->protectionValidation) {
             $membership['expires'] = $this->expiry($user);
             $successUrl = route('protection.membership.clear_validation_cache', ['dest' => url()->current()]);
-            $membership['shopUrl'] = protection_shop_token($user, $successUrl, url()->current())->shop_url;
+            $membership['shopUrl'] = $this->shopUrl($user, $successUrl, url()->current());
+            $membership['shopRequested'] = true;
         }
 
         return view('membership', $membership);
@@ -37,7 +39,8 @@ class MembershipController extends Controller
         return view('membership', [
             'valid' => false,
             'expires' => $this->expiry($user),
-            'shopUrl' => protection_shop_token($user, $successUrl, url('/'))->shop_url,
+            'shopUrl' => $this->shopUrl($user, $successUrl, url('/')),
+            'shopRequested' => true,
         ]);
     }
 
@@ -46,6 +49,18 @@ class MembershipController extends Controller
         $request->user()->protectionValidation?->delete();
 
         return redirect($this->destination($request));
+    }
+
+    /** A link to the shop, or null when NetLicensing cannot provide one. The page works without it. */
+    private function shopUrl(User $user, string $successUrl, string $cancelUrl): ?string
+    {
+        try {
+            return protection_shop_token($user, $successUrl, $cancelUrl)->shop_url;
+        } catch (RestException $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     private function expiry(User $user): ?string

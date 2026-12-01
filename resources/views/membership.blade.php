@@ -15,6 +15,8 @@
 
         @if($shopUrl)
             <p><a class="btn btn-primary" href="{{ $shopUrl }}">{{ __('views.membership.page.renew') }}</a></p>
+        @elseif($shopRequested)
+            <p>{{ __('views.membership.page.shop_unavailable') }}</p>
         @endif
     </div>
 @endsection

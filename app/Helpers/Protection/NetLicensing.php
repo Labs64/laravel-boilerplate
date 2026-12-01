@@ -82,6 +82,9 @@ class NetLicensing
         $successUrlTitle = ($successUrlTitle) ? $successUrlTitle : config('protection.defaults.shop.success_url_title');
         $cancelUrlTitle = ($cancelUrlTitle) ? $cancelUrlTitle : config('protection.defaults.shop.cancel_url_title');
 
+        $successUrl = $this->returnUrl($successUrl);
+        $cancelUrl = $this->returnUrl($cancelUrl);
+
         // find existing token
         $query = $user->protectionShopTokens();
 
@@ -132,10 +135,10 @@ class NetLicensing
 
             $protectionShopToken->number = $token->getNumber();
             $protectionShopToken->expires = new Carbon($token->getExpirationTime());
-            $protectionShopToken->success_url = $token->getSuccessURL();
-            $protectionShopToken->cancel_url = $token->getCancelURL();
-            $protectionShopToken->success_url_title = $token->getSuccessURLTitle();
-            $protectionShopToken->cancel_url_title = $token->getCancelURLTitle();
+            $protectionShopToken->success_url = (string) $token->getSuccessURL();
+            $protectionShopToken->cancel_url = (string) $token->getCancelURL();
+            $protectionShopToken->success_url_title = (string) $token->getSuccessURLTitle();
+            $protectionShopToken->cancel_url_title = (string) $token->getCancelURLTitle();
             $protectionShopToken->shop_url = $token->getShopURL();
 
             $protectionShopToken->user()->associate($user);
@@ -145,5 +148,21 @@ class NetLicensing
         }
 
         return $protectionShopToken;
+    }
+
+    /**
+     * The address the shop may link back to. NetLicensing refuses the whole
+     * request ("403") for an address on this machine, so those are left out.
+     */
+    private function returnUrl(?string $url): ?string
+    {
+        $host = trim(strtolower((string) parse_url((string) $url, PHP_URL_HOST)), '[]');
+
+        $isLocal = $host === 'localhost'
+            || str_ends_with($host, '.localhost')
+            || $host === '::1'
+            || (str_starts_with($host, '127.') && filter_var($host, FILTER_VALIDATE_IP) !== false);
+
+        return $isLocal ? null : $url;
     }
 }

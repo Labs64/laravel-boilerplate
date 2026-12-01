@@ -138,6 +138,8 @@ Use the `protection` route middleware, or in Blade:
 
 Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own.
 
+On `localhost` the shop has no link back to your application, because NetLicensing doesn't accept local addresses.
+
 ## Going to production
 
 All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production, set `APP_ENV=production` and `APP_DEBUG=false`.
