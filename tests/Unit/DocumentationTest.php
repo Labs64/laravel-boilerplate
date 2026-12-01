@@ -6,17 +6,17 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
-/** Fails when the README names something that does not exist. */
+/** Fails when the README or the agent guide names something that does not exist. */
 class DocumentationTest extends TestCase
 {
-    private function readme(): string
+    private function documents(): string
     {
-        return File::get(base_path('README.md'));
+        return File::get(base_path('README.md'))."\n".File::get(base_path('AGENTS.md'));
     }
 
     private function named(string $pattern): array
     {
-        preg_match_all($pattern, $this->readme(), $matches);
+        preg_match_all($pattern, $this->documents(), $matches);
 
         return array_values(array_unique($matches[1]));
     }
@@ -36,6 +36,15 @@ class DocumentationTest extends TestCase
 
         $this->assertSame([], array_values(array_diff($this->named('/`composer ([a-z][a-z:-]+)`/'), [...$composer, 'install', 'require', 'update'])));
         $this->assertSame([], array_values(array_diff($this->named('/`npm run ([a-z:-]+)`/'), $npm)));
+    }
+
+    public function test_files_named_in_the_agent_guide_exist(): void
+    {
+        preg_match_all('#`((?:app|bootstrap|config|database|dockerfiles|lang|resources|routes|scripts|tests)(?:/[\w./-]+)?|[\w.-]+\.(?:php|yml|js|json|xml)|Makefile|\.env\.example)`#', File::get(base_path('AGENTS.md')), $matches);
+        $paths = array_unique($matches[1]);
+
+        $this->assertGreaterThan(20, count($paths));
+        $this->assertSame([], array_values(array_filter($paths, fn (string $path) => ! File::exists(base_path($path)))));
     }
 
     public function test_make_targets_exist(): void

@@ -4,6 +4,8 @@ Contributions are welcome, and are accepted via pull requests. Please review the
 
 ## Guidelines
 
+Read [AGENTS.md](AGENTS.md) first. It describes the structure, security rules and testing approach, for people and AI coding agents alike.
+
 * Please follow the [PSR-12 Coding Style](https://www.php-fig.org/psr/psr-12/) as applied by [Laravel Pint](https://laravel.com/docs/pint): run `composer lint`.
 * Ensure that the current tests pass, and if you've added something new, add the tests where relevant.
 * Remember that we follow [SemVer](http://semver.org). If you are changing the behaviour, or the public api, you may need to update the docs.

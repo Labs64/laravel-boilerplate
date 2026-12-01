@@ -98,6 +98,27 @@ await check('command palette finds a page and opens it', async () => {
     await page.waitForURL('**/admin/users/restore');
 });
 
+await check('command palette does not run script links', async () => {
+    // Page data with a "javascript:" address, as if something had slipped into it.
+    await page.route(`${base}/admin`, async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace(
+            '"pages":[',
+            '"pages":[{"label":"Poisoned link","section":"Test","href":"javascript:window.poisoned=true","external":false},',
+        );
+        await route.fulfill({ response, body: html });
+    });
+    await visit('/admin');
+    await page.keyboard.press('Control+k');
+    await page.locator('.cmdk-input').fill('poisoned');
+    await page.locator('.cmdk-item', { hasText: 'Poisoned link' }).waitFor();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    const ran = await page.evaluate(() => window.poisoned === true);
+    await page.unroute(`${base}/admin`);
+    expect(!ran, 'the script in the link ran');
+});
+
 await check('user search narrows the list', async () => {
     await visit('/admin/users');
     await page.fill('input[name="q"]', email);

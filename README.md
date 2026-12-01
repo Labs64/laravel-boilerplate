@@ -86,7 +86,7 @@ Then open <http://localhost:8080>.
 
 | Docker | Inside the container, or without Docker | What it does |
 | --- | --- | --- |
-| `make up` / `make down` | | Start or stop the containers. The database is kept |
+| `make up` / `make down` | | Start (installing the app if needed) or stop the containers. The database is kept |
 | `make clean` | | Delete the containers, the database and installed files |
 | `make shell` | | Open a shell in the PHP container |
 | `make dev` | `npm run dev` | Reload the browser as you edit |
@@ -152,6 +152,7 @@ php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you
 
 | Problem | Fix |
 | --- | --- |
+| "No application encryption key has been specified" | Run `make up`, or `php artisan key:generate` without Docker |
 | A port is already in use | Set `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAIL_PORT`, `FORWARD_MAILPIT_PORT` or `FORWARD_PMA_PORT` in `.env`. With `APP_PORT`, add the port to `APP_URL` too |
 | Database connection refused | The host is `mysql` inside Docker (set for you) and `127.0.0.1` outside |
 | "Vite manifest not found" | Run `npm run build`, or keep `npm run dev` running |
@@ -180,7 +181,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 
 ## Contributing
 
-Pull requests are welcome. Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `composer check` before sending one. Report bugs and ask questions in [GitHub Issues](https://github.com/Labs64/laravel-boilerplate/issues).
+Pull requests are welcome. AI coding agents get their instructions from [AGENTS.md](AGENTS.md). Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `composer check` before sending one. Report bugs and ask questions in [GitHub Issues](https://github.com/Labs64/laravel-boilerplate/issues).
 
 ## License
 

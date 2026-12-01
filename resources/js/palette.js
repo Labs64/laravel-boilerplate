@@ -13,12 +13,25 @@ const element = (tag, className, text) => {
     return node;
 };
 
+// Page addresses are read from the document, so only web addresses are opened:
+// a "javascript:" address would run as code.
+const openPage = ({ href, external }) => {
+    const url = new URL(href, window.location.href);
+
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        return;
+    }
+
+    if (external) {
+        window.open(url.href, '_blank', 'noopener');
+    } else {
+        window.location.assign(url.href);
+    }
+};
+
 export function initPalette({ pages, labels, actions }) {
     const entries = [
-        ...pages.map((page) => ({
-            ...page,
-            run: () => (page.external ? window.open(page.href, '_blank', 'noopener') : window.location.assign(page.href)),
-        })),
+        ...pages.map((page) => ({ ...page, run: () => openPage(page) })),
         ...actions.map((action) => ({ ...action, section: labels.actions })),
     ];
 

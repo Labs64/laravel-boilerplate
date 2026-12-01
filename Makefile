@@ -5,16 +5,23 @@ export HOST_GID := $(shell id -g)
 COMPOSE := docker compose
 RUN := $(COMPOSE) exec laravel-env
 
-.PHONY: help up setup down clean shell test check dev logs
+# Succeeds when dependencies, assets, application key and database tables are all there
+INSTALLED := test -f vendor/autoload.php && test -f public/build/manifest.json \
+	&& grep -q "^APP_KEY=." .env && php artisan migrate:status >/dev/null 2>&1
+
+.PHONY: help start up setup down clean shell test check dev logs
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
 
-up: ## Build and start the containers
+start:
 	@test -f .env || cp .env.example .env
 	$(COMPOSE) up -d --build --wait --remove-orphans
 
-setup: up ## Start everything, install the application and run the tests
+up: start ## Start the containers, installing the application if needed
+	@$(RUN) sh -c '$(INSTALLED)' || $(RUN) composer setup
+
+setup: start ## Install or update the application and run the tests
 	$(RUN) composer setup
 	$(RUN) composer test
 
