@@ -12,13 +12,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $user_id
  * @property string $number
- * @property \Carbon\Carbon $expires
+ * @property Carbon $expires
  * @property string $success_url
  * @property string $cancel_url
  * @property string $success_url_title
  * @property string $cancel_url_title
  * @property string $shop_url
- * @property-read \App\Models\Auth\User\User $user
+ * @property-read User $user
+ *
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereCancelUrl($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereCancelUrlTitle($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereExpires($value)
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereSuccessUrl($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereSuccessUrlTitle($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionShopToken whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class ProtectionShopToken extends Model
@@ -49,16 +51,11 @@ class ProtectionShopToken extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['user_id', 'number', 'expires', 'shop_url'];
 
-    /**
-     * The attributes that should be mutated to dates.
-     *
-     * @var array
-     */
-    protected $dates = ['expires'];
+    protected $casts = ['expires' => 'datetime'];
 
     public function user()
     {

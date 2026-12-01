@@ -1,87 +1,36 @@
-FROM php:7.4-fpm
+ARG PHP_VERSION=8.5
+ARG NODE_VERSION=26
 
-ENV PHP_EXTRA_CONFIGURE_ARGS \
-  --enable-fpm \
-  --with-fpm-user=www-data \
-  --with-fpm-group=www-data \
-  --enable-intl \
-  --enable-opcache \
-  --enable-zip \
-  --enable-calendar
+FROM node:${NODE_VERSION}-trixie-slim AS node
 
-# Install some must-haves
-RUN apt-get update && \
-    apt-get install -y \
-    vim \
-    wget \
-    sendmail \
-    git \
-    zlib1g-dev \
-    libjpeg62-turbo-dev \
-    libpng-dev \
-    libfreetype6-dev \
-    libcurl4-openssl-dev \
-    libldap2-dev
+FROM php:${PHP_VERSION}-fpm-trixie
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    libzip-dev \
-    zip \
-    unzip
+ARG UID=1000
+ARG GID=1000
 
-RUN docker-php-ext-configure \
-      gd --with-freetype --with-jpeg
+COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# Install PHP extensions
-RUN docker-php-ext-install \
-    pdo_mysql \
-    mbstring \
-    exif \
-    pcntl \
-    bcmath \
-    gd \
-    curl \
-    intl \
-    opcache \
-    pdo \
-    soap \
-    xml \
-    zip
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions bcmath exif gd intl opcache pcntl pdo_mysql pdo_pgsql xdebug zip
 
-#RUN apt-get install php-imap php-mcrypt php-pecl-imagick php-pspell php-tidy
+# Node.js and npm for building front-end assets
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-# install xdebug
-RUN pecl install xdebug
+# Run as a user that matches the host user, so files in the mounted project stay yours
+RUN groupadd --force --gid ${GID} app \
+    && useradd --no-log-init --non-unique --uid ${UID} --gid ${GID} --create-home app
 
-# Prepare PHP environment
-COPY config/php/php-fpm.conf /etc/php-fpm.conf
-COPY config/php/www.conf /etc/php-fpm.d/www.conf
-COPY config/php/php.ini /usr/local/etc/php/php.ini
-COPY config/php/xdebug.ini /usr/local/etc/php/conf.d/xdebug.ini
+RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+COPY config/php/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
+COPY config/php/www.conf /usr/local/etc/php-fpm.d/zz-app.conf
 
-# Install Composer
-RUN curl -sS https://getcomposer.org/installer | php
-RUN mv composer.phar /usr/bin/composer
-RUN composer --version
-
-# Install Node.js
-RUN curl -sL https://deb.nodesource.com/setup_14.x | bash -
-RUN apt-get install -y nodejs
-RUN node -v
-RUN npm -v
-
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Define work directory
 WORKDIR /var/www/laravel-boilerplate
+USER app
 
-# Expose ports
 EXPOSE 9000
-
-CMD ["php-fpm", "-F", "-O"]

@@ -1,18 +1,18 @@
-version: '3'
 services:
-  mailhog:
-    image: mailhog/mailhog
+  mailpit:
+    image: axllent/mailpit:v1.34
     ports:
-      - "1025:1025"
-      - "8025:8025"
-    restart: always
+      - "127.0.0.1:${FORWARD_MAIL_PORT:-1025}:1025"
+      - "127.0.0.1:${FORWARD_MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin
-    links:
+    image: phpmyadmin:5.2
+    depends_on:
       - mysql
-    ports:
-      - '8080:80'
-    restart: always
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
+    ports:
+      - "127.0.0.1:${FORWARD_PMA_PORT:-8080}:80"
+    restart: unless-stopped

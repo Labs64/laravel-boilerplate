@@ -8,15 +8,16 @@ use App\Models\Protection\ProtectionShopToken;
 use App\Models\Protection\ProtectionValidation;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 trait UserRelations
 {
     /**
      * Relation with role
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<Role, $this>
      */
-    public function roles()
+    public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'users_roles', 'user_id', 'role_id');
     }
@@ -24,9 +25,9 @@ trait UserRelations
     /**
      * Relation with social provider
      *
-     * @return HasMany
+     * @return HasMany<SocialAccount, $this>
      */
-    public function providers()
+    public function providers(): HasMany
     {
         return $this->hasMany(SocialAccount::class);
     }
@@ -34,9 +35,9 @@ trait UserRelations
     /**
      * Relation with protection validation
      *
-     * @return mixed
+     * @return HasOne<ProtectionValidation, $this>
      */
-    public function protectionValidation()
+    public function protectionValidation(): HasOne
     {
         return $this->hasOne(ProtectionValidation::class);
     }
@@ -44,9 +45,9 @@ trait UserRelations
     /**
      * Relation with protection shop tokens
      *
-     * @return mixed
+     * @return HasMany<ProtectionShopToken, $this>
      */
-    public function protectionShopTokens()
+    public function protectionShopTokens(): HasMany
     {
         return $this->hasMany(ProtectionShopToken::class);
     }

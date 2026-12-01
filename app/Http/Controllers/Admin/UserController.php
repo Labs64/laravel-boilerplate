@@ -2,177 +2,104 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\GeneralException;
+use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Repositories\Access\User\EloquentUserRepository;
-use Validator;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class UserController extends Controller
-{   
-    /**
-     * Repository
-     *
-     * @var object
-     */
-    protected $repository;
+{
+    public function __construct(protected EloquentUserRepository $repository) {}
 
-    /**
-     * Construct
-     * 
-     */
-    public function __construct()
+    public function index(Request $request): View
     {
-        $this->repository = new EloquentUserRepository;
+        return view('admin.users.index', [
+            'users' => User::with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
+        ]);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
+    public function restore(Request $request): View
     {
-        return view('admin.users.index', ['users' => User::with('roles')->sortable(['email' => 'asc'])->paginate()]);
+        return view('admin.users.restore', [
+            'users' => User::onlyTrashed()->with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
+        ]);
     }
 
-    /**
-     * Restore Users
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function restore(Request $request)
+    public function restoreUser(int $id): RedirectResponse
     {
-        return view('admin.users.restore', ['users' => User::onlyTrashed()->with('roles')->sortable(['email' => 'asc'])->paginate()]);
-    }
-
-    /**
-     * Restore Users
-     *
-     * @param int $id
-     * @return \Illuminate\Http\Response
-     */
-    public function restoreUser($id)
-    {
-        $status = $this->repository->restore($id);
-
-        if($status)
-        {
-            return redirect()->route('admin.users')->withFlashSuccess('User Restored Successfully!');
+        try {
+            $this->repository->restore($id);
+        } catch (GeneralException $e) {
+            return redirect()->route('admin.users')->withFlashDanger($e->getMessage());
         }
 
-        return redirect()->route('admin.users')->withFlashDanger('Unable to Restore User!');
+        return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.restored'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param User $user
-     * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
-     */
-    public function show(User $user)
+    public function show(User $user): View
     {
         return view('admin.users.show', ['user' => $user]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param User $user
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(User $user)
+    public function edit(User $user): View
     {
         return view('admin.users.edit', ['user' => $user, 'roles' => Role::get()]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param User $user
-     * @return mixed
-     */
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255',
             'email' => 'required|email|max:255',
             'active' => 'sometimes|boolean',
             'confirmed' => 'sometimes|boolean',
+            'roles' => 'sometimes|array',
+            'roles.*' => 'nullable|exists:roles,id',
         ]);
 
-        $validator->sometimes('email', 'unique:users', function ($input) use ($user) {
-            return strtolower($input->email) != strtolower($user->email);
-        });
+        $validator->sometimes('email', 'unique:users', fn ($input) => strtolower((string) $input->email) !== strtolower($user->email));
+        $validator->sometimes('password', [Password::defaults(), 'confirmed'], fn ($input) => filled($input->password));
 
-        $validator->sometimes('password', 'min:6|confirmed', function ($input) {
-            return $input->password;
-        });
-
-        if ($validator->fails()) return redirect()->back()->withErrors($validator->errors());
-
-        $user->name = $request->get('name');
-        $user->email = $request->get('email');
-
-        if ($request->has('password')) {
-            $user->password = bcrypt($request->get('password'));
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
         }
 
-        $user->active = $request->get('active', 0);
-        $user->confirmed = $request->get('confirmed', 0);
+        $user->name = $request->input('name');
+        $user->email = $request->input('email');
+
+        if ($request->filled('password')) {
+            $user->password = bcrypt($request->input('password'));
+        }
+
+        // The form has no status checkboxes for administrators, so their status is left alone.
+        if (! $user->hasRole('administrator')) {
+            $user->active = $request->boolean('active');
+            $user->confirmed = $request->boolean('confirmed');
+        }
 
         $user->save();
 
-        //roles
         if ($request->has('roles')) {
-            $user->roles()->detach();
-
-            if ($request->get('roles')) {
-                $user->roles()->attach($request->get('roles'));
-            }
+            $user->roles()->sync(array_filter($request->input('roles', [])));
         }
 
         return redirect()->intended(route('admin.users'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function destroy(int $id): RedirectResponse
     {
-        $status = $this->repository->destroy($id);
-
-        if($status)
-        {
-            return redirect()->route('admin.users')->withFlashSuccess('User Deleted Successfully!');
+        try {
+            $this->repository->destroy($id);
+        } catch (GeneralException $e) {
+            return redirect()->route('admin.users')->withFlashDanger($e->getMessage());
         }
 
-        return redirect()->route('admin.users')->withFlashDanger('Unable to Delete User!');
+        return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.deleted'));
     }
 }

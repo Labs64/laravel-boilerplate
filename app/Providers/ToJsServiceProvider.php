@@ -8,36 +8,15 @@ use Illuminate\Support\ServiceProvider;
 
 class ToJsServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap the application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function register(): void
     {
-        /*
-        * The block of code inside this directive indicates
-        * the chosen javascript variables.
-        */
-        Blade::directive('tojs', function () {
-            return '<script> window.Laravel = ' . json_encode(app('tojs')->get()) . '</script>';
-        });
+        $this->app->singleton('tojs', fn () => new ToJs);
     }
 
-    /**
-     * Register the application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function boot(): void
     {
-        $this->app->singleton('tojs', function () {
-            return new ToJs();
-        });
-
-//        app('tojs')->put()
-//
-//        Lang
-
+        // @tojs exposes the collected PHP values as window.Laravel. The values
+        // are read when the page renders, and escaped for use inside <script>.
+        Blade::directive('tojs', fn () => "<?php echo '<script>window.Laravel = '.\Illuminate\Support\Js::from((object) app('tojs')->get()).';</script>'; ?>");
     }
 }

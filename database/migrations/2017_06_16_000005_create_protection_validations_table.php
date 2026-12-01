@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CreateProtectionValidationsTable extends Migration
 {
@@ -25,7 +25,7 @@ class CreateProtectionValidationsTable extends Migration
             /*
              * Add Foreign/Unique/Index
              */
-            $table->foreign('user_id','pv_foreign_user')
+            $table->foreign('user_id', 'pv_foreign_user')
                 ->references('id')
                 ->on('users')
                 ->onDelete('cascade');

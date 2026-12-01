@@ -2,108 +2,54 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Auth\User\User;
-use Arcanedev\LogViewer\Entities\Log;
-use Arcanedev\LogViewer\Entities\LogEntry;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Routing\Route;
+use App\Models\Auth\User\User;
+use App\Support\LogStats;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): View
     {
         $counts = [
-            'users' => \DB::table('users')->count(),
-            'users_unconfirmed' => \DB::table('users')->where('confirmed', false)->count(),
-            'users_inactive' => \DB::table('users')->where('active', false)->count(),
-            'protected_pages' => 0,
+            'users' => DB::table('users')->count(),
+            'users_unconfirmed' => DB::table('users')->where('confirmed', false)->count(),
+            'users_inactive' => DB::table('users')->where('active', false)->count(),
+            'protected_pages' => collect(Route::getRoutes()->getRoutes())
+                ->flatMap(fn ($route) => $route->middleware())
+                ->filter(fn ($middleware) => str_contains($middleware, 'protection'))
+                ->count(),
         ];
-
-        foreach (\Route::getRoutes() as $route) {
-            foreach ($route->middleware() as $middleware) {
-                if (preg_match("/protection/", $middleware, $matches)) $counts['protected_pages']++;
-            }
-        }
 
         return view('admin.dashboard', ['counts' => $counts]);
     }
 
-
-    public function getLogChartData(Request $request)
+    public function getLogChartData(Request $request, LogStats $logs): JsonResponse
     {
-        \Validator::make($request->all(), [
+        $data = $request->validate([
             'start' => 'required|date|before_or_equal:now',
             'end' => 'required|date|after_or_equal:start',
-        ])->validate();
+        ]);
 
-        $start = new Carbon($request->get('start'));
-        $end = new Carbon($request->get('end'));
+        // At most one year of days, so a typo cannot make the request run forever.
+        abort_if(Carbon::parse($data['start'])->diffInDays($data['end']) > 366, 422);
 
-        $dates = collect(\LogViewer::dates())->filter(function ($value, $key) use ($start, $end) {
-            $value = new Carbon($value);
-            return $value->timestamp >= $start->timestamp && $value->timestamp <= $end->timestamp;
-        });
-
-
-        $levels = \LogViewer::levels();
-
-        $data = [];
-
-        while ($start->diffInDays($end, false) >= 0) {
-
-            foreach ($levels as $level) {
-                $data[$level][$start->format('Y-m-d')] = 0;
-            }
-
-            if ($dates->contains($start->format('Y-m-d'))) {
-                /** @var  $log Log */
-                $logs = \LogViewer::get($start->format('Y-m-d'));
-
-                /** @var  $log LogEntry */
-                foreach ($logs->entries() as $log) {
-                    $data[$log->level][$log->datetime->format($start->format('Y-m-d'))] += 1;
-                }
-            }
-
-            $start->addDay();
-        }
-
-        return response($data);
+        return response()->json($logs->between(Carbon::parse($data['start']), Carbon::parse($data['end'])));
     }
 
-    public function getRegistrationChartData()
+    public function getRegistrationChartData(): JsonResponse
     {
+        $data = ['registration_form' => User::whereDoesntHave('providers')->count()];
 
-        $data = [
-            'registration_form' => User::whereDoesntHave('providers')->count(),
-            'google' => User::whereHas('providers', function ($query) {
-                $query->where('provider', 'google');
-            })->count(),
-            'facebook' => User::whereHas('providers', function ($query) {
-                $query->where('provider', 'facebook');
-            })->count(),
-            'twitter' => User::whereHas('providers', function ($query) {
-                $query->where('provider', 'twitter');
-            })->count(),
-        ];
+        foreach (['google', 'facebook', 'twitter'] as $provider) {
+            $data[$provider] = User::whereHas('providers', fn ($query) => $query->where('provider', $provider))->count();
+        }
 
-        return response($data);
+        return response()->json($data);
     }
 }

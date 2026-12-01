@@ -1,0 +1,181 @@
+// Browser smoke test: signs in and clicks through a running installation.
+// Rendered HTML can look right while nothing responds, which only a real
+// browser notices.
+//
+//   npm run smoke                      against http://localhost
+//   APP_URL=http://localhost:8080 npm run smoke
+//
+// Needs a development installation with the sample data (make setup, or
+// composer setup) and Google Chrome. It creates and removes one role.
+import { chromium } from 'playwright-core';
+
+const base = (process.env.APP_URL || 'http://localhost').replace(/\/$/, '');
+// The sample administrator created by the database seeder.
+const email = process.env.SMOKE_EMAIL || 'admin.laravel@labs64.com';
+const password = process.env.SMOKE_PASSWORD || 'admin';
+
+if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname) && !process.env.SMOKE_PASSWORD) {
+    console.error('Set SMOKE_EMAIL and SMOKE_PASSWORD to test a remote installation.');
+    process.exit(2);
+}
+
+const browser = await chromium.launch({ channel: process.env.SMOKE_BROWSER_CHANNEL || 'chrome' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.setDefaultTimeout(10000);
+
+const errors = [];
+let expectedFailure = false;
+// Chrome reports this when one navigation interrupts the theme's page transition.
+const noteError = (text) => {
+    if (!expectedFailure && !text.includes('Transition was aborted')) {
+        errors.push(`${page.url()}: ${text}`);
+    }
+};
+page.on('pageerror', (error) => noteError(error.message));
+page.on('console', (message) => message.type() === 'error' && noteError(message.text()));
+
+let failed = 0;
+
+async function check(name, run) {
+    try {
+        await run();
+        console.log(`  ok    ${name}`);
+    } catch (error) {
+        failed += 1;
+        console.log(`  FAIL  ${name}\n        ${error.message.split('\n')[0]}`);
+    }
+}
+
+const expect = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+
+const visit = (path) => page.goto(base + path, { waitUntil: 'load' });
+const roleName = `smoke-${Date.now()}`;
+const row = () => page.locator('table[data-datatable] tbody tr', { hasText: roleName });
+
+await check('sign in', async () => {
+    await visit('/login');
+    await page.fill('#email', email);
+    await page.fill('#password', password);
+    await page.click('form button[type="submit"]');
+    await page.waitForURL((url) => !url.pathname.endsWith('/login'));
+});
+
+await check('dashboard draws both charts', async () => {
+    await visit('/admin');
+    await page.locator('#log_activity [data-chart] canvas').waitFor();
+    await page.locator('#registration_usage [data-chart] canvas').waitFor();
+    expect(!(await page.locator('[data-error]:visible').count()), 'a statistics error is shown');
+});
+
+await check('theme switch changes the theme', async () => {
+    const theme = () => page.getAttribute('html', 'data-theme');
+    const before = await theme();
+    await page.click('.theme-toggle');
+    expect((await theme()) !== before, 'the theme did not change');
+    await page.click('.theme-toggle');
+});
+
+await check('sidebar collapses', async () => {
+    await page.click('.sidebar-toggle');
+    expect(await page.locator('body.sidebar-rail').count(), 'no rail mode');
+    await page.click('.sidebar-toggle');
+});
+
+await check('guided tour opens', async () => {
+    await page.click('.guided-tour');
+    await page.locator('.gc-tooltip').first().waitFor();
+    await page.keyboard.press('Escape');
+});
+
+await check('command palette finds a page and opens it', async () => {
+    await page.keyboard.press('Control+k');
+    await page.locator('.cmdk-input').fill('restore');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/admin/users/restore');
+});
+
+await check('user search narrows the list', async () => {
+    await visit('/admin/users');
+    await page.fill('input[name="q"]', email);
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**q=**');
+    expect((await page.locator('table tbody tr').count()) === 1, 'expected exactly one user');
+});
+
+await check('role can be created', async () => {
+    await visit('/admin/roles/create');
+    await page.fill('input[name="name"]', roleName);
+    await page.click('main form button[type="submit"]');
+    await page.waitForURL('**/admin/roles');
+});
+
+await check('role table loads rows and searches on the server', async () => {
+    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor();
+    await page.locator('.dt-search input').fill(roleName);
+    await row().waitFor();
+    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor({ state: 'detached' });
+});
+
+await check('role list can be exported', async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-export-btn]')]);
+    expect(download.suggestedFilename().endsWith('.csv'), 'not a CSV file');
+});
+
+await check('deleting asks first, and cancelling keeps the role', async () => {
+    await row().getByRole('button').click();
+    await page.locator('.modal-dialog').waitFor();
+    await page.locator('.modal-footer .btn-ghost').click();
+    await page.locator('.modal-dialog').waitFor({ state: 'detached' });
+    await visit('/admin/roles');
+    await row().waitFor();
+});
+
+await check('confirming deletes the role', async () => {
+    await row().getByRole('button').click();
+    await Promise.all([page.waitForEvent('load'), page.locator('.modal-footer .btn-danger').click()]);
+    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor();
+    expect(!(await row().count()), 'the role is still listed');
+});
+
+await check('every admin page fits a phone screen', async () => {
+    await page.setViewportSize({ width: 390, height: 800 });
+
+    for (const path of ['/', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions']) {
+        await page.goto(base + path, { waitUntil: 'networkidle' });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow <= 0, `${path} is ${overflow}px too wide`);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+await check('missing pages use the themed error page', async () => {
+    expectedFailure = true;
+    const response = await visit('/does-not-exist');
+    expect(response.status() === 404, `status ${response.status()}`);
+    // Debug mode shows Laravel's own page for server errors, not for 404.
+    await page.locator('.error-page').waitFor();
+    expectedFailure = false;
+});
+
+await check('sign out ends the session', async () => {
+    await visit('/admin');
+    await page.click('.user-menu summary');
+    await page.click('.user-menu button[type="submit"]');
+    await page.waitForURL((url) => url.pathname === '/');
+    await visit('/admin');
+    expect(page.url().endsWith('/login'), 'still signed in');
+});
+
+await check('no JavaScript errors', async () => {
+    expect(errors.length === 0, errors.join(' | '));
+});
+
+await browser.close();
+
+console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');
+process.exit(failed ? 1 : 0);

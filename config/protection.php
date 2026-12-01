@@ -30,7 +30,6 @@ return [
 
     'product_number' => env('NETLICENSING_PRODUCT_NUMBER'),
 
-
     'defaults' => [
         /**
          * If you enable auto licensee creation, the user model data will be transferred to create the licensee
@@ -40,14 +39,14 @@ return [
          */
         'licensee' => [
             'number' => 'email',
-            'name' => 'name'
+            'name' => 'name',
         ],
         'shop' => [
             'success_url' => env('NETLICENSING_SHOP_SUCCESS_URL'),
             'success_url_title' => env('NETLICENSING_SHOP_SUCCESS_URL_TITLE', 'Return to Laravel Boilerplate'),
             'cancel_url' => env('NETLICENSING_SHOP_CANCEL_URL'),
             'cancel_url_title' => env('NETLICENSING_SHOP_CANCEL_URL_TITLE', 'Cancel and return to Laravel Boilerplate'),
-        ]
+        ],
     ],
 
     /**
@@ -56,7 +55,7 @@ return [
     'except_roles' => ['administrator'],
 
     'membership' => [
-        'product_module_number' =>  env('NETLICENSING_PRODUCT_MODULE_NUMBER'),
+        'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER'),
     ],
 
 ];

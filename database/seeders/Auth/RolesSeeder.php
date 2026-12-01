@@ -2,9 +2,8 @@
 
 namespace Database\Seeders\Auth;
 
-use Database\Traits\TruncateTable;
 use Database\Traits\DisableForeignKeys;
-
+use Database\Traits\TruncateTable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 

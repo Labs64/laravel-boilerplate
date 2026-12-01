@@ -2,8 +2,10 @@
 
 namespace Database\Seeders\Auth;
 
-use Database\Traits\TruncateTable;
+use App\Models\Auth\Role\Role;
+use App\Models\Auth\User\User;
 use Database\Traits\DisableForeignKeys;
+use Database\Traits\TruncateTable;
 use Illuminate\Database\Seeder;
 
 class UsersRolesSeeder extends Seeder
@@ -26,14 +28,16 @@ class UsersRolesSeeder extends Seeder
         ];
 
         foreach ($data as $email => $role) {
-            /** @var  $user \App\Models\Auth\User\User */
-            $user = \App\Models\Auth\User\User::whereEmail($email)->first();
+            /** @var User|null $user */
+            $user = User::whereEmail($email)->first();
 
-            if (!$user) continue;
+            if (! $user) {
+                continue;
+            }
 
-            $role = !is_array($role) ? [$role] : $role;
+            $role = ! is_array($role) ? [$role] : $role;
 
-            $roles = \App\Models\Auth\Role\Role::whereIn('name', $role)->get();
+            $roles = Role::whereIn('name', $role)->get();
 
             $user->roles()->attach($roles);
         }

@@ -92,6 +92,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - run: make setup
-      - run: curl --fail --silent --show-error http://localhost/up
-      - run: curl --fail --silent --show-error http://localhost/ > /dev/null
+      - run: curl --fail --silent --show-error --retry 10 --retry-connrefused http://localhost/up
+      # Clicks through the application in the Chrome that the runner provides
+      - run: npm run smoke

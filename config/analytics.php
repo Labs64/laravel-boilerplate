@@ -1,13 +1,14 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Google Analytics
     |--------------------------------------------------------------------------
     |
-    | Found in views/partials/ga.blade.php
+    | A GA4 measurement ID. Used by resources/views/partials/ga.blade.php;
+    | leave it empty to switch analytics off.
+    |
     */
-    'google-analytics' => 'UA-XXXXX-X',
+    'google-analytics' => env('GOOGLE_ANALYTICS_ID'),
 ];

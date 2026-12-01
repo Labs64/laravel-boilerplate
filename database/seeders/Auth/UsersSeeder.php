@@ -2,12 +2,12 @@
 
 namespace Database\Seeders\Auth;
 
-use Database\Traits\TruncateTable;
+use Carbon\Carbon;
 use Database\Traits\DisableForeignKeys;
-
-use Carbon\Carbon as Carbon;
+use Database\Traits\TruncateTable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UsersSeeder extends Seeder
 {
@@ -29,7 +29,7 @@ class UsersSeeder extends Seeder
                 'email' => 'admin.laravel@labs64.com',
                 'password' => bcrypt('admin'),
                 'active' => true,
-                'confirmation_code' => \Ramsey\Uuid\Uuid::uuid4(),
+                'confirmation_code' => (string) Str::uuid(),
                 'confirmed' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
@@ -39,11 +39,11 @@ class UsersSeeder extends Seeder
                 'email' => 'demo.laravel@labs64.com',
                 'password' => bcrypt('demo'),
                 'active' => true,
-                'confirmation_code' => \Ramsey\Uuid\Uuid::uuid4(),
+                'confirmation_code' => (string) Str::uuid(),
                 'confirmed' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
-            ]
+            ],
         ];
 
         DB::table('users')->insert($users);

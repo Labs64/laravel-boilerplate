@@ -1,14 +1,21 @@
 <?php
 
+use App\Models\Auth\User\User;
+use App\Models\Protection\ProtectionShopToken;
+use App\Models\Protection\ProtectionValidation;
+use Creativeorange\Gravatar\Gravatar;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\RedirectResponse;
+use NetLicensing\Context;
+
 /**
  * Global helpers file with misc functions.
  */
-
-if (!function_exists('gravatar')) {
+if (! function_exists('gravatar')) {
     /**
      * Access the gravatar helper.
      *
-     * @return \Creativeorange\Gravatar\Gravatar|\Illuminate\Foundation\Application|mixed
+     * @return Gravatar|Application|mixed
      */
     function gravatar()
     {
@@ -16,7 +23,7 @@ if (!function_exists('gravatar')) {
     }
 }
 
-if (!function_exists('to_js')) {
+if (! function_exists('to_js')) {
     /**
      * Access the javascript helper.
      */
@@ -34,7 +41,7 @@ if (!function_exists('to_js')) {
     }
 }
 
-if (!function_exists('meta')) {
+if (! function_exists('meta')) {
     /**
      * Access the meta helper.
      */
@@ -44,7 +51,7 @@ if (!function_exists('meta')) {
     }
 }
 
-if (!function_exists('meta_tag')) {
+if (! function_exists('meta_tag')) {
     /**
      * Access the meta tags helper.
      */
@@ -54,7 +61,7 @@ if (!function_exists('meta_tag')) {
     }
 }
 
-if (!function_exists('meta_property')) {
+if (! function_exists('meta_property')) {
     /**
      * Access the meta tags helper.
      */
@@ -64,9 +71,9 @@ if (!function_exists('meta_property')) {
     }
 }
 
-if (!function_exists('protection_context')) {
+if (! function_exists('protection_context')) {
     /**
-     * @return \NetLicensing\Context
+     * @return Context
      */
     function protection_context()
     {
@@ -74,62 +81,57 @@ if (!function_exists('protection_context')) {
     }
 }
 
-if (!function_exists('protection_context_basic_auth')) {
+if (! function_exists('protection_context_basic_auth')) {
     /**
-     * @return \NetLicensing\Context
+     * @return Context
      */
     function protection_context_basic_auth()
     {
-        return app('netlicensing')->context(\NetLicensing\Context::BASIC_AUTHENTICATION);
+        return app('netlicensing')->context(Context::BASIC_AUTHENTICATION);
     }
 }
 
-if (!function_exists('protection_context_api_key')) {
+if (! function_exists('protection_context_api_key')) {
     /**
-     * @return \NetLicensing\Context
+     * @return Context
      */
     function protection_context_api_key()
     {
-        return app('netlicensing')->context(\NetLicensing\Context::APIKEY_IDENTIFICATION);
+        return app('netlicensing')->context(Context::APIKEY_IDENTIFICATION);
     }
 }
 
-if (!function_exists('protection_shop_token')) {
+if (! function_exists('protection_shop_token')) {
 
     /**
-     * @param \App\Models\Auth\User\User $user
-     * @param null $successUrl
-     * @param null $cancelUrl
-     * @param null $successUrlTitle
-     * @param null $cancelUrlTitle
-     * @return \App\Models\Protection\ProtectionShopToken
+     * @param  string|null  $successUrl
+     * @param  string|null  $cancelUrl
+     * @param  string|null  $successUrlTitle
+     * @param  string|null  $cancelUrlTitle
+     * @return ProtectionShopToken
      */
-    function protection_shop_token(\App\Models\Auth\User\User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
+    function protection_shop_token(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
     {
         return app('netlicensing')->createShopToken($user, $successUrl, $cancelUrl, $successUrlTitle, $cancelUrlTitle);
     }
 }
 
-if (!function_exists('protection_validate')) {
+if (! function_exists('protection_validate')) {
 
     /**
-     * @param \App\Models\Auth\User\User $user
-     * @return \App\Models\Protection\ProtectionValidation
+     * @return ProtectionValidation
      */
-    function protection_validate(\App\Models\Auth\User\User $user)
+    function protection_validate(User $user)
     {
         return app('netlicensing')->validate($user);
     }
 }
 
-if (!function_exists('__trans_choice')) {
+if (! function_exists('__trans_choice')) {
     /**
      * Translates the given message based on a count from json key.
      *
-     * @param $key
-     * @param $number
-     * @param array $replace
-     * @param null $locale
+     * @param  null  $locale
      * @return string
      */
     function __trans_choice($key, $number, array $replace = [], $locale = null)
@@ -138,8 +140,7 @@ if (!function_exists('__trans_choice')) {
     }
 }
 
-if(!function_exists('isAdmin'))
-{
+if (! function_exists('isAdmin')) {
     /**
      * Is Admin
      *
@@ -147,27 +148,25 @@ if(!function_exists('isAdmin'))
      */
     function isAdmin($default = '/')
     {
-        $user = \Auth::user();
+        $user = Auth::user();
 
         return $user->hasRole('administrator');
     }
 }
 
-if(!function_exists('redirectToDashboad'))
-{
+if (! function_exists('redirectToDashboad')) {
     /**
      * Redirect To Dashboard
      *
-     * @param string $default
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     * @param  string  $default
+     * @return RedirectResponse
      */
     function redirectToDashboad($default = '/')
     {
-        if(isAdmin())
-        {
-            return redirect('/admin');    
+        if (isAdmin()) {
+            return redirect('/admin');
         }
-        
+
         return redirect($default);
     }
 }

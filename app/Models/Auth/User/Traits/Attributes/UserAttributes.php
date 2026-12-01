@@ -6,11 +6,10 @@ use App\Models\Auth\User\SocialAccount;
 
 trait UserAttributes
 {
-
     /**
      * Get user avatar by gravatar
      *
-     * @param bool $size
+     * @param  bool  $size
      * @return string
      */
     public function getGravatar($size = null)
@@ -27,12 +26,16 @@ trait UserAttributes
     {
         $provider = ($provider) ? $provider : session(config('auth.socialite.session_name'));
 
-        if (!$provider) return null;
+        if (! $provider) {
+            return null;
+        }
 
-        /** @var  $socialAccount SocialAccount */
+        /** @var SocialAccount|null $socialAccount */
         $socialAccount = $this->providers->where('provider', $provider)->first();
 
-        if (!$socialAccount) return null;
+        if (! $socialAccount) {
+            return null;
+        }
 
         return $avatar = $socialAccount->avatar;
     }
@@ -40,7 +43,6 @@ trait UserAttributes
     /**
      * Get User avatar
      */
-
     public function getAvatarAttribute()
     {
         $avatar = $this->getSocialAvatar();

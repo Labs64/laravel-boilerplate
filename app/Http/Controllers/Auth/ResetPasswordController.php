@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\ResetsPasswords;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 
 class ResetPasswordController extends Controller
 {
@@ -41,9 +44,8 @@ class ResetPasswordController extends Controller
     /**
      * Get the response for a successful password reset.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  string  $response
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     * @return RedirectResponse|JsonResponse
      */
     protected function sendResetResponse(Request $request, $response)
     {
@@ -54,14 +56,14 @@ class ResetPasswordController extends Controller
     /**
      * Get the response for a failed password reset.
      *
-     * @param \Illuminate\Http\Request
-     * @param string $response
-     * @return \Illuminate\Http\RedirectResponse
+     * @param  string  $response
+     * @return RedirectResponse
      */
     protected function sendResetFailedResponse(Request $request, $response)
     {
         return redirect()->back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => __($response)]);
+            // "No such user" is reported like a bad token, to keep accounts private.
+            ->withErrors(['email' => __($response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response)]);
     }
 }

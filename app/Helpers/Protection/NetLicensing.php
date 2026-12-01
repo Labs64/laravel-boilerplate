@@ -6,10 +6,8 @@ use App\Models\Auth\User\User;
 use App\Models\Protection\ProtectionShopToken;
 use App\Models\Protection\ProtectionValidation;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use NetLicensing\Context;
 use NetLicensing\LicenseeService;
-use NetLicensing\NetLicensingService;
 use NetLicensing\Token;
 use NetLicensing\TokenService;
 use NetLicensing\ValidationParameters;
@@ -18,7 +16,7 @@ class NetLicensing
 {
     public function context($securityMode = null)
     {
-        $context = new Context();
+        $context = new Context;
 
         $securityMode = is_null($securityMode) ? config('protection.connection.security_mode') : $securityMode;
 
@@ -43,11 +41,10 @@ class NetLicensing
         $licenseeNumber = $user->licensee_number;
         $productNumber = config('protection.product_number');
 
-        $protectionValidation = $user->protectionValidation;
-        $protectionValidation = ($protectionValidation) ? $protectionValidation : new ProtectionValidation(['ttl' => Carbon::now()]);
+        $protectionValidation = $user->protectionValidation ?? new ProtectionValidation(['ttl' => Carbon::now()]);
 
         if ($protectionValidation->isExpired()) {
-            $validationParameters = new ValidationParameters();
+            $validationParameters = new ValidationParameters;
             $validationParameters->setLicenseeName($licenseeName);
             $validationParameters->setProductNumber($productNumber);
 
@@ -60,7 +57,7 @@ class NetLicensing
 
             $protectionValidation->validation_result = $validations;
 
-            //get ttl
+            // get ttl
             $protectionValidation->ttl = new Carbon($validationResult->getTtl()->format(DATE_ISO8601));
 
             $protectionValidation->user()->associate($user);
@@ -72,6 +69,12 @@ class NetLicensing
         return $protectionValidation;
     }
 
+    /**
+     * @param  string|null  $successUrl
+     * @param  string|null  $cancelUrl
+     * @param  string|null  $successUrlTitle
+     * @param  string|null  $cancelUrlTitle
+     */
     public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
     {
         $successUrl = ($successUrl) ? $successUrl : config('protection.defaults.shop.success_url');
@@ -79,16 +82,21 @@ class NetLicensing
         $successUrlTitle = ($successUrlTitle) ? $successUrlTitle : config('protection.defaults.shop.success_url_title');
         $cancelUrlTitle = ($cancelUrlTitle) ? $cancelUrlTitle : config('protection.defaults.shop.cancel_url_title');
 
-        /**
-         * find existed token
-         * @var  $query Builder
-         */
+        // find existing token
         $query = $user->protectionShopTokens();
 
-        if ($successUrl) $query->where('success_url', $successUrl);
-        if ($cancelUrl) $query->where('cancel_url', $cancelUrl);
-        if ($successUrlTitle) $query->where('success_url_title', $successUrlTitle);
-        if ($cancelUrlTitle) $query->where('cancel_url_title', $cancelUrlTitle);
+        if ($successUrl) {
+            $query->where('success_url', $successUrl);
+        }
+        if ($cancelUrl) {
+            $query->where('cancel_url', $cancelUrl);
+        }
+        if ($successUrlTitle) {
+            $query->where('success_url_title', $successUrlTitle);
+        }
+        if ($cancelUrlTitle) {
+            $query->where('cancel_url_title', $cancelUrlTitle);
+        }
 
         $protectionShopToken = $query->first();
 
@@ -97,18 +105,28 @@ class NetLicensing
             $protectionShopToken = null;
         }
 
-        if (!$protectionShopToken) {
+        if (! $protectionShopToken) {
+            // A user can hold only one token (unique index), so replace any other.
+            $user->protectionShopTokens()->delete();
 
             $protectionShopToken = new ProtectionShopToken(['user_id' => $user->id]);
 
-            $token = new Token();
+            $token = new Token;
             $token->setTokenType('SHOP');
             $token->setLicenseeNumber($user->licensee_number);
 
-            if ($successUrl) $token->setSuccessURL($successUrl);
-            if ($cancelUrl) $token->setCancelURL($cancelUrl);
-            if ($successUrlTitle) $token->setSuccessURLTitle($successUrlTitle);
-            if ($cancelUrlTitle) $token->setCancelURLTitle($cancelUrlTitle);
+            if ($successUrl) {
+                $token->setSuccessURL($successUrl);
+            }
+            if ($cancelUrl) {
+                $token->setCancelURL($cancelUrl);
+            }
+            if ($successUrlTitle) {
+                $token->setSuccessURLTitle($successUrlTitle);
+            }
+            if ($cancelUrlTitle) {
+                $token->setCancelURLTitle($cancelUrlTitle);
+            }
 
             $token = TokenService::create($this->context(), $token);
 

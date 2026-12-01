@@ -1,22 +1,20 @@
 @extends('layouts.welcome')
 
 @section('content')
-    <div class="title m-b-md">
-        Member area
-    </div>
-    <div class="m-b-md">
+    <h1>{{ __('views.membership.page.title') }}</h1>
+
+    <div class="card public-panel">
         @if($valid)
-            Your membership status is confirmed. All the protected pages will be accessible.
+            <p>{{ __('views.membership.page.confirmed') }}</p>
             @if($expires)
-                <br/>Your license expires on <i>{{  new \Carbon\Carbon($expires) }}</i>
+                <p>{{ __('views.membership.page.expires', ['date' => \Illuminate\Support\Carbon::parse($expires)->toDayDateTimeString()]) }}</p>
             @endif
         @else
-            Your membership status isn't confirmed. All the protected pages will not be accessible!
+            <p>{{ __('views.membership.page.not_confirmed') }}</p>
         @endif
 
         @if($shopUrl)
-            <br/><br/>
-            Click <a href="{{ $shopUrl }}">here</a> to extend or renew your membership.
+            <p><a class="btn btn-primary" href="{{ $shopUrl }}">{{ __('views.membership.page.renew') }}</a></p>
         @endif
     </div>
 @endsection

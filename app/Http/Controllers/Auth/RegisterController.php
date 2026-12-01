@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\Auth\Role\Role;
-use App\Notifications\Auth\ConfirmEmail;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Http\Request;
-use App\Models\Auth\User\User;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Auth\Role\Role;
+use App\Models\Auth\User\User;
+use App\Notifications\Auth\ConfirmEmail;
+use App\Rules\Recaptcha;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
-use Ramsey\Uuid\Uuid;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
 {
@@ -47,7 +50,6 @@ class RegisterController extends Controller
     /**
      * Get a validator for an incoming registration request.
      *
-     * @param  array $data
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data)
@@ -55,11 +57,11 @@ class RegisterController extends Controller
         $rules = [
             'name' => 'required|max:255',
             'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|min:6|confirmed',
+            'password' => ['required', 'confirmed', Password::defaults()],
         ];
 
         if (config('auth.captcha.registration')) {
-            $rules['g-recaptcha-response'] = 'required|captcha';
+            $rules['g-recaptcha-response'] = ['required', new Recaptcha];
         }
 
         return Validator::make($data, $rules);
@@ -68,18 +70,17 @@ class RegisterController extends Controller
     /**
      * Create a new user instance after a valid registration.
      *
-     * @param  array $data
-     * @return User|\Illuminate\Database\Eloquent\Model
+     * @return User
      */
     protected function create(array $data)
     {
-        /** @var  $user User */
+        /** @var User $user */
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => bcrypt($data['password']),
-            'confirmation_code' => Uuid::uuid4(),
-            'confirmed' => false
+            'confirmation_code' => (string) Str::uuid(),
+            'confirmed' => false,
         ]);
 
         if (config('auth.users.default_role')) {
@@ -92,8 +93,7 @@ class RegisterController extends Controller
     /**
      * Handle a registration request for the application.
      *
-     * @param  \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function register(Request $request)
     {
@@ -110,17 +110,16 @@ class RegisterController extends Controller
     /**
      * The user has been registered.
      *
-     * @param  \Illuminate\Http\Request $request
-     * @param  mixed $user
+     * @param  mixed  $user
      * @return mixed
      */
     protected function registered(Request $request, $user)
     {
-        if (config('auth.users.confirm_email') && !$user->confirmed) {
+        if (config('auth.users.confirm_email') && ! $user->confirmed) {
 
             $this->guard()->logout();
 
-            $user->notify(new ConfirmEmail());
+            $user->notify(new ConfirmEmail);
 
             return redirect(route('login'));
         }

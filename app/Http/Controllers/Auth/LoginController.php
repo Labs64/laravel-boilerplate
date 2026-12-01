@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class LoginController extends Controller
 {
@@ -41,8 +43,7 @@ class LoginController extends Controller
     /**
      * Log the user out of the application.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return RedirectResponse
      */
     public function logout(Request $request)
     {
@@ -52,7 +53,7 @@ class LoginController extends Controller
          * Remove the socialite session variable if exists
          */
 
-        \Session::forget(config('access.socialite_session_name'));
+        $request->session()->forget(config('auth.socialite.session_name'));
 
         $request->session()->flush();
 
@@ -64,8 +65,7 @@ class LoginController extends Controller
     /**
      * Get the failed login response instance.
      *
-     * @param  \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return \Symfony\Component\HttpFoundation\Response
      */
     protected function sendFailedLoginResponse(Request $request)
     {
@@ -83,24 +83,23 @@ class LoginController extends Controller
     /**
      * The user has been authenticated.
      *
-     * @param  \Illuminate\Http\Request $request
-     * @param  mixed $user
+     * @param  mixed  $user
      * @return mixed
      */
     protected function authenticated(Request $request, $user)
     {
         $errors = [];
 
-        if (config('auth.users.confirm_email') && !$user->confirmed) {
+        if (config('auth.users.confirm_email') && ! $user->confirmed) {
             $errors = [$this->username() => __('auth.notconfirmed', ['url' => route('confirm.send', [$user->email])])];
         }
 
-        if (!$user->active) {
+        if (! $user->active) {
             $errors = [$this->username() => __('auth.active')];
         }
 
         if ($errors) {
-            auth()->logout();  //logout
+            auth()->logout();  // logout
 
             return redirect()->back()
                 ->withInput($request->only($this->username(), 'remember'))

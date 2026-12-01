@@ -1,0 +1,189 @@
+// Gentelella 4 design system, followed by the few additions this application needs.
+@use 'gentelella/scss/v4/main.scss';
+
+// ── Contrast: the theme's muted grey and teal are too light for text on white ──
+:root {
+    --text-muted: #5f6b7a;
+    --primary: #0f7d68;
+    --primary-dk: #0b6655;
+}
+
+[data-theme='dark'] {
+    --text-muted: #9aa4b5;
+    --primary: #2cc9aa;
+    --primary-dk: #1abb9c;
+
+    .btn-primary,
+    .page-link.active { color: #08201b; }
+}
+
+// The theme gives alerts and other blocks a display value, which would override "hidden".
+[hidden] { display: none !important; }
+
+::selection { background: color-mix(in srgb, var(--primary) 28%, transparent); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// ── Shell ──
+.sidebar-brand a { display: contents; color: inherit; text-decoration: none; }
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar-user img.avatar,
+.avatar-img { border-radius: 50%; object-fit: cover; }
+
+.topbar-left { min-width: 0; flex: 1; }
+.topbar .breadcrumb { overflow: hidden; white-space: nowrap; list-style: none; }
+
+.user-menu {
+    position: relative;
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        list-style: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+    }
+    summary::-webkit-details-marker { display: none; }
+    img { width: 30px; height: 30px; border-radius: 50%; }
+
+    .user-menu-panel {
+        position: absolute;
+        inset-inline-end: 0;
+        top: calc(100% + 8px);
+        min-width: 180px;
+        padding: 4px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 8px 24px rgba(15, 22, 35, 0.14);
+        z-index: 60;
+    }
+}
+
+@media (max-width: 640px) {
+    .user-menu .user-name,
+    .tour-label { display: none; }
+}
+
+// ── Content ──
+.page-header .page-title { text-wrap: balance; overflow-wrap: anywhere; }
+.card { min-width: 0; }
+// Keeps visually hidden header labels inside the scrolling table instead of widening the page.
+.table-responsive { position: relative; }
+.table td, .table th { white-space: nowrap; }
+.table td.wrap { white-space: normal; }
+.table, .stat-value, .num { font-variant-numeric: tabular-nums; }
+.table th a { color: inherit; }
+
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.row-actions form { display: contents; }
+.btn svg { width: 14px; height: 14px; }
+
+.details-table th { width: 220px; text-align: start; }
+@media (max-width: 640px) {
+    .details-table th { width: auto; }
+}
+
+.empty-row td { text-align: center; color: var(--text-muted); padding: 32px 16px; }
+
+.card-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.how-to { font-size: 13px; ul { padding-inline-start: 18px; } li { margin-top: 6px; } }
+
+.check-list { display: flex; flex-wrap: wrap; gap: 16px; }
+.form-narrow { max-width: 560px; }
+
+// Column sort indicators (kyslik/column-sortable)
+.sort-icon {
+    display: inline-block;
+    width: 10px;
+    height: 12px;
+    margin-inline-start: 4px;
+    vertical-align: -2px;
+    background: currentColor;
+    opacity: 0.4;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M2 4.5 5 1.5l3 3M2 7.5l3 3 3-3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sort-icon-asc, .sort-icon-desc { opacity: 1; }
+.sort-icon-asc { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Cpath d='M1.5 7.5 5 4l3.5 3.5'/%3E%3C/svg%3E"); }
+.sort-icon-desc { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Cpath d='M1.5 4.5 5 8l3.5-3.5'/%3E%3C/svg%3E"); }
+
+// ── Dashboard ──
+.range-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.range-controls label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.range-controls input { width: 150px; height: 32px; }
+.chart-box { width: 100%; height: 360px; }
+.chart-box-small { width: 100%; height: 220px; }
+
+.level-list { list-style: none; display: grid; gap: 12px; }
+.level-list .level-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+.level-list .bar { height: 100%; transform: scaleX(0); transform-origin: left; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+[dir='rtl'] .level-list .bar { transform-origin: right; }
+
+@media (prefers-reduced-motion: reduce) {
+    .level-list .bar { transition: none; }
+}
+
+.pair { display: flex; align-items: baseline; gap: 6px; }
+.pair .sep { color: var(--text-muted); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+
+// ── Authentication and public pages ──
+.auth-card .btn-block { width: 100%; justify-content: center; height: 38px; }
+.auth-brand a { display: contents; color: inherit; text-decoration: none; }
+.social-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.social-buttons .btn { justify-content: center; }
+.auth-legal { margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+
+.public-page { min-height: 100vh; display: flex; flex-direction: column; }
+.public-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
+.public-main { flex: 1; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; text-align: center; }
+.public-main h1 { font-size: clamp(2rem, 7vw, 4rem); font-weight: 300; letter-spacing: -0.03em; text-wrap: balance; }
+.public-panel { max-width: 560px; padding: 20px 24px; text-align: start; overflow-wrap: anywhere; p + p { margin-top: 10px; } }
+.public-credits { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+// ── Command palette button, list tools and CRUD screens ──
+.palette-button { margin-inline-end: 12px; color: var(--text-muted); font-weight: 400; }
+.palette-button kbd {
+    font-family: var(--font);
+    font-size: 11px;
+    padding: 1px 5px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+@media (max-width: 900px) {
+    .palette-label, .palette-button kbd { display: none; }
+}
+
+button.menu-item { width: 100%; }
+
+.table-tools { justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.list-search { display: flex; gap: 8px; width: min(360px, 100%); }
+
+// DataTables controls inside a card
+.card .dt-container .dt-layout-row:not(.dt-layout-table) { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+.card .dt-container .dt-layout-table { overflow-x: auto; }
+
+.card-footer .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin: 0; padding: 0; border: 0; }

@@ -18,6 +18,7 @@ _Laravel Boilerplate_ provides a very flexible and extensible way of building yo
 - [Features](#features)
 - [System Requirements](#system-requirements)
 - [Docker](#docker) :point_left:
+- [Building your admin area](#building-your-admin-area)
 - [Installation without Docker](#installation-without-docker)
 - [Development](#development)
 - [Configuration](#configuration)
@@ -46,8 +47,10 @@ _Laravel Boilerplate_ provides a very flexible and extensible way of building yo
 - ```@protection('MODULE')``` blade directive and ```protection``` route middleware
 - Gravatar support in the User model, configured in ```config/gravatar.php```
 - [Log Viewer](https://github.com/opcodesio/log-viewer) in the admin area and log statistics on the dashboard
-- Sortable tables and breadcrumbs
-- Developer tooling: Docker environment, PHPUnit tests, Laravel Pint, Larastan, GitHub Actions, Dependabot
+- Sidebar menu defined in ```config/menu.php```, with permissions per item, and a command palette (Cmd+K / Ctrl+K)
+- CRUD screens with server-side tables, search and CSV export, generated from a model ([Gentelella for Laravel](https://github.com/ColorlibHQ/gentelella-laravel)); role management as an example
+- Searchable, sortable user list, breadcrumbs and themed error pages
+- Developer tooling: Docker environment, PHPUnit tests, browser smoke test, Laravel Pint, Larastan, GitHub Actions, Dependabot
 
 ## System Requirements
 
@@ -107,6 +110,34 @@ The sample users are `admin.laravel@labs64.com` / `admin` and `demo.laravel@labs
 - **Other PHP version:** `PHP_VERSION=8.4 make up`.
 - **Reset the database:** `docker compose down -v`, then `make setup`.
 
+## Building your admin area
+
+### A CRUD screen from a model
+
+1. Create the model and its table as usual, then generate the controller. Pass the admin address with `--route`:
+    ```
+    php artisan make:model Product --migration
+    php artisan migrate
+    php artisan gentelella:crud Product --route=admin/products
+    ```
+2. Register the route printed by the command in `routes/web.php`:
+    ```php
+    Route::gentelella('admin/products', \App\Http\Controllers\Admin\ProductController::class);
+    ```
+    `config/gentelella.php` puts these routes behind the `admin` middleware group. Do not pass a `middleware` option that drops it.
+3. Edit the generated controller: choose columns, fields and validation rules, and remove anything that should not be listed. `app/Http/Controllers/Admin/RoleController.php` is a complete example, including protected records. All column and field types are described in the [package documentation](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs).
+4. Add a menu entry and, if you like, breadcrumbs in `routes/breadcrumbs.php`.
+
+Notes on the package: the generated screens use its own English texts (translate them in `lang/<locale>.json`); in CSV exports, values that start with `=`, `+`, `-` or `@` are not neutralised, so be careful when opening exports of user-supplied text in a spreadsheet.
+
+### The menu
+
+`config/menu.php` defines the sidebar and the command palette. An item points to a `route` or a `url`, and `can` hides it from users who lack that gate ability.
+
+### Blade components
+
+`<x-stat>`, `<x-field>`, `<x-search>`, `<x-status>`, `<x-icon>` and `<x-recaptcha>` live in `resources/views/components`. The package adds more as `<x-gentelella::card>`, `<x-gentelella::page-header>`, `<x-gentelella::empty-state>` and others.
+
 ## Installation without Docker
 
 1. Clone the repository and change into it
@@ -137,6 +168,7 @@ The sample users are `admin.laravel@labs64.com` / `admin` and `demo.laravel@labs
 | `composer analyse` | Static analysis with Larastan |
 | `composer check` | Style check, analysis and tests |
 | `npm run dev` / `npm run build` | Vite dev server / production assets |
+| `npm run smoke` | Click through a running development installation in Google Chrome (`APP_URL` selects the address) |
 
 Where things live:
 
@@ -151,7 +183,12 @@ An API is not enabled; `php artisan install:api` adds one with Sanctum.
 
 ## Configuration
 
-Everything is configured in `.env`; see the comments in `.env.example`. The dashboard log statistics read the daily log files (`LOG_STACK=daily`).
+Everything is configured in `.env`; see the comments in `.env.example`.
+
+**Production:** `php artisan app:setup` creates no sample accounts, and the welcome page lists them only in the local environment (`SHOW_SAMPLE_USERS`). Do not run `php artisan db:seed` there. Register an account, then give it the `administrator` role:
+```
+php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you@example.com')->firstOrFail()->roles()->syncWithoutDetaching(App\\Models\\Auth\\Role\\Role::firstOrCreate(['name' => 'administrator']))"
+``` The dashboard log statistics read the daily log files (`LOG_STACK=daily`).
 
 ## Upgrading from the Laravel 8 version
 
@@ -163,7 +200,8 @@ Database tables and migration file names are unchanged, so an existing database 
 - **Assets:** Laravel Mix was replaced by Vite; `mix()` calls become `@vite`.
 - **Admin theme:** Bootstrap 3, jQuery and Font Awesome are gone. Custom views need Gentelella 4 markup.
 - **Packages:** the reCAPTCHA rule is now `App\Rules\Recaptcha`, the log viewer is `opcodesio/log-viewer`, breadcrumbs come from `diglactic/laravel-breadcrumbs`.
-- **Deleting users** now requires a `DELETE` request with a CSRF token.
+- **Deleting users** now requires a `DELETE` request with a CSRF token; **logging out** and **restoring users** require `POST`.
+- **Passwords** set from now on need at least eight characters. The password reset form no longer says whether an account exists.
 - **Language files** moved from `resources/lang` to `lang`.
 - **Docker database:** the data now lives in the `db-data` volume instead of `./data`; export the old database and import it into the new one.
 

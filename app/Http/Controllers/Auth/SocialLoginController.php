@@ -3,17 +3,24 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Events\Auth\SocialLogin;
+use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Foundation\Auth\RedirectsUsers;
-use App\Http\Controllers\Controller;
-use Ramsey\Uuid\Uuid;
-use Socialite;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\One\AbstractProvider as OAuth1Provider;
+use Laravel\Socialite\Two\AbstractProvider;
 
 class SocialLoginController extends Controller
 {
     use RedirectsUsers;
+
+    public const PROVIDERS = ['bitbucket', 'facebook', 'github', 'google', 'linkedin', 'twitter'];
 
     /**
      * Where to redirect users after registration.
@@ -25,29 +32,28 @@ class SocialLoginController extends Controller
     /**
      * Get the guard to be used during socail login.
      *
-     * @return \Illuminate\Contracts\Auth\StatefulGuard
+     * @return StatefulGuard
      */
     protected function guard()
     {
-        return \Auth::guard();
+        return Auth::guard();
     }
 
     /**
      * Create a new user instance after a valid registration.
      *
-     * @param  array $data
      * @return User
      */
     protected function create(array $data)
     {
-        /** @var  $user User */
+        /** @var User $user */
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => bcrypt(Uuid::uuid4()),
-            'confirmation_code' => Uuid::uuid4(),
+            'password' => bcrypt(Str::random(40)),
+            'confirmation_code' => (string) Str::uuid(),
             'confirmed' => true,
-            'active' => true
+            'active' => true,
         ]);
 
         if (config('auth.users.default_role')) {
@@ -60,20 +66,26 @@ class SocialLoginController extends Controller
     /**
      * Redirect user to provider
      *
-     * @param $provider
      * @return mixed
      */
     public function redirect($provider)
     {
+        /** @var AbstractProvider|OAuth1Provider $socialite */
         $socialite = Socialite::driver($provider);
 
-        $scopes = config('services.' . $provider . '.scopes');
-        $with = config('services.' . $provider . '.with');
-        $fields = config('services.' . $provider . '.fields');
+        $scopes = config('services.'.$provider.'.scopes');
+        $with = config('services.'.$provider.'.with');
+        $fields = config('services.'.$provider.'.fields');
 
-        if ($scopes) $socialite->scopes($scopes);
-        if ($with) $socialite->with($with);
-        if ($fields) $socialite->fields($fields);
+        if ($scopes) {
+            $socialite->scopes($scopes);
+        }
+        if ($with) {
+            $socialite->with($with);
+        }
+        if ($fields && method_exists($socialite, 'fields')) {
+            $socialite->fields($fields);
+        }
 
         return $socialite->redirect();
     }
@@ -85,51 +97,54 @@ class SocialLoginController extends Controller
     {
         $socialite = Socialite::driver($provider);
 
+        /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
         $socialUser = $socialite->user();
 
         $user = null;
 
         $account = SocialAccount::whereProvider($provider)
-            ->whereProviderId($socialUser->id)
+            ->whereProviderId($socialUser->getId())
             ->first();
 
         if ($account) {
 
             $account->token = $socialUser->token;
-            $account->avatar = $socialUser->avatar;
+            $account->avatar = $socialUser->getAvatar();
             $account->save();
 
             $user = $account->user;
         }
 
-        if (!$user) {
+        if (! $user) {
 
             $account = new SocialAccount([
                 'provider' => $provider,
-                'provider_id' => $socialUser->id,
+                'provider_id' => $socialUser->getId(),
                 'token' => $socialUser->token,
-                'avatar' => $socialUser->avatar,
+                'avatar' => $socialUser->getAvatar(),
             ]);
 
             // User email may not provided.
-            $email = $socialUser->email ?: $socialUser->id . '@' . $provider . '.com';
+            $email = $socialUser->getEmail() ?: $socialUser->getId().'@'.$provider.'.com';
 
             $user = User::whereEmail($email)->first();
 
-            if (!$user) $user = $this->create(['name' => $socialUser->name, 'email' => $email]);
+            if (! $user) {
+                $user = $this->create(['name' => $socialUser->getName(), 'email' => $email]);
+            }
 
             $account->user()->associate($user);
             $account->save();
         }
 
-        //disable login with social auth form admin
+        // disable login with social auth form admin
         if (config('auth.socialite.except_roles') && $user->hasRoles(config('auth.socialite.except_roles'))) {
             return redirect(route('login'))->withErrors([app(LoginController::class)->username() => __('auth.social')]);
         }
 
         session([config('auth.socialite.session_name') => $provider]);
 
-        //fire social login event
+        // fire social login event
         event(new SocialLogin($user, $provider, $socialite));
 
         $this->guard()->login($user);
@@ -140,7 +155,7 @@ class SocialLoginController extends Controller
     /**
      * Send the response after the user was social authenticated.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     protected function sendLoginResponse()
     {
@@ -151,11 +166,8 @@ class SocialLoginController extends Controller
     /**
      * The user has been authenticated by social.
      *
-     * @param  mixed $user
+     * @param  mixed  $user
      * @return mixed
      */
-    protected function socialAuthenticated($user)
-    {
-
-    }
+    protected function socialAuthenticated($user) {}
 }

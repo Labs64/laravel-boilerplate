@@ -1,9 +1,9 @@
 <?php
+
 namespace App\Helpers\Meta\Traits;
 
-use App\Helpers\Meta\Entities\MetaTag;
-use Arcanedev\Support\Collection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 trait MetaFactory
 {
@@ -13,19 +13,23 @@ trait MetaFactory
 
     public function set($name = null, $content = null, $attributes = [])
     {
-        if ($name) $this->meta[$name] = new $this->entity($name, $content, $attributes);
+        if ($name) {
+            $this->meta[$name] = new $this->entity($name, $content, $attributes);
+        }
 
         return $this;
     }
 
     public function get($name)
     {
-        return Arr::get($this->meta, $name, new $this->entity());
+        return Arr::get($this->meta, $name, new $this->entity);
     }
 
     public function forget($name = null)
     {
-        if (is_null($name)) $this->meta = [];
+        if (is_null($name)) {
+            $this->meta = [];
+        }
 
         Arr::forget($this->meta, $name);
 
@@ -39,11 +43,11 @@ trait MetaFactory
         $html = '';
 
         $meta = Arr::dot($this->meta);
-
-        /** @var  $entity MetaEntity */
         foreach ($meta as $entity) {
-            if (!$data->isEmpty()) {
-                if (!$data->contains($entity->getName())) continue;
+            if (! $data->isEmpty()) {
+                if (! $data->contains($entity->getName())) {
+                    continue;
+                }
             }
 
             $html .= $entity->render();

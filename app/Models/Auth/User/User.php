@@ -2,14 +2,23 @@
 
 namespace App\Models\Auth\User;
 
+use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\Traits\Ables\Protectable;
+use App\Models\Auth\User\Traits\Ables\Rolable;
 use App\Models\Auth\User\Traits\Attributes\UserAttributes;
-use Illuminate\Notifications\Notifiable;
+use App\Models\Auth\User\Traits\Relations\UserRelations;
+use App\Models\Auth\User\Traits\Scopes\UserScopes;
+use App\Models\Protection\ProtectionShopToken;
+use App\Models\Protection\ProtectionValidation;
+use Carbon\Carbon;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use App\Models\Auth\User\Traits\Ables\Rolable;
-use App\Models\Auth\User\Traits\Scopes\UserScopes;
-use App\Models\Auth\User\Traits\Relations\UserRelations;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
+use Illuminate\Notifications\Notifiable;
 use Kyslik\ColumnSortable\Sortable;
 
 /**
@@ -23,18 +32,19 @@ use Kyslik\ColumnSortable\Sortable;
  * @property string $confirmation_code
  * @property bool $confirmed
  * @property string $remember_token
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
- * @property \Carbon\Carbon $deleted_at
- * @property \Carbon\Carbon $last_login
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property Carbon $deleted_at
+ * @property Carbon $last_login
  * @property-read mixed $avatar
  * @property-read mixed $licensee_name
  * @property-read mixed $licensee_number
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Protection\ProtectionShopToken[] $protectionShopTokens
- * @property-read \App\Models\Protection\ProtectionValidation $protectionValidation
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Auth\User\SocialAccount[] $providers
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Auth\Role\Role[] $roles
+ * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
+ * @property-read Collection|ProtectionShopToken[] $protectionShopTokens
+ * @property-read ProtectionValidation|null $protectionValidation
+ * @property-read Collection|SocialAccount[] $providers
+ * @property-read Collection|Role[] $roles
+ *
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User sortable($defaultSortParameters = null)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereActive($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereConfirmationCode($value)
@@ -48,20 +58,22 @@ use Kyslik\ColumnSortable\Sortable;
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereRememberToken($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereRole($role)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable
 {
-    use Rolable,
-        UserAttributes,
-        UserScopes,
-        UserRelations,
+    use HasFactory,
         Notifiable,
+        Protectable,
+        Rolable,
         SoftDeletes,
         Sortable,
-        Protectable;
+        UserAttributes,
+        UserRelations,
+        UserScopes;
 
-    public $sortable = ['name', 'email', 'created_at', 'updated_at'];
+    public $sortable = ['name', 'email', 'active', 'confirmed', 'created_at', 'updated_at', 'last_login'];
 
     /**
      * The database table used by the model.
@@ -73,21 +85,24 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['name', 'email', 'password', 'active', 'confirmation_code', 'confirmed'];
 
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * The attributes that should be mutated to dates.
-     *
-     * @var array
-     */
-    protected $dates = ['deleted_at', 'last_login'];
+    protected function casts(): array
+    {
+        return ['last_login' => 'datetime'];
+    }
+
+    protected static function newFactory(): UserFactory
+    {
+        return UserFactory::new();
+    }
 }

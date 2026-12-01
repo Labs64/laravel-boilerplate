@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use NetLicensing\Context;
 use NetLicensing\NetLicensingService;
@@ -13,21 +14,20 @@ class Protection
     /**
      * Handle an incoming request.
      *
-     * @param $request
-     * @param Closure $next
-     * @param $productModuleNumber
-     * @param null $failedRouteName
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     * @param  Request  $request
+     * @param  string  $productModuleNumber
+     * @param  string  $failedRouteName
+     * @return mixed
      */
     public function handle($request, Closure $next, $productModuleNumber, $failedRouteName)
     {
-        //check if user authenticate
-        if (!Auth::guard()->check()) {
+        // check if user authenticate
+        if (! Auth::guard()->check()) {
             return redirect()->route('login');
         }
 
         try {
-            if (!auth()->user()->hasAccess($productModuleNumber)) {
+            if (! auth()->user()->hasAccess($productModuleNumber)) {
                 return redirect()->route($failedRouteName, [
                     'dest' => url()->current(),
                     'product_module_number' => $productModuleNumber,
@@ -43,20 +43,22 @@ class Protection
                     $authError = true;
                 }
 
-                switch (env('NETLICENSING_SECURITY_MODE')) {
+                switch (strtoupper((string) config('protection.connection.security_mode'))) {
                     case Context::BASIC_AUTHENTICATION:
-                        if (empty(env('NETLICENSING_USERNAME')) || empty('NETLICENSING_PASSWORD')) {
+                        if (empty(config('protection.connection.username')) || empty(config('protection.connection.password'))) {
                             $authError = true;
                         }
                         break;
                     case Context::APIKEY_IDENTIFICATION:
-                        if (empty(env('NETLICENSING_APIKEY'))) {
+                        if (empty(config('protection.connection.api_key'))) {
                             $authError = true;
                         }
                         break;
                 }
 
-                if ($authError) throw new RestException($e->getMessage() . '; ' . $wiki);;
+                if ($authError) {
+                    throw new RestException($e->getMessage().'; '.$wiki);
+                }
             }
         }
 

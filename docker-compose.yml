@@ -1,35 +1,58 @@
-version: '3'
+name: laravel-boilerplate
+
 services:
-  mysql:
-    image: mariadb:10.4
-    volumes:
-      - "./data/db:/var/lib/mysql"
-    ports:
-      - "3306:3306"
-    restart: always
-    #command: --default_authentication_plugin=mysql_native_password
-    environment:
-      - MYSQL_ROOT_PASSWORD=secret
-      - MYSQL_DATABASE=laravel_boilerplate
-      - MYSQL_USER=root
-      - MYSQL_PASSWORD=secret
   laravel-env:
-    build: ./dockerfiles
+    build:
+      context: ./dockerfiles
+      args:
+        PHP_VERSION: "${PHP_VERSION:-8.5}"
+        NODE_VERSION: "${NODE_VERSION:-26}"
+        UID: "${HOST_UID:-1000}"
+        GID: "${HOST_GID:-1000}"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    environment:
+      # These win over .env, so the same .env works inside and outside Docker
+      DB_HOST: mysql
+      DB_PORT: 3306
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      XDEBUG_MODE: "${XDEBUG_MODE:-off}"
+      XDEBUG_CONFIG: "client_host=host.docker.internal"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${VITE_PORT:-5173}:5173"
     volumes:
       - ".:/var/www/laravel-boilerplate"
-      - "./dockerfiles/config/php/php-fpm.conf:/etc/php-fpm.conf"
-      - "./dockerfiles/config/php/www.conf:/etc/php-fpm.d/www.conf"
-      - "./dockerfiles/config/php/php.ini:/usr/local/etc/php/php.ini"
-      - "./dockerfiles/config/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini"
+
   nginx:
-    image: nginx:latest
+    image: nginx:1.30-alpine
     depends_on:
       - laravel-env
-    volumes:
-      - ".:/var/www/laravel-boilerplate"
-      - "./dockerfiles/config/nginx/default.conf:/etc/nginx/conf.d/default.conf"
     ports:
-      - "80:80"
-    restart: always
+      - "127.0.0.1:${APP_PORT:-80}:80"
+    volumes:
+      - ".:/var/www/laravel-boilerplate:ro"
+      - "./dockerfiles/config/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro"
+    restart: unless-stopped
+
+  mysql:
+    image: mariadb:12.3
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_PASSWORD:-secret}"
+      MARIADB_DATABASE: "${DB_DATABASE:-laravel_boilerplate}"
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"
+    volumes:
+      - "db-data:/var/lib/mysql"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  db-data:

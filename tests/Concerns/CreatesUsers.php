@@ -1,0 +1,51 @@
+<?php
+
+namespace Tests\Concerns;
+
+use App\Models\Auth\Role\Role;
+use App\Models\Auth\User\User;
+use App\Models\Protection\ProtectionValidation;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+trait CreatesUsers
+{
+    protected function createUser(array $attributes = [], array $roles = ['authenticated']): User
+    {
+        $user = User::create(array_merge([
+            'name' => 'Jane Example',
+            'email' => Str::random(10).'@example.com',
+            'password' => bcrypt('secret-password'),
+            'active' => true,
+            'confirmed' => true,
+            'confirmation_code' => (string) Str::uuid(),
+        ], $attributes));
+
+        foreach ($roles as $name) {
+            $user->roles()->attach(Role::firstOrCreate(['name' => $name]));
+        }
+
+        return $user->fresh();
+    }
+
+    protected function createAdmin(array $attributes = []): User
+    {
+        return $this->createUser($attributes, ['administrator', 'authenticated']);
+    }
+
+    /** Stores a cached NetLicensing answer, so no network call is needed. */
+    protected function cacheValidation(User $user, bool $valid, ?string $expires = null): void
+    {
+        config(['protection.membership.product_module_number' => 'MODULE-1']);
+
+        ProtectionValidation::create([
+            'user_id' => $user->id,
+            'ttl' => Carbon::now()->addHour(),
+            'validation_result' => [array_filter([
+                'productModuleNumber' => 'MODULE-1',
+                'valid' => $valid,
+                'expires' => $expires,
+            ], fn ($value) => $value !== null)],
+        ]);
+    }
+}

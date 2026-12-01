@@ -34,6 +34,7 @@ A Laravel starter that combines:
 
 ## Capabilities and Constraints
 
+- Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
 - The front-end stack and admin theme are not binding: they may be changed or replaced.
 - NetLicensing and GuideChimp integrations, and their Labs64 attribution, must be preserved.

@@ -3,82 +3,68 @@
 @section('title', __('views.membership.title'))
 
 @section('content')
-    <div class="row">
-        <table class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0"
-               width="100%">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>@sortablelink('email', __('views.membership.table_header_0'),['page' => $users->currentPage()])</th>
-                <th>@sortablelink('name',  __('views.membership.table_header_1'),['page' => $users->currentPage()])</th>
-                <th>{{ __('views.membership.table_header_2') }}</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach($users as $user)
+    <div class="card" style="margin-bottom: 16px">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
                 <tr>
-                    <td>{{ $user->id }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>{{ $user->name }}</td>
-                    <td>
-                        @if($user->hasRoles(config('protection.except_roles')))
-                            <div class="line_30 h5">
-                                &nbsp;
-                            </div>
-                        @else
-                            <a title="Repeat validation" class="btn btn-default pull-right" href="{{ route('admin.permissions.repeat',$user) }}">
-                                <i class="fa fa-refresh" aria-hidden="true"></i>
-                            </a>
-                            @if($user->protectionValidation)
-                                <table class="table table-striped table-bordered dt-responsive nowrap">
-                                    <thead>
-                                    <tr>
-                                        <th>{{ __('views.membership.table_header_3') }}</th>
-                                        <th>{{ __('views.membership.table_header_4') }}</th>
-                                        <th>{{ __('views.membership.table_header_5') }}</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-
-                                    @foreach($user->protectionValidation->validation_result as $result)
-                                        <tr>
-                                            <td style="width: 30%">{{ $result['productModuleNumber'] }}</td>
-                                            <td style="width: 10%">
-                                                @if($result['valid'])
-                                                    <span class="label label-primary">{{ __('views.membership.valid') }}</span>
-                                                @else
-                                                    <span class="label label-danger">{{ __('views.membership.not_valid') }}</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                {{ isset($result['expires'])?$result['expires']:''  }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                    </tbody>
-                                </table>
-                            @else
-                                <div class="line_30 h4">
-                                    Not validated
-                                </div>
-                            @endif
-                        @endif
-                    </td>
+                    <th>ID</th>
+                    <th>@sortablelink('email', __('views.membership.table_header_0'), ['page' => $users->currentPage()])</th>
+                    <th>@sortablelink('name', __('views.membership.table_header_1'), ['page' => $users->currentPage()])</th>
+                    <th>{{ __('views.membership.table_header_2') }}</th>
+                    <th><span class="visually-hidden">{{ __('views.membership.table_header_6') }}</span></th>
                 </tr>
-            @endforeach
-            </tbody>
-        </table>
-        <div class="pull-right">
-            Powered by <a href="https://l64.cc/nlaff/VXZPYHCTC" target="_blank"/>Labs64 NetLicensing</a>
+                </thead>
+                <tbody>
+                @foreach($users as $user)
+                    @php($exempt = $user->hasRoles(config('protection.except_roles')))
+                    <tr>
+                        <td>{{ $user->id }}</td>
+                        <td>{{ $user->email }}</td>
+                        <td>{{ $user->name }}</td>
+                        <td>
+                            @if($exempt)
+                                {{ __('views.membership.not_required') }}
+                            @elseif($user->protectionValidation)
+                                @foreach($user->protectionValidation->validation_result as $result)
+                                    <div class="pair">
+                                        <strong>{{ $result['productModuleNumber'] }}</strong>
+                                        <x-status :on="$result['valid']" :yes="__('views.membership.valid')" :no="__('views.membership.not_valid')" />
+                                        @isset($result['expires'])
+                                            <span class="sep">{{ __('views.membership.table_header_5') }}: {{ $result['expires'] }}</span>
+                                        @endisset
+                                    </div>
+                                @endforeach
+                            @else
+                                {{ __('views.membership.not_validated') }}
+                            @endif
+                        </td>
+                        <td>
+                            @unless($exempt)
+                                <div class="row-actions">
+                                    <a class="btn btn-outline btn-sm" href="{{ route('admin.permissions.repeat', $user) }}" title="{{ __('views.membership.repeat') }}" aria-label="{{ __('views.membership.repeat') }} {{ $user->email }}">
+                                        <x-icon name="refresh" />
+                                    </a>
+                                </div>
+                            @endunless
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
         </div>
-        <div class="pull-right">
-            {{ $users->links() }}
+        {{ $users->appends(request()->except('page'))->links() }}
+        <div class="card-note">
+            <span>{{ __('views.membership.powered_by') }} <a href="https://l64.cc/nlaff/VXZPYHCTC" target="_blank" rel="noopener">Labs64 NetLicensing</a></span>
         </div>
-        <div>
-            <h4>How To</h4>
+    </div>
+
+    <div class="card how-to">
+        <div class="card-header"><h2 class="card-title">{{ __('views.membership.how_to') }}</h2></div>
+        <div class="card-body">
             <ul>
-              <li>Manage available membership plans - <a href="https://ui.netlicensing.io/#/modules/LB-DEMO/{{ config('protection.membership.product_module_number') }}/edit" target="_blank"/>NetLicensing Management Console » License Templates</a></li>
-              <li>View and manage registered users - <a href="https://ui.netlicensing.io/#/customers?productNumber={{ config('protection.product_number') }}" target="_blank"/>NetLicensing Management Console » Licensees</a></li>
+                <li>{{ __('views.membership.manage_plans') }} <a href="https://ui.netlicensing.io/#/modules/{{ config('protection.product_number') }}/{{ config('protection.membership.product_module_number') }}/edit" target="_blank" rel="noopener">{{ __('views.membership.console_templates') }}</a></li>
+                <li>{{ __('views.membership.view_users') }} <a href="https://ui.netlicensing.io/#/customers?productNumber={{ config('protection.product_number') }}" target="_blank" rel="noopener">{{ __('views.membership.console_licensees') }}</a></li>
             </ul>
         </div>
     </div>

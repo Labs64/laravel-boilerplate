@@ -1,28 +1,10 @@
 #!/bin/bash
+# Installs and builds the project inside the "laravel-env" container.
+# Safe to run again: existing .env, application key and data are kept.
+set -euo pipefail
 
-# Install dependencies
-composer install --prefer-dist --no-interaction
+# Install PHP dependencies, create .env, key, database tables and sample data, build assets
+composer setup
 
-# Show outdated composer dependencies
-composer outdated
-
-# Generate application key
-php artisan view:clear
-php artisan config:clear
-php artisan key:generate
-
-# Verify environment config
-cat .env
-
-# Install dependencies
-npm install
-npm run dev
-
-# Show outdated npm dependencies
-npm outdated
-
-# Create database tables and populate seed data
-php artisan migrate --seed --no-interaction
-
-# Execute PHPUnit tests
-vendor/bin/phpunit
+# Run the tests
+composer test

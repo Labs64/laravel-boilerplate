@@ -11,13 +11,15 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $id
  * @property int $user_id
- * @property \Carbon\Carbon $ttl
+ * @property Carbon $ttl
  * @property array $validation_result
- * @property-read \App\Models\Auth\User\User $user
+ * @property-read User $user
+ *
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionValidation whereId($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionValidation whereTtl($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionValidation whereUserId($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionValidation whereValidationResult($value)
+ *
  * @mixin \Eloquent
  */
 class ProtectionValidation extends Model
@@ -39,25 +41,16 @@ class ProtectionValidation extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['user_id', 'ttl', 'validation_result'];
-
 
     /**
      * The attributes that should be cast to native types.
      *
-     * @var array
+     * @var array<string, string>
      */
-    protected $casts = ['validation_result' => 'array'];
-
-    /**
-     * The attributes that should be mutated to dates.
-     *
-     * @var array
-     */
-    protected $dates = ['ttl'];
-
+    protected $casts = ['validation_result' => 'array', 'ttl' => 'datetime'];
 
     public function user()
     {
@@ -83,5 +76,4 @@ class ProtectionValidation extends Model
             ->where('productModuleNumber', $productModuleNumber)
             ->first();
     }
-
 }

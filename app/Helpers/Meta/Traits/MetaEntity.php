@@ -7,7 +7,9 @@ use Illuminate\Support\Arr;
 trait MetaEntity
 {
     public $name = null;
+
     public $content = null;
+
     public $attributes = [];
 
     public function __construct($name = null, $content = null, $attributes = [])
@@ -67,8 +69,27 @@ trait MetaEntity
 
     public function isEmpty()
     {
-        return (!$this->name || is_null($this->content));
+        return ! $this->name || is_null($this->content);
     }
 
     abstract public function render();
+
+    /**
+     * Builds an escaped HTML attribute string, with a leading space.
+     */
+    protected function htmlAttributes(array $attributes): string
+    {
+        $html = '';
+
+        foreach ($attributes as $key => $value) {
+            if (is_null($value)) {
+                continue;
+            }
+
+            $key = is_int($key) ? $value : $key;
+            $html .= ' '.e($key).'="'.e($value).'"';
+        }
+
+        return $html;
+    }
 }

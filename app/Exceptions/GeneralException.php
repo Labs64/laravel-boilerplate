@@ -1,9 +1,6 @@
-<?php namespace App\Exceptions;
+<?php
 
-/**
- * Class GeneralException
- *
- */
+namespace App\Exceptions;
 
 use Exception;
 

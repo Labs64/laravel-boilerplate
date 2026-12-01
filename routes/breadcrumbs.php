@@ -1,23 +1,35 @@
 <?php
 
-use DaveJamesMiller\Breadcrumbs\BreadcrumbsGenerator  as Generator;
+use App\Models\Auth\User\User;
+use Diglactic\Breadcrumbs\Breadcrumbs;
+use Diglactic\Breadcrumbs\Generator as Trail;
 
-Breadcrumbs::register('admin.users', function (Generator $breadcrumbs) {
-    $breadcrumbs->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
-    $breadcrumbs->push(__('views.admin.users.index.title'));
+Breadcrumbs::for('admin.users', function (Trail $trail) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.users.index.title'));
 });
 
-Breadcrumbs::register('admin.users.show', function (Generator $breadcrumbs, \App\Models\Auth\User\User $user) {
-    $breadcrumbs->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
-    $breadcrumbs->push(__('views.admin.users.index.title'), route('admin.users'));
-    $breadcrumbs->push(__('views.admin.users.show.title', ['name' => $user->name]));
+Breadcrumbs::for('admin.users.show', function (Trail $trail, User $user) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.users.index.title'), route('admin.users'));
+    $trail->push(__('views.admin.users.show.title', ['name' => $user->name]));
 });
 
-
-Breadcrumbs::register('admin.users.edit', function (Generator $breadcrumbs, \App\Models\Auth\User\User $user) {
-    $breadcrumbs->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
-    $breadcrumbs->push(__('views.admin.users.index.title'), route('admin.users'));
-    $breadcrumbs->push(__('views.admin.users.edit.title', ['name' => $user->name]));
+Breadcrumbs::for('admin.users.edit', function (Trail $trail, User $user) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.users.index.title'), route('admin.users'));
+    $trail->push(__('views.admin.users.edit.title', ['name' => $user->name]));
 });
 
+Breadcrumbs::for('admin.roles.index', function (Trail $trail) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.roles.title'));
+});
 
+foreach (['create', 'edit'] as $screen) {
+    Breadcrumbs::for("admin.roles.{$screen}", function (Trail $trail) use ($screen) {
+        $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+        $trail->push(__('views.admin.roles.title'), route('admin.roles.index'));
+        $trail->push(__("views.admin.roles.{$screen}"));
+    });
+}

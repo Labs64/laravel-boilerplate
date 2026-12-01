@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
-use App\Http\Controllers\Controller;
-use Ramsey\Uuid\Uuid;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class ConfirmController extends Controller
 {
@@ -22,8 +23,7 @@ class ConfirmController extends Controller
     /**
      * Confirm user email
      *
-     * @param User $user
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function confirm(User $user)
     {
@@ -31,17 +31,18 @@ class ConfirmController extends Controller
         $user->save();
 
         auth()->login($user);
+
         return redirect()->intended(app(LoginController::class)->redirectPath());
     }
 
     public function sendEmail(User $user)
     {
-        //create confirmation code
-        $user->confirmation_code = Uuid::uuid4();
+        // create confirmation code
+        $user->confirmation_code = (string) Str::uuid();
         $user->save();
 
-        //send email
-        $user->notify(new ConfirmEmail());
+        // send email
+        $user->notify(new ConfirmEmail);
 
         return back()->with('status', __('auth.confirm'));
     }

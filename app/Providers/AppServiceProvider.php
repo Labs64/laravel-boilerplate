@@ -2,58 +2,36 @@
 
 namespace App\Providers;
 
+use App\Models\Auth\User\User;
+use App\Policies\Backend\BackendPolicy;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        // Force SSL in production
-        if ($this->app->environment() == 'production') {
-            //URL::forceScheme('https');
-        }
-
-        // Set the default string length for Laravel5.4
-        // https://laravel-news.com/laravel-5-4-key-too-long-error
+        // Keeps indexes within the limits of older MySQL/MariaDB installations.
         Schema::defaultStringLength(191);
 
-        Paginator::useBootstrap();
-    }
+        Paginator::defaultView('partials.pagination');
 
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
-    {
-        /*
-         * Sets third party service providers that are only needed on local/testing environments
-         */
-        if ($this->app->environment() !== 'production') {
-            /**
-             * Loader for registering facades.
-             */
-            $loader = \Illuminate\Foundation\AliasLoader::getInstance();
+        // One password rule for registration, password reset and the admin area.
+        Password::defaults(fn () => Password::min(8));
 
-            /*
-             * Load third party local providers
-             */
-            $this->app->register(\Barryvdh\Debugbar\ServiceProvider::class);
-            $this->app->register(\Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class);
+        // "backend" is not a model; the policy guards the whole admin area.
+        Gate::policy('backend', BackendPolicy::class);
 
-            /*
-             * Load third party local aliases
-             */
-            $loader->alias('Debugbar', \Barryvdh\Debugbar\Facade::class);
-        }
+        Gate::define('viewLogViewer', fn (User $user) => $user->hasRole('administrator'));
+
+        Route::bind('user_by_code', fn (string $code) => User::where('confirmation_code', $code)->firstOrFail());
+        Route::bind('user_by_email', fn (string $email) => User::where('email', $email)->firstOrFail());
+
+        // Listeners in app/Listeners are discovered automatically from the
+        // type of their handle() argument, so there is nothing to register.
     }
 }

@@ -1,28 +1,44 @@
-<div class="top_nav">
-    <div class="nav_menu">
-        <nav>
-            <div class="nav toggle">
-                <a id="menu_toggle"><i class="fa fa-bars"></i></a>
-            </div>
-
-            <ul class="nav navbar-nav navbar-right">
-                <li class="">
-                    <a href="javascript:;" class="user-profile dropdown-toggle" data-toggle="dropdown"
-                       aria-expanded="false">
-                        <img src="{{ auth()->user()->avatar }}" alt="">{{ auth()->user()->name }}
-                        <span class=" fa fa-angle-down"></span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-usermenu pull-right">
-                        <li>
-                            <a href="{{ route('logout') }}">
-                                <i class="fa fa-sign-out pull-right"></i> {{ __('views.backend.section.header.menu_0') }}
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <li class="guided-tour"><span>Start Tour</span></li>
-            </ul>
-        </nav>
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="sidebar-toggle" type="button" aria-label="{{ __('views.backend.section.header.toggle_menu') }}" aria-controls="sidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        @if(Breadcrumbs::exists())
+            {!! Breadcrumbs::render() !!}
+        @endif
     </div>
-</div>
+
+    <button class="btn btn-outline palette-button" type="button" data-open-palette aria-keyshortcuts="Control+K Meta+K">
+        <x-icon name="search" />
+        <span class="palette-label">{{ __('views.palette.title') }}</span>
+        <kbd>⌘K</kbd>
+    </button>
+
+    <div class="topbar-right">
+        <button class="btn btn-ghost guided-tour" type="button">
+            <x-icon name="tour" />
+            <span class="tour-label">{{ __('views.welcome.guide') }}</span>
+        </button>
+
+        <button class="tb-btn theme-toggle" type="button" aria-label="{{ __('views.backend.section.header.toggle_theme') }}" title="{{ __('views.backend.section.header.toggle_theme') }}" aria-pressed="false">
+            <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="theme-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <details class="user-menu">
+            <summary aria-label="{{ __('views.backend.section.header.account') }}">
+                <img src="{{ auth()->user()->avatar }}" alt="">
+                <span class="user-name">{{ auth()->user()->name }}</span>
+            </summary>
+            <div class="user-menu-panel">
+                <form method="POST" action="{{ route('logout') }}" id="logout-form">
+                    @csrf
+                    <button type="submit" class="menu-item">
+                        <x-icon name="logout" width="14" height="14" />
+                        {{ __('views.backend.section.header.menu_0') }}
+                    </button>
+                </form>
+            </div>
+        </details>
+    </div>
+</header>

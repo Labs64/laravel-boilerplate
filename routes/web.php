@@ -1,80 +1,88 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\ConfirmController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Auth\SocialLoginController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MembershipController;
+use Illuminate\Support\Facades\Route;
+
 /*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-
-
-/**
- * Auth routes
+ * Authentication
  */
-Route::group(['namespace' => 'Auth'], function () {
+Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('login', [LoginController::class, 'login']);
+Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Authentication Routes...
-    Route::get('login', 'LoginController@showLoginForm')->name('login');
-    Route::post('login', 'LoginController@login');
-    Route::get('logout', 'LoginController@logout')->name('logout');
+if (config('auth.users.registration')) {
+    Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('register', [RegisterController::class, 'register']);
+}
 
-    // Registration Routes...
-    if (config('auth.users.registration')) {
-        Route::get('register', 'RegisterController@showRegistrationForm')->name('register');
-        Route::post('register', 'RegisterController@register');
-    }
+Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
-    // Password Reset Routes...
-    Route::get('password/reset', 'ForgotPasswordController@showLinkRequestForm')->name('password.request');
-    Route::post('password/email', 'ForgotPasswordController@sendResetLinkEmail')->name('password.email');
-    Route::get('password/reset/{token}', 'ResetPasswordController@showResetForm')->name('password.reset');
-    Route::post('password/reset', 'ResetPasswordController@reset');
+if (config('auth.users.confirm_email')) {
+    Route::get('confirm/{user_by_code}', [ConfirmController::class, 'confirm'])->name('confirm');
+    Route::get('confirm/resend/{user_by_email}', [ConfirmController::class, 'sendEmail'])
+        ->middleware('throttle:6,1')
+        ->name('confirm.send');
+}
 
-    // Confirmation Routes...
-    if (config('auth.users.confirm_email')) {
-        Route::get('confirm/{user_by_code}', 'ConfirmController@confirm')->name('confirm');
-        Route::get('confirm/resend/{user_by_email}', 'ConfirmController@sendEmail')->name('confirm.send');
-    }
+Route::get('social/redirect/{provider}', [SocialLoginController::class, 'redirect'])
+    ->whereIn('provider', SocialLoginController::PROVIDERS)
+    ->name('social.redirect');
+Route::get('social/login/{provider}', [SocialLoginController::class, 'login'])
+    ->whereIn('provider', SocialLoginController::PROVIDERS)
+    ->name('social.login');
 
-    // Social Authentication Routes...
-    Route::get('social/redirect/{provider}', 'SocialLoginController@redirect')->name('social.redirect');
-    Route::get('social/login/{provider}', 'SocialLoginController@login')->name('social.login');
+/*
+ * Administration
+ */
+Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->name('dashboard.log.chart');
+    Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
+
+    Route::get('users', [UserController::class, 'index'])->name('users');
+    Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
+    Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
+    Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
+    Route::get('permissions/{user}/repeat', [PermissionController::class, 'repeat'])->name('permissions.repeat');
 });
 
-/**
- * Backend routes
+/*
+ * CRUD screens of the CRUD engine. config/gentelella.php puts them behind the
+ * "admin" middleware group.
  */
-Route::group(['prefix' => 'admin', 'as' => 'admin.', 'namespace' => 'Admin', 'middleware' => 'admin'], function () {
+Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 
-    // Dashboard
-    Route::get('/', 'DashboardController@index')->name('dashboard');
+Route::get('/', [HomeController::class, 'index']);
 
-    //Users
-    Route::get('users', 'UserController@index')->name('users');
-    Route::get('users/restore', 'UserController@restore')->name('users.restore');
-    Route::get('users/{id}/restore', 'UserController@restoreUser')->name('users.restore-user');
-    Route::get('users/{user}', 'UserController@show')->name('users.show');
-    Route::get('users/{user}/edit', 'UserController@edit')->name('users.edit');
-    Route::put('users/{user}', 'UserController@update')->name('users.update');
-    Route::any('users/{id}/destroy', 'UserController@destroy')->name('users.destroy');
-    Route::get('permissions', 'PermissionController@index')->name('permissions');
-    Route::get('permissions/{user}/repeat', 'PermissionController@repeat')->name('permissions.repeat');
-    Route::get('dashboard/log-chart', 'DashboardController@getLogChartData')->name('dashboard.log.chart');
-    Route::get('dashboard/registration-chart', 'DashboardController@getRegistrationChartData')->name('dashboard.registration.chart');
-});
-
-
-Route::get('/', 'HomeController@index');
-
-/**
- * Membership
+/*
+ * Membership, protected by Labs64 NetLicensing
  */
-Route::group(['as' => 'protection.'], function () {
-    Route::get('membership', 'MembershipController@index')->name('membership')->middleware('protection:' . config('protection.membership.product_module_number') . ',protection.membership.failed');
-    Route::get('membership/access-denied', 'MembershipController@failed')->name('membership.failed');
-    Route::get('membership/clear-cache/', 'MembershipController@clearValidationCache')->name('membership.clear_validation_cache');
+Route::name('protection.')->group(function () {
+    Route::get('membership', [MembershipController::class, 'index'])
+        ->name('membership')
+        ->middleware('protection:'.config('protection.membership.product_module_number').',protection.membership.failed');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('membership/access-denied', [MembershipController::class, 'failed'])->name('membership.failed');
+        Route::get('membership/clear-cache', [MembershipController::class, 'clearValidationCache'])->name('membership.clear_validation_cache');
+    });
 });

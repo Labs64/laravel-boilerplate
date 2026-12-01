@@ -47,9 +47,8 @@ return [
             'language' => env('META_DC_LANGUAGE', 'en'),
             'rights' => env('META_DC_RIGHTS'),
             'audience' => env('META_DC_AUDIENCE'),
-        ]
+        ],
     ],
-
 
     /* ------------------------------------------------------------------------------------------------
      |  Title suffix
@@ -57,5 +56,5 @@ return [
      |
      | The suffix will be added to the title tag
      */
-    'title_suffix' => env('META_TITLE_SUFFIX', '| ' . config('app.name')),
+    'title_suffix' => env('META_TITLE_SUFFIX', '| '.config('app.name')),
 ];
