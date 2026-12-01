@@ -186,6 +186,10 @@ Pull requests are welcome. Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `composer
 
 [MIT](LICENSE), by [Labs64](https://www.labs64.com).
 
+## Star history
+
+[![Star History Chart](https://star-history.dera.page/svg?repos=Labs64/laravel-boilerplate&type=Date)](https://star-history.dera.page/#Labs64/laravel-boilerplate&Date)
+
 ---
 
 <p align="center">
