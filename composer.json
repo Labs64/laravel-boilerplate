@@ -47,7 +47,6 @@
         "opcodesio/log-viewer": "^3.24"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^3.6",
         "fakerphp/faker": "^1.24",
         "fruitcake/laravel-debugbar": "^4.4",
         "larastan/larastan": "^3.15",
