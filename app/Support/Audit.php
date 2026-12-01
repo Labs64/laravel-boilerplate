@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Auth\User\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,14 +18,21 @@ class Audit
      */
     public static function log(string $event, ?Model $subject = null, array $properties = []): void
     {
-        $causer = auth()->user();
+        // While signed in as a user, the administrator is the one who acts.
+        $impersonator = session('impersonator_id') ? User::find(session('impersonator_id')) : null;
+        $causer = $impersonator ?? auth()->user();
 
         $logger = activity(explode('.', $event)[0])
             ->event($event)
             ->withProperties($properties + array_filter([
                 'subject_label' => $subject?->getAttribute('email') ?? $subject?->getAttribute('name'),
                 'causer_label' => $causer?->name,
+                'as' => $impersonator ? auth()->user()?->name : null,
             ]));
+
+        if ($causer) {
+            $logger->causedBy($causer);
+        }
 
         if ($subject) {
             $logger->performedOn($subject);

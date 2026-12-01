@@ -42,6 +42,14 @@
                                 <a class="btn btn-outline btn-sm" href="{{ route('admin.users.edit', [$user->id]) }}" title="{{ __('views.admin.users.index.edit') }}" aria-label="{{ __('views.admin.users.index.edit') }} {{ $user->email }}">
                                     <x-icon name="edit" />
                                 </a>
+                                @if(auth()->user()->hasRole('administrator') && !$user->hasRole('administrator'))
+                                    <form method="POST" action="{{ route('admin.users.impersonate', [$user->id]) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline btn-sm" title="{{ __('views.admin.users.index.impersonate') }}" aria-label="{{ __('views.admin.users.index.impersonate') }} {{ $user->email }}">
+                                            <x-icon name="user-check" />
+                                        </button>
+                                    </form>
+                                @endif
                                 @if(!$user->hasRole('administrator'))
                                     <form method="POST" action="{{ route('admin.users.destroy', [$user->id]) }}"
                                           data-confirm-title="{{ __('views.admin.users.index.delete_title') }}"

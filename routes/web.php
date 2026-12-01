@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LicensedExampleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TourController;
@@ -103,6 +104,7 @@ Route::middleware('auth')->group(function () {
     // Guided tours: a page's tour is finished once, per user.
     Route::post('tours/{tour}', TourController::class)->where('tour', '[a-z][a-z0-9-]{0,39}')->name('tours.complete');
 
+    Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
     Route::get('account', [AccountController::class, 'show'])->name('account');
     Route::get('account/confirm-password', [AccountController::class, 'confirmPassword'])->name('account.confirm-password');
     Route::put('account', [AccountController::class, 'update'])->name('account.update');
@@ -132,6 +134,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
     Route::middleware('can:users.manage')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users');
+        Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
         Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
         Route::get('users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('users', [UserController::class, 'store'])->name('users.store');

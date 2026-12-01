@@ -138,6 +138,10 @@ It is available to administrators only. Adjust columns, fields and validation in
 
 One limit of that package: CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text. The texts of the tables come from `lang/` too (`views.table.*`), so a new language translates them with the rest.
 
+### Sign in as a user
+
+Administrators can open the session of a user from the users list (the eye-and-check button), to see what they see. It never works for another administrator or oneself, asks the sign-in rules, shows a banner with a way back, is read-only, and is recorded in the activity log.
+
 ### Activity log
 
 Changes to users, roles (and their permissions) and licence checks by administrators are recorded with who did them: **Activity** in the admin area, for roles with the `activity.view` permission. Entries are removed after `ACTIVITYLOG_RETENTION_DAYS` (365) by `activitylog:clean`, which the scheduler runs daily: run `php artisan schedule:work`, or a cron job with `schedule:run`. Log your own events with `App\Support\Audit::log('area.what', $model, [...])` and add the text under `views.admin.activity.events`. Never put a secret in the properties.

@@ -27,7 +27,8 @@ class LoginController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard()->logout();
+        // Signed in as a user: their remember token is not theirs to cycle.
+        $request->session()->has('impersonator_id') ? Auth::guard()->forgetUser() : Auth::guard()->logout();
 
         // Remove the socialite session variable if it exists
         $request->session()->forget(config('auth.socialite.session_name'));
