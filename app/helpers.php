@@ -3,26 +3,12 @@
 use App\Models\Auth\User\User;
 use App\Models\Protection\ProtectionShopToken;
 use App\Models\Protection\ProtectionValidation;
-use Creativeorange\Gravatar\Gravatar;
-use Illuminate\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use NetLicensing\Context;
 
 /**
  * Global helpers file with misc functions.
  */
-if (! function_exists('gravatar')) {
-    /**
-     * Access the gravatar helper.
-     *
-     * @return Gravatar|Application|mixed
-     */
-    function gravatar()
-    {
-        return app('gravatar');
-    }
-}
-
 if (! function_exists('meta')) {
     /**
      * Access the meta helper.

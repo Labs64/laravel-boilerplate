@@ -36,7 +36,6 @@
     "require": {
         "php": "^8.4",
         "colorlibhq/gentelella-laravel": "^1.0.5",
-        "creativeorange/gravatar": "^1.0",
         "diglactic/laravel-breadcrumbs": "^10.1",
         "kyslik/column-sortable": "^8.2",
         "labs64/netlicensingclient-php": "^2.7",
