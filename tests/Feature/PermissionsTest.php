@@ -170,6 +170,80 @@ class PermissionsTest extends TestCase
         $this->assertTrue($user->fresh()->hasRole('authenticated'));
     }
 
+    private function roleWith(array $permissions, string $name = 'custom'): Role
+    {
+        $role = Role::create(['name' => $name]);
+        $role->forceFill(['permissions' => $permissions])->save();
+
+        return $role;
+    }
+
+    public function test_a_user_manager_hands_out_only_roles_they_could_have_themselves(): void
+    {
+        $delegate = $this->createUserWithPermissions(['admin.access', 'users.manage']);
+        $user = $this->createUser();
+        $same = $this->roleWith(['users.manage'], 'same');
+        $more = $this->roleWith(['users.manage', 'roles.manage'], 'more');
+
+        $this->actingAs($delegate)
+            ->put("/admin/users/{$user->id}", ['name' => $user->name, 'email' => $user->email, 'roles' => [$same->id, $more->id]])
+            ->assertRedirect();
+
+        $this->assertTrue($user->fresh()->hasRole('same'));
+        $this->assertFalse($user->fresh()->hasRole('more'));
+    }
+
+    public function test_roles_the_user_manager_may_not_hand_out_stay_on_the_user(): void
+    {
+        $delegate = $this->createUserWithPermissions(['admin.access', 'users.manage']);
+        $user = $this->createUser();
+        $more = $this->roleWith(['users.manage', 'logs.view'], 'more');
+        $user->roles()->attach($more);
+
+        $this->actingAs($delegate)
+            ->put("/admin/users/{$user->id}", ['name' => $user->name, 'email' => $user->email, 'roles' => []])
+            ->assertForbidden();
+
+        $this->assertTrue($user->fresh()->hasRole('more'));
+    }
+
+    public function test_a_user_manager_cannot_edit_someone_with_more_permissions(): void
+    {
+        $delegate = $this->createUserWithPermissions(['admin.access', 'users.manage']);
+        $stronger = $this->createUserWithPermissions(['roles.manage']);
+        $this->actingAs($delegate);
+
+        $this->get("/admin/users/{$stronger->id}/edit")->assertForbidden();
+        $this->delete("/admin/users/{$stronger->id}/destroy")->assertForbidden();
+        $this->assertNotNull($stronger->fresh());
+    }
+
+    public function test_a_user_manager_cannot_change_their_own_roles(): void
+    {
+        $delegate = $this->createUserWithPermissions(['admin.access', 'users.manage']);
+        $same = $this->roleWith(['users.manage'], 'same');
+
+        $this->actingAs($delegate)
+            ->put("/admin/users/{$delegate->id}", ['name' => 'Me', 'email' => $delegate->email, 'roles' => [$same->id]])
+            ->assertRedirect();
+
+        $this->assertFalse($delegate->fresh()->hasRole('same'));
+        $this->assertSame('Me', $delegate->fresh()->name);
+    }
+
+    public function test_the_role_list_offers_only_roles_the_user_manager_may_hand_out(): void
+    {
+        $delegate = $this->createUserWithPermissions(['admin.access', 'users.manage']);
+        $user = $this->createUser();
+        $this->roleWith(['users.manage'], 'offered');
+        $this->roleWith(['roles.manage'], 'withheld');
+
+        $this->actingAs($delegate)->get("/admin/users/{$user->id}/edit")
+            ->assertOk()
+            ->assertSee('offered')
+            ->assertDontSee('withheld');
+    }
+
     public function test_an_administrator_still_hands_out_the_administrator_role(): void
     {
         $user = $this->createUser(['email' => 'plain@example.com']);

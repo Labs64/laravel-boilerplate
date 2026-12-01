@@ -145,7 +145,7 @@ Administrators may do everything. For other roles, tick what they may do in the 
 1. Add it to `config/permissions.php` and its text to `lang/en.json`.
 2. Ask for it: `can:products.manage` on a route, `'can' => 'products.manage'` on a menu entry, `@can('products.manage')` in Blade, or `$user->hasPermission('products.manage')` in code.
 
-Only administrators change or delete administrators and hand out their role, so that managing users cannot be used to become one.
+Nobody changes or deletes an account that holds a permission they lack, or hands out a role that grants one, and only administrators touch administrators or change their own roles, so that managing users cannot be used to gain more access.
 
 ### Add a guided tour to a page
 
