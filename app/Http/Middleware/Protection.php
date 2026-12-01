@@ -11,8 +11,11 @@ use NetLicensing\RestException;
 
 class Protection
 {
+    private const TROUBLESHOOTING = 'Check out troubleshooting page at https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Connection-Error';
+
     /**
-     * Handle an incoming request.
+     * Lets the request through only when the user is licensed. A check that fails
+     * with an error blocks the request: the exception is reported and not caught.
      *
      * @param  Request  $request
      * @param  string  $productModuleNumber
@@ -27,41 +30,37 @@ class Protection
         }
 
         try {
-            if (! auth()->user()->hasAccess($productModuleNumber)) {
-                return redirect()->route($failedRouteName, [
-                    'dest' => url()->current(),
-                    'product_module_number' => $productModuleNumber,
-                ]);
+            $hasAccess = auth()->user()->hasAccess($productModuleNumber);
+        } catch (RestException $e) {
+            if ($this->isCredentialsError()) {
+                throw new RestException($e->getMessage().'; '.self::TROUBLESHOOTING, 0, $e);
             }
-        } catch (\Exception $e) {
-            if ($e instanceof RestException) {
 
-                $authError = false;
-                $wiki = 'Check out troubleshooting page at https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Connection-Error';
+            throw $e;
+        }
 
-                if (NetLicensingService::getInstance()->lastCurlInfo()->httpStatusCode == 401) {
-                    $authError = true;
-                }
-
-                switch (strtoupper((string) config('protection.connection.security_mode'))) {
-                    case Context::BASIC_AUTHENTICATION:
-                        if (empty(config('protection.connection.username')) || empty(config('protection.connection.password'))) {
-                            $authError = true;
-                        }
-                        break;
-                    case Context::APIKEY_IDENTIFICATION:
-                        if (empty(config('protection.connection.api_key'))) {
-                            $authError = true;
-                        }
-                        break;
-                }
-
-                if ($authError) {
-                    throw new RestException($e->getMessage().'; '.$wiki);
-                }
-            }
+        if (! $hasAccess) {
+            return redirect()->route($failedRouteName, [
+                'dest' => url()->current(),
+                'product_module_number' => $productModuleNumber,
+            ]);
         }
 
         return $next($request);
+    }
+
+    /** Whether the credentials are missing or NetLicensing rejected them. */
+    private function isCredentialsError(): bool
+    {
+        // The status is missing when the client failed before sending a request.
+        if ((NetLicensingService::getInstance()->lastCurlInfo()->httpStatusCode ?? null) == 401) {
+            return true;
+        }
+
+        return match (strtoupper((string) config('protection.connection.security_mode'))) {
+            Context::BASIC_AUTHENTICATION => empty(config('protection.connection.username')) || empty(config('protection.connection.password')),
+            Context::APIKEY_IDENTIFICATION => empty(config('protection.connection.api_key')),
+            default => false,
+        };
     }
 }

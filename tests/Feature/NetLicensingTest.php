@@ -104,6 +104,29 @@ class NetLicensingTest extends TestCase
         $this->actingAs($this->createUser())->get(route('protection.membership'));
     }
 
+    public function test_access_is_blocked_when_netlicensing_returns_an_error(): void
+    {
+        $this->respond(500, (object) []);
+        $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 500]);
+
+        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+    }
+
+    public function test_access_is_blocked_when_netlicensing_cannot_be_reached(): void
+    {
+        $this->curl->shouldReceive('post')->andThrow(new \ErrorException('Could not resolve host'));
+
+        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+    }
+
+    public function test_access_is_blocked_when_the_security_mode_is_unknown(): void
+    {
+        config(['protection.connection.security_mode' => 'APIKYE']);
+        $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 0]);
+
+        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+    }
+
     public function test_a_shop_token_is_created_reused_and_replaced(): void
     {
         $user = $this->createUser();
