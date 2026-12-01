@@ -44,6 +44,17 @@
                 'cancel' => __('views.admin.users.edit.cancel'),
             ],
             'export' => __('views.table.export'),
+            // The texts of the tables of the CRUD screens; "_START_" and the like are filled in by DataTables.
+            'tables' => [
+                'search' => __('views.table.search_placeholder'),
+                'searchLabel' => __('views.table.search_label'),
+                'info' => __('views.table.info'),
+                'infoEmpty' => __('views.table.info_empty'),
+                'infoFiltered' => __('views.table.info_filtered'),
+                'zeroRecords' => __('views.table.zero_records'),
+                'emptyTable' => __('views.table.empty'),
+                'processing' => __('views.table.processing'),
+            ],
         ],
     ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 

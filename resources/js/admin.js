@@ -3,6 +3,7 @@ import { mountShell } from 'gentelella/v4/shell';
 import { initTables } from 'gentelella/v4/tables';
 import { confirmForms } from './confirm';
 import { initPalette } from './palette';
+import { translateTables } from './tables';
 import { initTour } from './tour';
 
 const shell = JSON.parse(document.getElementById('admin-shell').textContent);
@@ -43,8 +44,14 @@ for (const table of document.querySelectorAll('table[data-export-url]')) {
     }
 }
 
-// Once the tables are built, the button moves into their search row.
-initTables().then(() => {
+// Once the tables are built, the button moves into their search row, and their
+// texts are replaced by the translated ones: the tables of the package are
+// built with English texts.
+initTables().then(async () => {
+    if (document.querySelector('table[data-datatable]')) {
+        await translateTables(shell.labels.tables);
+    }
+
     for (const header of document.querySelectorAll('.card-header.table-tools[data-generated]')) {
         const toolbar = header.parentElement.querySelector('.dt-container .dt-layout-row');
         const button = header.querySelector('[data-export-btn]');

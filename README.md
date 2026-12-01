@@ -136,7 +136,7 @@ Route::gentelella('admin/products', \App\Http\Controllers\Admin\ProductControlle
 
 It is available to administrators only. Adjust columns, fields and validation in the generated controller, then add it to `config/menu.php`. [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
 
-Two limits of that package: some table texts are English only, and CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text.
+One limit of that package: CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text. The texts of the tables come from `lang/` too (`views.table.*`), so a new language translates them with the rest.
 
 ### Give roles permissions
 
