@@ -1,4 +1,4 @@
-FROM php:7.4-fpm
+FROM php:8.6-fpm
 
 ENV PHP_EXTRA_CONFIGURE_ARGS \
   --enable-fpm \
