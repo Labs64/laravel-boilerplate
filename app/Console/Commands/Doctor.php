@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+class Doctor extends Command
+{
+    protected $signature = 'app:doctor';
+
+    protected $description = 'Check that this installation can run, and say how to fix what cannot';
+
+    /** @var list<array{0: string, 1: string, 2: string}> */
+    private array $rows = [];
+
+    private bool $failed = false;
+
+    public function handle(): int
+    {
+        $this->check(
+            "Environment ({$this->laravel->environment()})",
+            ! $this->inProduction() || ! config('app.debug'),
+            'Set APP_DEBUG=false in .env; debug pages show configuration and code.',
+        );
+
+        $this->check('Application key', (bool) config('app.key'), 'Run: php artisan key:generate');
+
+        try {
+            DB::connection()->getPdo();
+            $this->check('Database', true, '');
+            $this->check('Database migrations', ! $this->hasPendingMigrations(), 'Run: php artisan migrate');
+        } catch (Throwable) {
+            // The driver's message can contain the connection details.
+            $this->check('Database', false, 'Check the DB_* settings in .env, then run: php artisan migrate');
+        }
+
+        $this->check('Storage writable', is_writable(storage_path('framework')), 'Make storage/framework writable by the web server.');
+        // The Vite dev server ("hot") stands in for a build during development.
+        $this->check(
+            'Front end built',
+            file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')),
+            'Run: npm run build',
+            $this->inProduction(),
+        );
+
+        $this->check(
+            'Mail',
+            ! $this->inProduction() || config('mail.default') !== 'log',
+            'Set MAIL_MAILER in .env; "log" writes mails to a file instead of sending them.',
+            false,
+        );
+
+        $this->check(
+            'Queue',
+            ! $this->inProduction() || config('queue.default') !== 'sync',
+            'Set QUEUE_CONNECTION and run a worker: php artisan queue:work',
+            false,
+        );
+
+        $this->check(
+            'NetLicensing (optional)',
+            (bool) (config('protection.product_number') && config('protection.connection.api_key')),
+            'Only needed for the member area: set NETLICENSING_* in .env. The rest of the app runs without it.',
+            false,
+        );
+
+        $this->table(['Check', 'Result', 'What to do'], $this->rows);
+
+        return $this->failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function check(string $label, bool $ok, string $hint, bool $fatal = true): void
+    {
+        $this->rows[] = [$label, $ok ? 'OK' : ($fatal ? 'FAILED' : 'WARNING'), $ok ? '' : $hint];
+
+        $this->failed = $this->failed || (! $ok && $fatal);
+    }
+
+    private function hasPendingMigrations(): bool
+    {
+        /** @var Migrator $migrator */
+        $migrator = $this->laravel->make('migrator');
+
+        if (! $migrator->repositoryExists()) {
+            return true;
+        }
+
+        $files = $migrator->getMigrationFiles([database_path('migrations'), ...$migrator->paths()]);
+
+        return array_diff(array_keys($files), $migrator->getRepository()->getRan()) !== [];
+    }
+
+    private function inProduction(): bool
+    {
+        return $this->laravel->environment('production');
+    }
+}

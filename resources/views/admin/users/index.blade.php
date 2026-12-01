@@ -6,6 +6,7 @@
     <div class="card">
         <div class="card-header table-tools">
             <x-search :label="__('views.admin.users.index.search')" />
+            <a class="btn btn-primary btn-sm" href="{{ route('admin.users.create') }}">{{ __('views.admin.users.index.create') }}</a>
         </div>
         <div class="table-responsive">
             <table class="table">

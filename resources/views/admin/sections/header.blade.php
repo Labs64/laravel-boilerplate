@@ -31,6 +31,10 @@
                 <span class="user-name">{{ auth()->user()->name }}</span>
             </summary>
             <div class="user-menu-panel">
+                <a class="menu-item" href="{{ route('account') }}">
+                    <x-icon name="users" width="14" height="14" />
+                    {{ __('views.account.nav') }}
+                </a>
                 <form method="POST" action="{{ route('logout') }}" id="logout-form">
                     @csrf
                     <button type="submit" class="menu-item">

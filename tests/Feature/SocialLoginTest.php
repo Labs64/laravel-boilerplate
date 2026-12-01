@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Auth\User\User;
+use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,25 +31,51 @@ class SocialLoginTest extends TestCase
         Socialite::shouldReceive('driver')->with($provider)->andReturn($driver);
     }
 
-    public function test_first_social_login_creates_a_confirmed_user(): void
+    public function test_a_social_login_from_a_provider_that_verifies_the_address_is_confirmed(): void
     {
-        $this->fakeProviderUser('social@example.com');
+        $this->fakeProviderUser('social@example.com', 'github');
 
-        $this->get('/social/login/facebook')->assertRedirect('/');
+        $this->get('/social/login/github')->assertRedirect('/');
 
         $user = User::whereEmail('social@example.com')->firstOrFail();
         $this->assertAuthenticatedAs($user);
         $this->assertTrue((bool) $user->confirmed);
-        $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => 'facebook', 'provider_id' => '12345']);
+        $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => 'github', 'provider_id' => '12345']);
+    }
+
+    public function test_a_social_sign_up_with_an_unverified_address_must_confirm_its_email(): void
+    {
+        Notification::fake();
+        $this->fakeProviderUser('social@example.com', 'facebook');
+
+        $this->get('/social/login/facebook')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => __('auth.notconfirmed', ['url' => route('confirm.send', ['social@example.com'])])]);
+
+        $user = User::whereEmail('social@example.com')->firstOrFail();
+        $this->assertFalse((bool) $user->confirmed);
+        $this->assertGuest();
+        Notification::assertSentTo($user, ConfirmEmail::class);
+    }
+
+    public function test_a_provider_that_sends_no_address_is_not_locked_out(): void
+    {
+        $this->fakeProviderUser(null, 'facebook');
+
+        $this->get('/social/login/facebook')->assertRedirect('/');
+
+        $user = User::whereEmail('12345@facebook.com')->firstOrFail();
+        $this->assertTrue((bool) $user->confirmed);
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_returning_social_user_is_not_duplicated(): void
     {
-        $this->fakeProviderUser('social@example.com');
+        $this->fakeProviderUser('social@example.com', 'github');
 
-        $this->get('/social/login/facebook');
+        $this->get('/social/login/github');
         auth()->logout();
-        $this->get('/social/login/facebook');
+        $this->get('/social/login/github');
 
         $this->assertSame(1, User::count());
         $this->assertDatabaseCount('social_accounts', 1);
@@ -120,6 +148,63 @@ class SocialLoginTest extends TestCase
         $this->get('/social/login/github')->assertSessionHasErrors(['email' => __('auth.social_link')]);
 
         $this->assertGuest();
+    }
+
+    public function test_a_deleted_account_that_was_linked_is_refused(): void
+    {
+        $user = $this->createUser(['email' => 'social@example.com']);
+        $user->providers()->create(['provider' => 'github', 'provider_id' => '12345', 'token' => 'old']);
+        $user->delete();
+        $this->fakeProviderUser('social@example.com', 'github');
+
+        $this->get('/social/login/github')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => __('auth.deleted')]);
+
+        $this->assertGuest();
+        $this->assertSame(1, User::withTrashed()->count());
+    }
+
+    public function test_a_social_login_does_not_replace_a_deleted_account(): void
+    {
+        $this->createUser(['email' => 'social@example.com'])->delete();
+        $this->fakeProviderUser('social@example.com', 'github');
+
+        $this->get('/social/login/github')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => __('auth.deleted')]);
+
+        $this->assertGuest();
+        $this->assertSame(1, User::withTrashed()->count());
+        $this->assertDatabaseCount('social_accounts', 0);
+    }
+
+    public function test_only_configured_providers_are_offered_on_the_sign_in_page(): void
+    {
+        config([
+            'services.github.client_id' => 'id',
+            'services.github.client_secret' => 'secret',
+        ]);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee(__('views.auth.login.message_0'))
+            ->assertSee('GitHub')
+            ->assertDontSee('Facebook')
+            ->assertDontSee('Twitter');
+    }
+
+    public function test_the_sign_in_page_offers_no_providers_when_none_is_configured(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee(__('views.auth.login.message_0'))
+            ->assertDontSee('Facebook');
+    }
+
+    public function test_an_unconfigured_provider_is_not_redirected(): void
+    {
+        $this->get('/social/redirect/github')->assertNotFound();
     }
 
     public function test_an_account_that_is_already_linked_can_still_be_used(): void

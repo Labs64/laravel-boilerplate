@@ -51,6 +51,7 @@
         "fakerphp/faker": "^1.24",
         "fruitcake/laravel-debugbar": "^4.4",
         "larastan/larastan": "^3.15",
+        "laravel/boost": "^2.10",
         "laravel/pint": "^1.32",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",

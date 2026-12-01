@@ -9,6 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,10 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // DetectLocale comes first, so that messages are in the visitor's language.
-        $middleware->web(append: [DetectLocale::class, EndRefusedSessions::class]);
+        $middleware->web(append: [DetectLocale::class, EndRefusedSessions::class, AuthenticateSession::class]);
 
         // Listed here too: some admin routes of packages are not in the "web" group.
-        $middleware->group('admin', ['auth', EndRefusedSessions::class, 'authorize:view,backend']);
+        $middleware->group('admin', ['auth', EndRefusedSessions::class, AuthenticateSession::class, 'authorize:view,backend']);
 
         $middleware->alias([
             'authorize' => Authorize::class,

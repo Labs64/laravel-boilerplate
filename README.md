@@ -15,13 +15,13 @@ A starter project for Laravel applications. Sign-in, user management, an admin a
 
 | | |
 | --- | --- |
-| **Accounts** | Registration with email confirmation, password reset, social login, invisible reCAPTCHA |
-| **Admin area** | Dashboard, users and roles, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
+| **Accounts** | Registration with email confirmation, password reset, social login, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
+| **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
 | **Licensing** | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
 | **Onboarding** | Guided product tours with [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Translations, meta tags, passing PHP values to JavaScript, Gravatar, Google Analytics, error reports by email |
-| **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions |
+| **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
 
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
 
@@ -147,7 +147,7 @@ All settings live in `.env`, and [`.env.example`](.env.example) explains them. I
 No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`: it truncates the users and roles tables. Instead, register your account, then make it an administrator:
 
 ```bash
-php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you@example.com')->firstOrFail()->roles()->syncWithoutDetaching(App\\Models\\Auth\\Role\\Role::firstOrCreate(['name' => 'administrator']))"
+php artisan app:make-admin you@example.com
 ```
 
 ## Troubleshooting
@@ -161,6 +161,7 @@ php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you
 | Files owned by the wrong user (Linux) | Rebuild with `make up` |
 | You want a clean database | `docker compose down -v`, then `make setup` |
 | You need step debugging | `XDEBUG_MODE=debug make up`, with your IDE listening on port 9003 |
+| You are not sure the installation is complete | `docker compose exec laravel-env php artisan app:doctor` names what is missing and how to fix it |
 
 For NetLicensing errors, see the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki). The status and credential hints are in `app/Http/Middleware/Protection.php`; `app/Helpers/Protection/NetLicensing.php` explains why a local return address is left out of a shop token.
 

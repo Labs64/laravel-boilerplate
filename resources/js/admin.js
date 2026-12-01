@@ -1,9 +1,9 @@
 // Behaviour shared by every admin page.
 import { mountShell } from 'gentelella/v4/shell';
-import { showModal } from 'gentelella/v4/modal';
 import { initTables } from 'gentelella/v4/tables';
 import guideChimp from 'guidechimp';
 import 'guidechimp/dist/guidechimp.min.css';
+import { confirmForms } from './confirm';
 import { initPalette } from './palette';
 
 const shell = JSON.parse(document.getElementById('admin-shell').textContent);
@@ -71,31 +71,8 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Forms with data-confirm="question" ask before they are submitted. This also
-// covers the delete buttons of the CRUD tables, which arrive after page load.
-document.addEventListener('submit', (event) => {
-    const form = event.target;
-
-    if (!form.dataset.confirm) {
-        return;
-    }
-
-    event.preventDefault();
-
-    const body = document.createElement('p');
-    body.textContent = form.dataset.confirm;
-
-    showModal({
-        title: form.dataset.confirmTitle || shell.labels.confirm.title,
-        size: 'sm',
-        body,
-        actions: [
-            { label: shell.labels.confirm.cancel, variant: 'ghost' },
-            // form.submit() skips the submit event, so this does not ask twice.
-            { label: shell.labels.confirm.action, variant: 'danger', action: () => form.submit() },
-        ],
-    });
-});
+// Forms with data-confirm="question" ask before they are submitted.
+confirmForms(shell.labels.confirm);
 
 // Guided tour by GuideChimp. The translated steps are provided by the page.
 const tourSteps = document.getElementById('guided-tour-steps');

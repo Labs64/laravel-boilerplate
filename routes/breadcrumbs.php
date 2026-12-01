@@ -9,6 +9,12 @@ Breadcrumbs::for('admin.users', function (Trail $trail) {
     $trail->push(__('views.admin.users.index.title'));
 });
 
+Breadcrumbs::for('admin.users.create', function (Trail $trail) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.users.index.title'), route('admin.users'));
+    $trail->push(__('views.admin.users.create.title'));
+});
+
 Breadcrumbs::for('admin.users.show', function (Trail $trail, User $user) {
     $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
     $trail->push(__('views.admin.users.index.title'), route('admin.users'));
