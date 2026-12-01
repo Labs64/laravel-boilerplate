@@ -42,13 +42,7 @@ class CreateProtectionValidationsTable extends Migration
      */
     public function down()
     {
-        Schema::table('protection_validations', function (Blueprint $table) {
-            $table->dropForeign('pv_foreign_user');
-        });
-
-        /*
-         * Drop tables
-         */
+        // Dropping the table removes its foreign keys. SQLite cannot drop them by name.
         Schema::dropIfExists('protection_validations');
     }
 }

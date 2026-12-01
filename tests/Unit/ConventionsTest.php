@@ -89,6 +89,14 @@ class ConventionsTest extends TestCase
         $this->assertSame([], $offenders->keys()->all());
     }
 
+    public function test_javascript_writes_text_instead_of_markup(): void
+    {
+        $offenders = $this->sources('resources/js')
+            ->filter(fn (string $code) => preg_match('/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/', $code) === 1);
+
+        $this->assertSame([], $offenders->keys()->all());
+    }
+
     public function test_unescaped_output_is_limited_to_reviewed_places(): void
     {
         $found = $this->sources('resources/views')

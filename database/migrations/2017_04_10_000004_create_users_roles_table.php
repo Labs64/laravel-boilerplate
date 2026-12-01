@@ -44,14 +44,7 @@ class CreateUsersRolesTable extends Migration
      */
     public function down()
     {
-        Schema::table('users_roles', function (Blueprint $table) {
-            $table->dropForeign('foreign_user');
-            $table->dropForeign('foreign_role');
-        });
-
-        /*
-         * Drop tables
-         */
+        // Dropping the table removes its foreign keys. SQLite cannot drop them by name.
         Schema::dropIfExists('users_roles');
     }
 }

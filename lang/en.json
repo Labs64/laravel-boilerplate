@@ -255,5 +255,7 @@
   "views.errors.500.title": "Something went wrong",
   "views.errors.500.message": "An unexpected error occurred. It has been logged.",
   "views.errors.503.title": "Be right back",
-  "views.errors.503.message": "The site is down for maintenance. Please check back shortly."
+  "views.errors.503.message": "The site is down for maintenance. Please check back shortly.",
+  "views.supporters.netlicensing_title": "Online Software License Management",
+  "views.supporters.guidechimp_title": "Interactive Guided Product Tours"
 }

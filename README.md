@@ -144,7 +144,7 @@ On `localhost` the shop has no link back to your application, because NetLicensi
 
 All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production, set `APP_ENV=production` and `APP_DEBUG=false`.
 
-No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`. Instead, register your account, then make it an administrator:
+No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`: it truncates the users and roles tables. Instead, register your account, then make it an administrator:
 
 ```bash
 php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you@example.com')->firstOrFail()->roles()->syncWithoutDetaching(App\\Models\\Auth\\Role\\Role::firstOrCreate(['name' => 'administrator']))"
@@ -162,7 +162,7 @@ php artisan tinker --execute "App\\Models\\Auth\\User\\User::where('email', 'you
 | You want a clean database | `docker compose down -v`, then `make setup` |
 | You need step debugging | `XDEBUG_MODE=debug make up`, with your IDE listening on port 9003 |
 
-For NetLicensing errors, see the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki).
+For NetLicensing errors, see the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki). The status and credential hints are in `app/Http/Middleware/Protection.php`; `app/Helpers/Protection/NetLicensing.php` explains why a local return address is left out of a shop token.
 
 <details>
 <summary><strong>Upgrading from the Laravel 8 version</strong></summary>

@@ -34,19 +34,20 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Routes | `routes/web.php`, breadcrumbs in `routes/breadcrumbs.php` |
 | Middleware, aliases, error handling | `bootstrap/app.php` |
 | Admin pages | `app/Http/Controllers/Admin`, `resources/views/admin` |
-| CRUD screens | `RoleController` is the example; settings in `config/gentelella.php` |
+| CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
 | Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
 | Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
-| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `config/protection.php` |
-| Front end | `resources/js`, `resources/css`, entry points in `vite.config.js` |
+| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
+| Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
+| Global helpers | `app/helpers.php` (`meta`, `to_js`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
 | Interface texts | `lang/en.json`, `lang/en` |
 | Tests | `tests/Feature`, `tests/Unit`, helpers in `tests/Concerns` |
 | Docker | `docker-compose.yml`, `dockerfiles`, `Makefile` |
 
 ## Behaviour to preserve
 
-- Accounts: registration, email confirmation, password reset and social login, each switchable by configuration.
+- Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on.
 - Admin area: dashboard, users (with restore), roles, permissions, log viewer.
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
@@ -64,8 +65,8 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 - Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).
 - Redirect only to this application's own pages. See `MembershipController::destination()`.
 - A license check that fails blocks access. Never catch its exceptions in order to continue.
-- Blade output uses `{{ }}`. Raw `{!! !!}` is limited to the files listed in `tests/Unit/ConventionsTest.php` (tested).
-- In JavaScript, write text with `textContent`, not `innerHTML`. Check that an address read from the page is `http` or `https` before opening it.
+- Blade output uses `{{ }}`. Raw `{!! !!}` is limited to the files and counts in `tests/Unit/ConventionsTest.php` (tested). Adding one means raising that count.
+- In JavaScript, write text with `textContent`, not `innerHTML` (tested). Check that an address read from the page is `http` or `https` before opening it (browser smoke).
 - Read the environment with `env()` only in `config` (tested). Document new settings in `.env.example`.
 - Never commit secrets. Sample accounts have public passwords and must not be created in production.
 
@@ -83,21 +84,29 @@ Commit, push and publish only when asked.
 
 - Feature tests use `RefreshDatabase` and the `CreatesUsers` trait: `createUser()`, `createAdmin()`, `cacheValidation()`.
 - Tests never call external services. Use `Http::fake()` (see `RecaptchaTest`), mock Socialite (`SocialLoginTest`) or the NetLicensing transport (`NetLicensingTest`).
+- NetLicensing: `cacheValidation()` answers from the database. `NetLicensingTest` replaces the SDK's private `curl` property; `MembershipTest` replaces the `netlicensing` binding. Without one of these, the real network is called.
 - Settings for tests are in `phpunit.xml`. Warnings and deprecations fail the run.
+- `TranslationsTest` checks every literal `__('...')` key that looks like a key. Keys built at runtime (`__('prefix.'.$name)`) are not checked, so keep the parts in `lang`.
 - Behaviour that needs a browser belongs in `scripts/browser-smoke.mjs`.
 
 ## Pitfalls
 
 - Every interface text goes through `__()` with a key in `lang` (literal keys are tested).
+- `php artisan db:seed` is a reset, not an install: `database/seeders/Auth/UsersSeeder.php` and `database/seeders/Auth/RolesSeeder.php` truncate the `users` and `roles` tables. `php artisan app:setup` seeds only an empty database. Never run `db:seed` over data you want to keep.
 - Some routes are registered depending on configuration (`auth.users.registration`, `auth.users.confirm_email`), and the membership route reads its module number at that time.
 - `docker-compose.yml` overrides the database and mail hosts from `.env`.
-- Table search of the CRUD engine needs `SupportCrudSearchOnMySql` on MariaDB and MySQL. SQLite tests alone won't catch database differences; CI also runs MariaDB, MySQL and PostgreSQL.
+- Table search of the CRUD engine needs `SupportCrudSearchOnMySql` on MariaDB and MySQL. SQLite tests alone won't catch database differences; CI also runs MariaDB and PostgreSQL.
+- NetLicensing stores its answer in `protection_validations` until its TTL expires. Roles in `protection.except_roles` (administrators) always pass, so they cannot be used to test a refusal.
+- NetLicensing connection errors: `Protection::TROUBLESHOOTING` has the status and credential hints, and `NetLicensing::returnUrl()` explains why local return addresses are left out of shop tokens.
+- `ReportByEmail` emails every reported exception when `APP_DEBUG_EMAILS` is set. Tests leave it empty; keep it empty locally.
 - The theme gives many elements a `display` value. The `[hidden]` rule in `resources/css/app.scss` keeps `hidden` working.
 - Protected roles (`Role::isProtected()`) can't be renamed or deleted, because code looks them up by name.
+- There is no JavaScript or CSS linter. `npm run build` is the syntax gate; keep the file style by hand, and put behaviour that needs a browser in `scripts/browser-smoke.mjs`.
 
 ## CI and releases
 
 - `.github/workflows/ci.yml` is the gate; `CI passed` summarizes it. Add new jobs to its `needs` list.
+- `composer check` is the local gate, not the whole CI: CI also runs `composer audit`, dependency review, a `--no-dev` build with cached config and routes, and the Docker browser test.
 - Pin actions to a commit with the version in a comment. Dependabot updates both.
 - Releases are made by `.github/workflows/release.yml`. Don't create tags or releases unless asked.
 
@@ -105,5 +114,6 @@ Commit, push and publish only when asked.
 
 - README: commands, settings and behaviour it describes (partly tested).
 - `.env.example` and `phpunit.xml` for new settings.
+- `PRODUCT.md` when the positioning or a product constraint changes.
 - This file, when a convention or location changes (paths and commands are tested).
 - The [wiki](https://github.com/Labs64/laravel-boilerplate/wiki) is a separate repository. Say when it needs an update.

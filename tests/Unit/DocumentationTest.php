@@ -34,7 +34,7 @@ class DocumentationTest extends TestCase
         $composer = array_keys(json_decode(File::get(base_path('composer.json')), true)['scripts']);
         $npm = array_keys(json_decode(File::get(base_path('package.json')), true)['scripts']);
 
-        $this->assertSame([], array_values(array_diff($this->named('/`composer ([a-z][a-z:-]+)`/'), [...$composer, 'install', 'require', 'update'])));
+        $this->assertSame([], array_values(array_diff($this->named('/`composer ([a-z][a-z:-]+)`/'), [...$composer, 'audit', 'install', 'require', 'update'])));
         $this->assertSame([], array_values(array_diff($this->named('/`npm run ([a-z:-]+)`/'), $npm)));
     }
 
