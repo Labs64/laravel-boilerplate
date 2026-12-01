@@ -188,7 +188,7 @@ await check('deleting the account asks first', async () => {
 await check('every admin page fits a phone screen', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
 
-    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions']) {
+    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/membership']) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow <= 0, `${path} is ${overflow}px too wide`);

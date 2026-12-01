@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use NetLicensing\RestException;
 
-class PermissionController extends Controller
+class MembershipController extends Controller
 {
     public function index(): View
     {
         $users = User::with(['roles', 'protectionValidation'])->sortable(['email' => 'asc'])->paginate();
 
-        return view('admin.permissions', ['users' => $users]);
+        return view('admin.membership', ['users' => $users]);
     }
 
     /** Asks NetLicensing again, even while the stored answer is still current. */

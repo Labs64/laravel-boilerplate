@@ -80,9 +80,9 @@ class NetLicensingTest extends TestCase
         $this->respond(200, $this->answer(false));
 
         $this->actingAs($this->createAdmin())
-            ->from('/admin/permissions')
-            ->post("/admin/permissions/{$user->id}/repeat")
-            ->assertRedirect('/admin/permissions');
+            ->from('/admin/membership')
+            ->post("/admin/membership/{$user->id}/repeat")
+            ->assertRedirect('/admin/membership');
 
         $this->assertFalse($user->fresh()->protectionValidation->isValid('MODULE-1'));
         $this->assertDatabaseCount('protection_validations', 1);
@@ -96,21 +96,21 @@ class NetLicensingTest extends TestCase
         $this->respond(500, null);
 
         $this->actingAs($this->createAdmin())
-            ->from('/admin/permissions')
-            ->post("/admin/permissions/{$user->id}/repeat")
-            ->assertRedirect('/admin/permissions')
+            ->from('/admin/membership')
+            ->post("/admin/membership/{$user->id}/repeat")
+            ->assertRedirect('/admin/membership')
             ->assertSessionHas('flash_danger', __('views.membership.repeat_failed', ['email' => $user->email]));
 
         Exceptions::assertReported(RestException::class);
         $this->assertFalse($user->fresh()->protectionValidation->isValid('MODULE-1'));
-        $this->postJson("/admin/permissions/{$user->id}/repeat")->assertStatus(502);
+        $this->postJson("/admin/membership/{$user->id}/repeat")->assertStatus(502);
     }
 
     public function test_a_plain_link_cannot_repeat_a_check(): void
     {
         $user = $this->createUser();
 
-        $this->actingAs($this->createAdmin())->get("/admin/permissions/{$user->id}/repeat")->assertStatus(405);
+        $this->actingAs($this->createAdmin())->get("/admin/membership/{$user->id}/repeat")->assertStatus(405);
     }
 
     public function test_validation_result_is_converted_and_cached(): void

@@ -28,7 +28,7 @@ class AdminDashboardTest extends TestCase
 
     public static function adminPages(): array
     {
-        return [['/admin'], ['/admin/users'], ['/admin/users/restore'], ['/admin/permissions']];
+        return [['/admin'], ['/admin/users'], ['/admin/users/restore'], ['/admin/membership']];
     }
 
     #[DataProvider('adminPages')]

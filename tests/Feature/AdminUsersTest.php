@@ -266,11 +266,11 @@ class AdminUsersTest extends TestCase
         $this->assertNotNull(User::find($this->admin->id));
     }
 
-    public function test_permissions_page_shows_cached_license_state(): void
+    public function test_membership_page_shows_cached_license_state(): void
     {
         $this->cacheValidation($this->createUser(['email' => 'licensed@example.com']), true);
 
-        $this->get('/admin/permissions')
+        $this->get('/admin/membership')
             ->assertOk()
             ->assertSee('licensed@example.com')
             ->assertSee('MODULE-1')

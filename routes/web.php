@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ConfirmController;
@@ -89,8 +89,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
 
-    Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
-    Route::post('permissions/{user}/repeat', [PermissionController::class, 'repeat'])->name('permissions.repeat');
+    Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
+    Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
 });
 
 /*

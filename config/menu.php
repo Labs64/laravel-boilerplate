@@ -27,7 +27,7 @@ return [
             ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
             ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore'],
             ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'active' => ['admin.roles.*']],
-            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.permissions', 'icon' => 'key'],
+            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.membership', 'icon' => 'key'],
         ],
     ],
     [
