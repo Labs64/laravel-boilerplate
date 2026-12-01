@@ -43,7 +43,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Who may enter the admin area | `app/Policies/Backend/BackendPolicy.php` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection`, `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
-| Global helpers | `app/helpers.php` (`meta`, `to_js`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
+| Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
 | Interface texts | `lang/en.json`, `lang/en` |
 | Tests | `tests/Feature`, `tests/Unit`, helpers in `tests/Concerns` |
 | Docker | `docker-compose.yml`, `dockerfiles`, `Makefile` |

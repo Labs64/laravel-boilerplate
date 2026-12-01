@@ -1,7 +1,6 @@
 <?php
 
 use App\Helpers\Meta\Facades\MetaFacade;
-use App\Helpers\ToJs\Facades\ToJsFacade;
 use Illuminate\Support\Facades\Facade;
 
 return [
@@ -149,7 +148,6 @@ return [
      */
     'aliases' => Facade::defaultAliases()->merge([
         'Meta' => MetaFacade::class,
-        'ToJs' => ToJsFacade::class,
     ])->toArray(),
 
 ];

@@ -13,16 +13,6 @@ class HelpersTest extends TestCase
 {
     use CreatesUsers, RefreshDatabase;
 
-    public function test_tojs_prints_the_values_known_when_the_page_renders(): void
-    {
-        to_js(['first' => 'one']);
-        Blade::render('@tojs');
-
-        to_js(['second' => 'two']);
-
-        $this->assertStringContainsString('second', Blade::render('@tojs'));
-    }
-
     public function test_protection_directive_checks_the_license(): void
     {
         $user = $this->createUser();
@@ -45,13 +35,10 @@ class HelpersTest extends TestCase
         $this->assertStringContainsString('Error RuntimeException', $message->getSubject());
     }
 
-    public function test_meta_and_tojs_aliases_work_in_templates(): void
+    public function test_the_meta_alias_works_in_templates(): void
     {
-        $template = "@php(ToJs::put(['alias' => 'yes'])) @php(Meta::tag('author', 'Alias Author')) {{ ToJs::get('alias') }} @meta(['author'])";
+        $html = Blade::render("@php(Meta::tag('author', 'Alias Author')) @meta(['author'])");
 
-        $html = Blade::render($template);
-
-        $this->assertStringContainsString('yes', $html);
         $this->assertStringContainsString('content="Alias Author"', $html);
     }
 

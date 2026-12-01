@@ -19,7 +19,7 @@ A starter project for Laravel applications and their portal. Sign-in, account pa
 | **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
 | **Guided tours** | Built into the interface with [GuideChimp](https://www.labs64.com/guidechimp/) |
-| **Extras** | Translations, meta tags, passing PHP values to JavaScript, Gravatar, Google Analytics, error reports by email |
+| **Extras** | Translations, meta tags, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
 | **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
 
@@ -178,6 +178,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
 - Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
 - The license screen moved from `/admin/permissions` to `/admin/membership`, with route names `admin.membership` and `admin.membership.repeat`.
+- `to_js()`, `@tojs` and the `ToJs` facade are gone, and so is `window.Laravel`. Use Laravel's `@js` or `Js::from()`.
 - The repository classes in `app/Repositories` and `GeneralException` are gone. Use the models.
 - `barryvdh/laravel-ide-helper` is no longer installed. Require it yourself if your editor needs it.
 - New passwords need at least eight characters.

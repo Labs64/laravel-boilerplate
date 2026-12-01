@@ -23,24 +23,6 @@ if (! function_exists('gravatar')) {
     }
 }
 
-if (! function_exists('to_js')) {
-    /**
-     * Access the javascript helper.
-     */
-    function to_js($key = null, $default = null)
-    {
-        if (is_null($key)) {
-            return app('tojs');
-        }
-
-        if (is_array($key)) {
-            return app('tojs')->put($key);
-        }
-
-        return app('tojs')->get($key, $default);
-    }
-}
-
 if (! function_exists('meta')) {
     /**
      * Access the meta helper.

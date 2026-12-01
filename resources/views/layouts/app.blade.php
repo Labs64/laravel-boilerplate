@@ -38,9 +38,6 @@
         {{--Page--}}
         @yield('page')
 
-        {{--Laravel Js Variables--}}
-        @tojs
-
         {{--Scripts--}}
         @stack('scripts')
 
