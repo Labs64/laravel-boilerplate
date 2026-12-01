@@ -266,6 +266,17 @@ class AdminUsersTest extends TestCase
         $this->assertNotNull(User::find($this->admin->id));
     }
 
+    public function test_deleting_or_restoring_an_unknown_user_says_so(): void
+    {
+        $this->delete('/admin/users/999/destroy')
+            ->assertRedirect(route('admin.users'))
+            ->assertSessionHas('flash_danger', __('exceptions.backend.access.users.delete_error'));
+
+        $this->post('/admin/users/999/restore')
+            ->assertRedirect(route('admin.users'))
+            ->assertSessionHas('flash_danger', __('exceptions.backend.access.users.restore_error'));
+    }
+
     public function test_membership_page_shows_cached_license_state(): void
     {
         $this->cacheValidation($this->createUser(['email' => 'licensed@example.com']), true);

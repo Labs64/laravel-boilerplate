@@ -178,6 +178,7 @@ Your database can stay: table and migration names are unchanged. Run `php artisa
 - The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
 - Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
 - The license screen moved from `/admin/permissions` to `/admin/membership`, with route names `admin.membership` and `admin.membership.repeat`.
+- The repository classes in `app/Repositories` and `GeneralException` are gone. Use the models.
 - New passwords need at least eight characters.
 - The Docker database moved from `./data` to the `db-data` volume. Export the old data and import it.
 

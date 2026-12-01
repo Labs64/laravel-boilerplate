@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\GeneralException;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\InviteUser;
-use App\Repositories\Access\User\EloquentUserRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,8 +16,6 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function __construct(protected EloquentUserRepository $repository) {}
-
     public function index(Request $request): View
     {
         return view('admin.users.index', [
@@ -69,11 +65,13 @@ class UserController extends Controller
 
     public function restoreUser(int $id): RedirectResponse
     {
-        try {
-            $this->repository->restore($id);
-        } catch (GeneralException $e) {
-            return redirect()->route('admin.users')->withFlashDanger($e->getMessage());
+        $user = User::withTrashed()->find($id);
+
+        if (! $user) {
+            return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.restore_error'));
         }
+
+        $user->restore();
 
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.restored'));
     }
@@ -136,10 +134,12 @@ class UserController extends Controller
 
     public function destroy(int $id): RedirectResponse
     {
-        try {
-            $this->repository->destroy($id);
-        } catch (GeneralException $e) {
-            return redirect()->route('admin.users')->withFlashDanger($e->getMessage());
+        if (Auth::id() === $id) {
+            return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.cant_delete_self'));
+        }
+
+        if (! User::find($id)?->delete()) {
+            return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.delete_error'));
         }
 
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.deleted'));
