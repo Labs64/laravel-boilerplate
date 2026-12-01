@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Helpers\Protection\Diagnostics;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,7 @@ use Throwable;
 
 class Doctor extends Command
 {
-    protected $signature = 'app:doctor';
+    protected $signature = 'app:doctor {--licensing : Also ask NetLicensing whether it knows the credentials, the product and the module}';
 
     protected $description = 'Check that this installation can run, and say how to fix what cannot';
 
@@ -68,16 +69,38 @@ class Doctor extends Command
             );
         }
 
-        $this->check(
-            'NetLicensing (optional)',
-            (bool) (config('protection.product_number') && config('protection.connection.api_key')),
-            'Only needed for the member area: set NETLICENSING_* in .env. The rest of the app runs without it.',
-            false,
-        );
+        $this->checkLicensing();
 
         $this->table(['Check', 'Result', 'What to do'], $this->rows);
 
         return $this->failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** Licensing is optional, so what is wrong with it is a warning, never a failure. */
+    private function checkLicensing(): void
+    {
+        if (config('protection.driver') === 'fake') {
+            return;
+        }
+
+        $hasSettings = config('protection.product_number') || config('protection.connection.api_key');
+
+        if (! $hasSettings) {
+            $this->check('NetLicensing (optional)', false, 'Only needed for the member area: set NETLICENSING_* in .env. The rest of the app runs without it.', false);
+
+            return;
+        }
+
+        $diagnostics = new Diagnostics;
+        $rows = $diagnostics->settings();
+
+        if ($this->option('licensing') && collect($rows)->every(fn (array $row) => $row['ok'])) {
+            $rows = [...$rows, ...$diagnostics->service()];
+        }
+
+        foreach ($rows as $row) {
+            $this->check($row['label'], $row['ok'], $row['hint'], false);
+        }
     }
 
     private function check(string $label, bool $ok, string $hint, bool $fatal = true): void

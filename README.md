@@ -169,7 +169,7 @@ Use the `protection` route middleware, or in Blade:
 @endprotection
 ```
 
-Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own.
+Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own. `php artisan app:doctor` names a wrong or missing NetLicensing setting in plain words (`--licensing` also asks the service whether it knows the key, the product and the module).
 
 To develop the member area without network and without an account, set `NETLICENSING_DRIVER=fake`. The offline driver answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
 
