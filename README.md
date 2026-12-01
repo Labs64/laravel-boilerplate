@@ -7,7 +7,7 @@
 [![Total Downloads](https://poser.pugx.org/labs64/laravel-boilerplate/d/total.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
 [![License](https://poser.pugx.org/labs64/laravel-boilerplate/license.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
 
-A starter project for Laravel applications. Sign-in, user management, an admin area and licensing are already built, so you can start with the features that make your app yours.
+A starter project for Laravel applications and their portal. Sign-in, account pages, user management, an admin area and guided tours are already built, so you can start with the features that make your app yours. Licensing is included as an optional extra.
 
 <p align="center"><img src="assets/laravel-boilerplate-hero.svg" alt="Laravel Boilerplate: a stack of ready layers (Docker environment, Laravel 13, accounts, admin area, licensing and tours) with your idea going on top." width="880"></p>
 
@@ -18,10 +18,10 @@ A starter project for Laravel applications. Sign-in, user management, an admin a
 | **Accounts** | Registration with email confirmation, password reset, social login, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
 | **Admin area** | Dashboard, users and roles, invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
 | **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
-| **Licensing** | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
-| **Onboarding** | Guided product tours with [GuideChimp](https://www.labs64.com/guidechimp/) |
+| **Guided tours** | Built into the interface with [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Translations, meta tags, passing PHP values to JavaScript, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
+| **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
 
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
 

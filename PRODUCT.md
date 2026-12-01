@@ -18,22 +18,23 @@ Laravel Boilerplate is an open-source starter project by Labs64 that provides a 
 
 ## Positioning
 
-A Laravel starter that combines:
+A Laravel starter for the applications you build and their portal. It combines:
 
-- membership plans and license-based access control through Labs64 NetLicensing;
-- a ready admin area and authentication (users and roles, social login, email confirmation, reCAPTCHA);
-- a structure that is easy to extend (Meta and ToJs helpers, i18n, Docker local development);
-- guided product tours through GuideChimp.
+- a ready portal: authentication (social login, email confirmation, reCAPTCHA), an account page and an admin area (users with invitations and restore, roles), with guided tours through GuideChimp as part of the interface;
+- a structure that is easy to extend (Meta helper, CRUD screens, i18n, Docker local development).
+
+Optional extra: membership plans and license-based access control through Labs64 NetLicensing.
 
 ## Operating Context
 
 - Developers install it with Composer and npm, configure `.env`, run migrations and seeders, then serve it with `php artisan serve` or the Docker Compose environment.
 - Seeded sample admin and demo accounts are listed on the welcome page.
-- Surfaces: welcome page, authentication (login, registration, password reset, verification), admin area (dashboard, users, user restore, permissions, log viewer), and the membership page protected by NetLicensing.
+- Surfaces: welcome page, authentication (login, registration, password reset, verification), account page, admin area (dashboard, users, user restore, roles, membership, log viewer), and the membership page protected by NetLicensing.
 - Contributions arrive as GitHub pull requests; bugs and questions go to GitHub Issues.
 
 ## Capabilities and Constraints
 
+- Accounts: users change their name, password and linked providers, sign out other devices and delete their account; administrators invite new users.
 - Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
 - The front-end stack and admin theme are not binding: they may be changed or replaced.
