@@ -29,6 +29,18 @@ trait CreatesUsers
         return $user->fresh();
     }
 
+    /** A user whose only role carries these permissions, like a delegated administrator. */
+    protected function createUserWithPermissions(array $permissions): User
+    {
+        $role = Role::create(['name' => 'delegate-'.Str::random(6)]);
+        $role->forceFill(['permissions' => $permissions])->save();
+
+        $user = $this->createUser([], ['authenticated']);
+        $user->roles()->attach($role);
+
+        return $user->fresh();
+    }
+
     protected function createAdmin(array $attributes = []): User
     {
         return $this->createUser($attributes, ['administrator', 'authenticated']);

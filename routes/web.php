@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
+use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ConfirmController;
@@ -126,23 +127,33 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->name('dashboard.log.chart');
     Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
 
-    Route::get('users', [UserController::class, 'index'])->name('users');
-    Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
-    Route::get('users/create', [UserController::class, 'create'])->name('users.create');
-    Route::post('users', [UserController::class, 'store'])->name('users.store');
-    Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
-    Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
-    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
+    // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
+    Route::middleware('can:users.manage')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users');
+        Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
+        Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+        Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 
-    Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
-    Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
+    Route::middleware('can:membership.manage')->group(function () {
+        Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
+        Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
+    });
+
+    Route::middleware('can:roles.manage')->group(function () {
+        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
+        Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
+    });
 });
 
 /*
  * CRUD screens of the CRUD engine. config/gentelella.php puts them behind the
- * "admin" middleware group.
+ * "admin" middleware group; each controller adds the permission it needs.
  */
 Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 

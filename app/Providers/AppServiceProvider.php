@@ -29,7 +29,12 @@ class AppServiceProvider extends ServiceProvider
         // "backend" is not a model; the policy guards the whole admin area.
         Gate::policy('backend', BackendPolicy::class);
 
-        Gate::define('viewLogViewer', fn (User $user) => $user->hasRole('administrator'));
+        // One ability for each permission, so that routes, menus and views can ask "can:users.manage".
+        foreach (array_keys(config('permissions.list')) as $permission) {
+            Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
+        }
+
+        Gate::define('viewLogViewer', fn (User $user) => $user->hasPermission('logs.view'));
 
         Route::bind('user_by_code', fn (string $code) => User::where('confirmation_code', $code)->firstOrFail());
 

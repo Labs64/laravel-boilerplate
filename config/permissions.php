@@ -1,0 +1,24 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Permissions
+    |--------------------------------------------------------------------------
+    |
+    | What a role may do. The administrator role has all of them; for the other
+    | roles tick the permissions in the admin area ("Permissions"). The key is
+    | the name used in routes ("can:users.manage"), menu entries ("can" in
+    | config/menu.php), Blade (@can) and code ($user->hasPermission()). The
+    | value is the key of its description in lang/en.json. Add your own here.
+    |
+    */
+
+    'list' => [
+        'admin.access' => 'permissions.admin.access',
+        'users.manage' => 'permissions.users.manage',
+        'roles.manage' => 'permissions.roles.manage',
+        'membership.manage' => 'permissions.membership.manage',
+        'logs.view' => 'permissions.logs.view',
+    ],
+];

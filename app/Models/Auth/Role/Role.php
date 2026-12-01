@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property int $weight
+ * @property list<string>|null $permissions
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Collection|User[] $users
@@ -51,6 +52,12 @@ class Role extends Model
      * @var list<string>
      */
     protected $fillable = ['name'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['permissions' => 'array'];
+    }
 
     /**
      * Roles the application itself relies on; they cannot be renamed or removed.

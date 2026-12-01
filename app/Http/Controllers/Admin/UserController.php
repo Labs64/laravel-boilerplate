@@ -81,13 +81,30 @@ class UserController extends Controller
         return view('admin.users.show', ['user' => $user]);
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
-        return view('admin.users.edit', ['user' => $user, 'roles' => Role::get()]);
+        $this->onlyAdministratorsChangeAdministrators($request, $user);
+
+        return view('admin.users.edit', [
+            'user' => $user,
+            // Only administrators hand out the administrator role.
+            'roles' => Role::get()->reject(fn (Role $role) => $role->name === 'administrator' && ! $request->user()->hasRole('administrator')),
+        ]);
+    }
+
+    /**
+     * Whoever manages users but is no administrator could otherwise take over
+     * an administrator, by changing their password, or hand the role to themselves.
+     */
+    private function onlyAdministratorsChangeAdministrators(Request $request, ?User $user): void
+    {
+        abort_if($user?->hasRole('administrator') && ! $request->user()->hasRole('administrator'), 403);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->onlyAdministratorsChangeAdministrators($request, $user);
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255',
             'email' => 'required|email|max:255',
@@ -126,14 +143,22 @@ class UserController extends Controller
         }
 
         if ($request->has('roles')) {
-            $user->roles()->sync(array_filter($request->input('roles', [])));
+            $roles = array_map('intval', array_filter($request->input('roles', [])));
+
+            if (! $request->user()->hasRole('administrator')) {
+                $roles = array_diff($roles, [(int) Role::whereName('administrator')->value('id')]);
+            }
+
+            $user->roles()->sync($roles);
         }
 
         return redirect()->intended(route('admin.users'));
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $this->onlyAdministratorsChangeAdministrators($request, User::find($id));
+
         if (Auth::id() === $id) {
             return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.cant_delete_self'));
         }

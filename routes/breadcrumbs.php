@@ -32,6 +32,11 @@ Breadcrumbs::for('admin.roles.index', function (Trail $trail) {
     $trail->push(__('views.admin.roles.title'));
 });
 
+Breadcrumbs::for('admin.permissions', function (Trail $trail) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.permissions.title'));
+});
+
 foreach (['create', 'edit'] as $screen) {
     Breadcrumbs::for("admin.roles.{$screen}", function (Trail $trail) use ($screen) {
         $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));

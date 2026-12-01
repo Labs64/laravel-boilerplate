@@ -133,6 +133,16 @@ class User extends Authenticatable implements PasskeyUser
         });
     }
 
+    /**
+     * Whether a role of the user grants the permission (config/permissions.php).
+     * Administrators have all of them.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->hasRole('administrator')
+            || $this->roles->contains(fn (Role $role) => in_array($permission, $role->permissions ?? [], true));
+    }
+
     /** The most guided tours remembered for one user. */
     public const MAX_TOURS = 50;
 

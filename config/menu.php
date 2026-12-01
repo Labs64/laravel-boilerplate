@@ -24,10 +24,11 @@ return [
     [
         'label' => 'views.backend.section.navigation.sub_header_1',
         'items' => [
-            ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
-            ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore'],
-            ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'active' => ['admin.roles.*']],
-            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.membership', 'icon' => 'key'],
+            ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'can' => 'users.manage', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
+            ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore', 'can' => 'users.manage'],
+            ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'can' => 'roles.manage', 'active' => ['admin.roles.*']],
+            ['label' => 'views.backend.section.navigation.menu_1_5', 'route' => 'admin.permissions', 'icon' => 'lock', 'can' => 'roles.manage'],
+            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.membership', 'icon' => 'key', 'can' => 'membership.manage'],
         ],
     ],
     [

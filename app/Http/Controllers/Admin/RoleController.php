@@ -14,6 +14,13 @@ use Illuminate\Validation\Rule;
  */
 class RoleController extends ResourceController
 {
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->middleware('can:roles.manage');
+    }
+
     protected function setup(): void
     {
         $this->panel

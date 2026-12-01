@@ -51,6 +51,19 @@ class ConventionsTest extends TestCase
         $this->assertSame([], $this->describe($admin->reject(fn (Route $route) => in_array('admin', $route->gatherMiddleware(), true))));
     }
 
+    public function test_every_admin_screen_asks_for_its_permission(): void
+    {
+        $screens = collect(Router::getRoutes()->getRoutes())
+            ->filter(fn (Route $route) => Str::startsWith($route->uri(), 'admin/'))
+            // The dashboard needs only "admin.access", which the group asks for; the log viewer asks through its own gate.
+            ->reject(fn (Route $route) => Str::startsWith($route->uri(), ['admin/dashboard/', 'admin/log-viewer']));
+
+        $this->assertGreaterThan(10, $screens->count());
+        $this->assertSame([], $this->describe($screens->reject(
+            fn (Route $route) => collect($route->gatherMiddleware())->contains(fn ($middleware) => is_string($middleware) && Str::startsWith($middleware, 'can:'))
+        )));
+    }
+
     public function test_routes_that_change_data_are_protected_against_forged_requests(): void
     {
         $writing = $this->applicationRoutes()
