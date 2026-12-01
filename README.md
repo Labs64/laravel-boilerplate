@@ -197,5 +197,6 @@ Pull requests are welcome. AI coding agents get their instructions from [AGENTS.
 
 <p align="center">
   <a href="https://labs64.io"><img alt="Labs64.IO" src="https://labs64.io/docs/assets/images/labs64-logo.png" width="110"></a><br>
-  <sub>Made by the <a href="https://labs64.io">Labs64</a> team and community.</sub>
+  <sub>Made by the <a href="https://labs64.io">Labs64</a> team and community.</sub><br>
+  <sub>Supported by <a href="https://netlicensing.io">NetLicensing</a> · <a href="https://www.labs64.com/guidechimp/">GuideChimp</a> · <a href="https://labs64.io">Labs64.IO Ecosystem</a></sub>
 </p>

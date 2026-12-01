@@ -48,7 +48,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 
 - Accounts: registration, email confirmation, password reset and social login, each switchable by configuration.
 - Admin area: dashboard, users (with restore), roles, permissions, log viewer.
-- The Labs64 NetLicensing and GuideChimp integrations, including their links and attribution.
+- The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
 
 ## Security rules
@@ -91,9 +91,15 @@ Commit, push and publish only when asked.
 - Every interface text goes through `__()` with a key in `lang` (literal keys are tested).
 - Some routes are registered depending on configuration (`auth.users.registration`, `auth.users.confirm_email`), and the membership route reads its module number at that time.
 - `docker-compose.yml` overrides the database and mail hosts from `.env`.
-- Table search of the CRUD engine needs `SupportCrudSearchOnMySql` on MariaDB and MySQL. SQLite tests alone won't catch database differences; CI runs all three.
+- Table search of the CRUD engine needs `SupportCrudSearchOnMySql` on MariaDB and MySQL. SQLite tests alone won't catch database differences; CI also runs MariaDB, MySQL and PostgreSQL.
 - The theme gives many elements a `display` value. The `[hidden]` rule in `resources/css/app.scss` keeps `hidden` working.
 - Protected roles (`Role::isProtected()`) can't be renamed or deleted, because code looks them up by name.
+
+## CI and releases
+
+- `.github/workflows/ci.yml` is the gate; `CI passed` summarizes it. Add new jobs to its `needs` list.
+- Pin actions to a commit with the version in a comment. Dependabot updates both.
+- Releases are made by `.github/workflows/release.yml`. Don't create tags or releases unless asked.
 
 ## Keep in step
 

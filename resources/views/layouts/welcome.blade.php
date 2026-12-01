@@ -26,10 +26,7 @@
         </main>
 
         <footer class="public-credits">
-            {{ __('views.welcome.credits') }}
-            <a href="https://l64.cc/nlaff/VXZPYHCTC" target="_blank" rel="noopener" title="Online Software License Management">Labs64 NetLicensing</a>
-            &bull;
-            <a href="https://www.labs64.com/guidechimp/" target="_blank" rel="noopener" title="Interactive Guided Product Tours">GuideChimp</a>
+            @include('partials.supporters')
         </footer>
     </div>
 @endsection

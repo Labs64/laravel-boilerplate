@@ -1,0 +1,41 @@
+name: Dependabot auto-merge
+
+# Merges patch and minor updates of Dependabot once the required checks pass.
+# It does nothing unless a branch ruleset requires status checks and the
+# repository allows auto-merge, so nothing is ever merged untested.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'Labs64/laravel-boilerplate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Major updates and Docker images change the environment: a person decides.
+      - name: Merge when the required checks pass
+        if: >-
+          contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.metadata.outputs.update-type)
+          && contains(fromJSON('["composer", "npm_and_yarn", "github_actions"]'), steps.metadata.outputs.package-ecosystem)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          required=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$BASE" --jq '[.[] | select(.type == "required_status_checks")] | length')
+          if [ "$required" = 0 ]; then
+            echo "::notice::Not merging: no ruleset requires status checks on $BASE."
+            exit 0
+          fi
+          gh pr merge --auto --squash "$PR"

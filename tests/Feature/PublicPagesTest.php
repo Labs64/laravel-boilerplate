@@ -36,8 +36,35 @@ class PublicPagesTest extends TestCase
             ->assertSee('admin.laravel@labs64.com')
             ->assertSee('demo.laravel@labs64.com')
             ->assertSee(url('/login'))
-            ->assertSee(url('/register'))
-            ->assertSee('Labs64 NetLicensing');
+            ->assertSee(url('/register'));
+    }
+
+    public function test_supporters_are_credited_in_the_footers(): void
+    {
+        foreach ([$this->get('/'), $this->actingAs($this->createAdmin())->get('/admin')] as $response) {
+            $response->assertOk()->assertSeeInOrder([
+                '<footer',
+                'Supported by',
+                'https://l64.cc/nlaff/VXZPYHCTC', 'NetLicensing',
+                'https://www.labs64.com/guidechimp/', 'GuideChimp',
+                'https://labs64.io', 'Labs64.IO Ecosystem',
+                '</footer>',
+            ], false);
+        }
+    }
+
+    public function test_the_admin_navigation_has_no_advertising_links(): void
+    {
+        $content = $this->actingAs($this->createAdmin())->get('/admin')->getContent();
+
+        preg_match('#<aside class="sidebar".*?</aside>#s', $content, $sidebar);
+        preg_match('#id="admin-shell">(.*?)</script>#s', $content, $palette);
+
+        // Neither the sidebar nor the command palette, which is built from the same menu.
+        foreach ([$sidebar[0], str_replace('\/', '/', $palette[1])] as $navigation) {
+            $this->assertStringNotContainsString('l64.cc', $navigation);
+            $this->assertStringNotContainsString('labs64.com', $navigation);
+        }
     }
 
     public function test_welcome_page_renders_meta_tags(): void

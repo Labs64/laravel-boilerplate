@@ -164,6 +164,11 @@
 .public-panel { max-width: 560px; padding: 20px 24px; text-align: start; overflow-wrap: anywhere; p + p { margin-top: 10px; } }
 .public-credits { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
 
+// "Supported by" line of the footers: quiet, with links in the text colour.
+.supporters a { color: inherit; text-decoration: none; }
+.supporters a:hover, .supporters a:focus-visible { color: var(--primary); text-decoration: underline; }
+.footer { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
 // ── Command palette button, list tools and CRUD screens ──
 .palette-button { margin-inline-end: 12px; color: var(--text-muted); font-weight: 400; }
 .palette-button kbd {

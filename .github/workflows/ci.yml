@@ -4,98 +4,227 @@ on:
   push:
     branches: [master]
   pull_request:
+  # The release workflow runs everything again before it publishes
+  workflow_call:
+  workflow_dispatch:
+  # Finds new security advisories and changed base images without a commit
+  schedule:
+    - cron: '23 5 * * *'
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new push to a pull request makes the older run pointless
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
     name: Code style and static analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          coverage: none
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-php
+      - run: composer validate --strict
       - run: composer lint:check
       - run: composer analyse
+      - name: Check the workflow files
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+  security:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Review dependencies added by the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+      - uses: ./.github/actions/setup-php
+        with:
+          install-options: --no-scripts
       - run: composer audit
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - run: npm audit --audit-level=high
 
   tests:
     name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5', '8.6']
-        database: [sqlite, mariadb, pgsql]
+        # Every PHP version on SQLite, every database server on the Docker PHP version
+        include:
+          - { php: '8.4', database: sqlite }
+          - { php: '8.5', database: sqlite }
+          - { php: '8.6', database: sqlite }
+          - php: '8.5'
+            database: mariadb
+            image: mariadb:12.3
+            port: 3306
+            health: healthcheck.sh --connect --innodb_initialized
+          - php: '8.5'
+            database: mysql
+            image: mysql:8.4
+            port: 3306
+            health: mysqladmin ping --host=127.0.0.1 --password=secret
+          - php: '8.5'
+            database: pgsql
+            image: postgres:19
+            port: 5432
+            health: pg_isready
     services:
-      mariadb:
-        image: mariadb:12.3
+      # Not started when the matrix entry names no image (SQLite)
+      database:
+        image: ${{ matrix.image || '' }}
         env:
           MARIADB_ROOT_PASSWORD: secret
           MARIADB_DATABASE: laravel_boilerplate
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s --health-retries=20
-      postgres:
-        image: postgres:19
-        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: laravel_boilerplate
           POSTGRES_USER: root
           POSTGRES_PASSWORD: secret
           POSTGRES_DB: laravel_boilerplate
-        ports: ['5432:5432']
+        ports:
+          - ${{ matrix.port || 3306 }}:${{ matrix.port || 3306 }}
         options: >-
-          --health-cmd="pg_isready"
-          --health-interval=5s --health-retries=20
+          --health-cmd="${{ matrix.health || 'true' }}"
+          --health-interval=5s --health-retries=30
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-php
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite, pdo_mysql, pdo_pgsql
-          coverage: none
-      - run: composer install --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env
       - name: Select the database
-        if: matrix.database != 'sqlite'
+        env:
+          DATABASE: ${{ matrix.database }}
+          PORT: ${{ matrix.port }}
         run: |
-          # phpunit.xml defaults to SQLite; real environment variables take precedence
-          {
-            echo "DB_CONNECTION=${{ matrix.database }}"
-            echo "DB_HOST=127.0.0.1"
-            echo "DB_PORT=${{ matrix.database == 'pgsql' && '5432' || '3306' }}"
-            echo "DB_DATABASE=laravel_boilerplate"
-            echo "DB_USERNAME=root"
-            echo "DB_PASSWORD=secret"
-          } >> "$GITHUB_ENV"
+          # phpunit.xml defaults to SQLite in memory; real environment variables take precedence
+          if [ "$DATABASE" != sqlite ]; then
+            {
+              echo "DB_CONNECTION=$DATABASE"
+              echo "DB_HOST=127.0.0.1"
+              echo "DB_PORT=$PORT"
+              echo "DB_DATABASE=laravel_boilerplate"
+              echo "DB_USERNAME=root"
+              echo "DB_PASSWORD=secret"
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Migrate, roll back and migrate again
+        run: |
+          if [ "${{ matrix.database }}" = sqlite ]; then
+            export DB_CONNECTION=sqlite DB_DATABASE="$RUNNER_TEMP/migrations.sqlite"
+            touch "$DB_DATABASE"
+          fi
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          php artisan db:seed --force
       - run: composer test
 
   assets:
     name: Front-end build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm audit --audit-level=high
+
+  production:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-php
+        with:
+          install-options: --no-dev
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install without development packages and cache everything
+        run: |
+          cp .env.example .env
+          touch "$DB_DATABASE"
+          php artisan key:generate --force
+          php artisan app:setup
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          php artisan event:cache
+      - name: Request the public pages
+        run: |
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          for path in /up / /login /register /password/reset; do
+            curl --fail --silent --show-error --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:8000$path"
+            echo "ok $path"
+          done
+      - name: Show the application log
+        if: failure()
+        run: cat storage/logs/*.log serve.log || true
 
   docker:
-    name: Docker environment
+    name: Docker environment and browser test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
       - run: make setup
       - run: curl --fail --silent --show-error --retry 10 --retry-connrefused http://localhost/up
       # Clicks through the application in the Chrome that the runner provides
       - run: npm run smoke
+      - name: Collect logs
+        if: failure()
+        run: |
+          mkdir -p failure-logs
+          docker compose logs --no-color > failure-logs/containers.log 2>&1 || true
+          cp storage/logs/*.log failure-logs/ 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: docker-logs
+          path: failure-logs
+          retention-days: 7
+
+  # One result to require in the branch rules, whatever jobs exist above
+  passed:
+    name: CI passed
+    if: always()
+    needs: [quality, security, tests, assets, production, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the result of every job
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

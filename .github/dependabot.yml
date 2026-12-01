@@ -1,18 +1,29 @@
 version: 2
+
+# Security updates arrive at once. Other updates wait a few days after their
+# release ("cooldown"), which avoids pulling in broken or hijacked versions.
 updates:
   - package-ecosystem: composer
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 5 }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+      security: { applies-to: security-updates, update-types: [minor, patch] }
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 5 }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+      security: { applies-to: security-updates, update-types: [minor, patch] }
   - package-ecosystem: github-actions
-    directory: /
-    schedule: { interval: monthly }
+    # Includes the actions used by our own composite actions
+    directories: [/, /.github/actions/*]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 5 }
+    groups:
+      actions: { patterns: ['*'] }
   - package-ecosystem: docker
     directory: /dockerfiles
     schedule: { interval: monthly }

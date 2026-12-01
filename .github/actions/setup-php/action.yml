@@ -1,0 +1,34 @@
+name: Set up PHP
+description: Installs PHP and the Composer packages, with the download cache restored.
+
+inputs:
+  php-version:
+    description: PHP version
+    default: '8.5'
+  install-options:
+    description: Extra options for "composer install"
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: bcmath, intl, pdo_sqlite, pdo_mysql, pdo_pgsql
+        coverage: none
+
+    - id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+        restore-keys: composer-${{ runner.os }}-
+
+    - shell: bash
+      env:
+        INSTALL_OPTIONS: ${{ inputs.install-options }}
+      run: composer install --prefer-dist --no-interaction --no-progress $INSTALL_OPTIONS

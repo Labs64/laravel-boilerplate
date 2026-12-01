@@ -1,0 +1,77 @@
+name: Release
+
+# Publishes a GitHub release after the full CI has passed. Packagist picks up the new tag.
+# Start it from the Actions tab with a version, or push a tag such as 2.0.0.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, for example 2.0.0 or 2.1.0-rc.1
+        required: true
+        type: string
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: version
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "\"$VERSION\" is not a version such as 2.0.0"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master || fail "Releases are made from commits on master"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$GITHUB_REF" = refs/heads/master ] || fail "Start the release from the master branch"
+            ! git rev-parse --verify --quiet "refs/tags/$VERSION" > /dev/null || fail "The tag $VERSION already exists"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  ci:
+    name: CI
+    needs: check
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Create the release with generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          options=(--title "$VERSION" --generate-notes)
+          [[ "$VERSION" == *-* ]] && options+=(--prerelease)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            options+=(--verify-tag)
+          else
+            # Creates the tag on the commit that was tested
+            options+=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$VERSION" "${options[@]}"

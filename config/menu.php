@@ -36,11 +36,4 @@ return [
             ['label' => 'views.backend.section.navigation.menu_2_1', 'route' => 'log-viewer.index', 'icon' => 'logs', 'can' => 'viewLogViewer'],
         ],
     ],
-    [
-        'label' => 'views.backend.section.navigation.sub_header_3',
-        'items' => [
-            ['label' => 'Labs64 NetLicensing', 'url' => 'https://l64.cc/nlaff/VXZPYHCTC', 'icon' => 'external', 'title' => 'Online Software License Management'],
-            ['label' => 'GuideChimp', 'url' => 'https://www.labs64.com/guidechimp/', 'icon' => 'external', 'title' => 'Interactive Guided Product Tours'],
-        ],
-    ],
 ];

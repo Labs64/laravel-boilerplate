@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. make setup
+        2. Sign in as ...
+        3. Open ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+      description: Include the error message. Remove cookies, keys and passwords.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options: [Docker, Without Docker, Production]
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: For security problems, [report privately](https://github.com/Labs64/laravel-boilerplate/security/advisories/new) instead.

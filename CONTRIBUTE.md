@@ -23,4 +23,14 @@ $ composer check   # code style, static analysis and tests
 
 If the checks pass on your local machine you should be good to go.
 
-When you make a pull request, [GitHub Actions](https://github.com/Labs64/laravel-boilerplate/actions) runs them again on the supported PHP versions and databases.
+When you make a pull request, [GitHub Actions](https://github.com/Labs64/laravel-boilerplate/actions) runs them again on the supported PHP versions and databases. It also migrates and rolls back each database, boots a production build, checks for known vulnerabilities and clicks through the Docker environment in a browser. The result is summed up in the check **CI passed**.
+
+## Maintenance
+
+| Task | How |
+| --- | --- |
+| Dependency updates | Dependabot opens pull requests. Patch and minor updates of Composer, npm and Actions merge by themselves once **CI passed**, if the repository requires that check and allows auto-merge |
+| Security advisories | CI runs every day and fails on a known vulnerability. Dependabot opens the fix |
+| Release | Actions → **Release** → Run workflow, and enter the version, for example `2.0.0`. Pushing a tag does the same. The full CI runs first; then the release is published with generated notes, and Packagist picks up the tag |
+
+Label pull requests `breaking-change`, `security`, `enhancement` or `bug` to sort the release notes.

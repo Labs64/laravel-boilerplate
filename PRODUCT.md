@@ -37,14 +37,14 @@ A Laravel starter that combines:
 - Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
 - The front-end stack and admin theme are not binding: they may be changed or replaced.
-- NetLicensing and GuideChimp integrations, and their Labs64 attribution, must be preserved.
+- NetLicensing and GuideChimp integrations, and their Labs64 attribution, must be preserved. Attribution is a quiet "Supported by" line in the footers (NetLicensing, GuideChimp, Labs64.IO Ecosystem), not navigation entries.
 - All UI copy stays translatable through `__()` and the JSON language resources. Only English resources ship today; additional locales are configurable.
 - Registration, activation email, default role and captcha behavior are configurable.
 
 ## Brand Commitments
 
 - Name: Laravel Boilerplate, by Labs64.
-- Labs64 NetLicensing and GuideChimp attribution and links remain.
+- Labs64 NetLicensing, GuideChimp and Labs64.IO Ecosystem attribution and links remain.
 - MIT license.
 
 ## Evidence on Hand
