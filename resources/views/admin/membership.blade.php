@@ -42,9 +42,12 @@
                         <td>
                             @unless($exempt)
                                 <div class="row-actions">
-                                    <a class="btn btn-outline btn-sm" href="{{ route('admin.permissions.repeat', $user) }}" title="{{ __('views.membership.repeat') }}" aria-label="{{ __('views.membership.repeat') }} {{ $user->email }}">
-                                        <x-icon name="refresh" />
-                                    </a>
+                                    <form method="POST" action="{{ route('admin.membership.repeat', $user) }}">
+                                        @csrf
+                                        <button class="btn btn-outline btn-sm" type="submit" title="{{ __('views.membership.repeat') }}" aria-label="{{ __('views.membership.repeat') }} {{ $user->email }}">
+                                            <x-icon name="refresh" />
+                                        </button>
+                                    </form>
                                 </div>
                             @endunless
                         </td>

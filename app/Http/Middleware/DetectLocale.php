@@ -48,8 +48,6 @@ class DetectLocale
 
         session(['session.locale' => $locale]);
 
-        to_js(['locale' => $locale]);
-
         app()->setLocale($locale);
 
         return $next($request);

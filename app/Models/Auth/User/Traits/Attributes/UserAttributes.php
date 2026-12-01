@@ -9,14 +9,24 @@ trait UserAttributes
     /**
      * Get user avatar by gravatar
      *
-     * @param  bool  $size
+     * @param  int|null  $size
      * @return string
      */
     public function getGravatar($size = null)
     {
-        $size = ($size) ? $size : config('gravatar.default.size');
+        $settings = config('gravatar.default');
+        $host = $settings['secure'] ? 'secure.gravatar.com' : 'www.gravatar.com';
+        $extension = $settings['forceExtension'] ? '.'.$settings['forceExtension'] : '';
 
-        return gravatar()->get($this->email, ['size' => $size]);
+        // Empty settings are left out of the query.
+        $query = http_build_query(array_filter([
+            's' => $size ?: $settings['size'],
+            'd' => $settings['fallback'],
+            'r' => $settings['maximumRating'],
+            'forcedefault' => $settings['forceDefault'] ? 'y' : null,
+        ]));
+
+        return "https://{$host}/avatar/".hash('sha256', strtolower(trim($this->email))).$extension.'?'.$query;
     }
 
     /**

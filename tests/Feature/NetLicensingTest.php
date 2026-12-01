@@ -62,6 +62,57 @@ class NetLicensingTest extends TestCase
         ];
     }
 
+    private function answer(bool $valid): object
+    {
+        return (object) [
+            'ttl' => now()->addHour()->toIso8601String(),
+            'items' => (object) ['item' => [$this->item([
+                'productModuleNumber' => 'MODULE-1',
+                'valid' => $valid ? 'true' : 'false',
+            ])]],
+        ];
+    }
+
+    public function test_an_administrator_repeats_a_check_that_is_still_cached(): void
+    {
+        $user = $this->createUser();
+        $this->cacheValidation($user, true);
+        $this->respond(200, $this->answer(false));
+
+        $this->actingAs($this->createAdmin())
+            ->from('/admin/membership')
+            ->post("/admin/membership/{$user->id}/repeat")
+            ->assertRedirect('/admin/membership');
+
+        $this->assertFalse($user->fresh()->protectionValidation->isValid('MODULE-1'));
+        $this->assertDatabaseCount('protection_validations', 1);
+    }
+
+    public function test_a_failed_repeated_check_is_reported_and_keeps_the_stored_answer(): void
+    {
+        Exceptions::fake();
+        $user = $this->createUser();
+        $this->cacheValidation($user, false);
+        $this->respond(500, null);
+
+        $this->actingAs($this->createAdmin())
+            ->from('/admin/membership')
+            ->post("/admin/membership/{$user->id}/repeat")
+            ->assertRedirect('/admin/membership')
+            ->assertSessionHas('flash_danger', __('views.membership.repeat_failed', ['email' => $user->email]));
+
+        Exceptions::assertReported(RestException::class);
+        $this->assertFalse($user->fresh()->protectionValidation->isValid('MODULE-1'));
+        $this->postJson("/admin/membership/{$user->id}/repeat")->assertStatus(502);
+    }
+
+    public function test_a_plain_link_cannot_repeat_a_check(): void
+    {
+        $user = $this->createUser();
+
+        $this->actingAs($this->createAdmin())->get("/admin/membership/{$user->id}/repeat")->assertStatus(405);
+    }
+
     public function test_validation_result_is_converted_and_cached(): void
     {
         $user = $this->createUser();

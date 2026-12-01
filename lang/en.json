@@ -268,6 +268,7 @@
   "views.membership.not_required": "Not required for this role",
   "views.membership.not_validated": "Not validated",
   "views.membership.repeat": "Repeat validation",
+  "views.membership.repeat_failed": "The license of :email could not be checked. The earlier answer is kept.",
   "views.membership.powered_by": "Powered by",
   "views.membership.how_to": "How To",
   "views.membership.manage_plans": "Manage available membership plans:",

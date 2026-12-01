@@ -18,7 +18,6 @@ class RouteHealthTest extends TestCase
      * NetLicensing or a social provider, or need a token or file on disk.
      */
     private const SKIP = [
-        'admin/permissions/{user}/repeat',
         'confirm/resend/{email}',
         'confirm/{user_by_code}',
         'membership',
