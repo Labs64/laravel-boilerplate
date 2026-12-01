@@ -30,7 +30,7 @@ class InviteUser extends Notification
      */
     public function toMail($notifiable)
     {
-        $token = Password::broker()->createToken($notifiable);
+        $token = Password::createToken($notifiable);
 
         return (new MailMessage)
             ->subject(__('notification.auth.invite.mail.subject', ['app' => config('app.name')]))
