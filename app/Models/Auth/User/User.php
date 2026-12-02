@@ -24,6 +24,7 @@ use Kyslik\ColumnSortable\Sortable;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * App\Models\Auth\User\User
@@ -73,7 +74,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 class User extends Authenticatable implements PasskeyUser
 {
-    use HasFactory,
+    use HasApiTokens,
+        HasFactory,
         Notifiable,
         PasskeyAuthenticatable,
         Protectable,

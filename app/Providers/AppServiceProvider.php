@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,6 +50,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by((string) $request->session()->get('login.id')));
         RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('social', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config('api.rate_limit'))->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // An API token is a way of signing in: it works only while its user may sign in.
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid) => $isValid
+                && $token->tokenable instanceof User
+                && $token->tokenable->signInRefusal() === null,
+        );
 
         // Listeners in app/Listeners are discovered automatically from the
         // type of their handle() argument, so there is nothing to register.

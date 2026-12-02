@@ -39,6 +39,7 @@ class AccountController extends Controller
             'sessions' => $this->sessions($request),
             'confirmProviders' => $this->confirmationProviders($user),
             'identityConfirmed' => $this->hasConfirmedIdentity($request, $user),
+            'grantable' => ApiTokenController::grantable($user),
         ]);
     }
 

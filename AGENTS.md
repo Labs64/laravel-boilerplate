@@ -42,6 +42,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
 | Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
+| API (Sanctum tokens) | `routes/api.php`, `config/api.php`, `app/Http/Controllers/Api/V1`, `app/Http/Resources/V1`, `app/Http/Middleware/TokenCan.php`, `app/Http/Controllers/ApiTokenController.php` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | The audit trail | `app/Support/Audit.php` (`Audit::log()`), `app/Observers/RoleObserver.php`, `app/Http/Controllers/Admin/ActivityController.php`, `config/activitylog.php` |
 | What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
@@ -70,6 +71,7 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
 - Every way of signing in asks `User::signInRefusal()` before it signs anyone in: the password form and the step after it (`EnsureChallengedUserMaySignIn`), passkeys (`Passkeys::authorizeLoginUsing`), social login, confirmation and reset links (tested in `SignInRulesTest`, `TwoFactorTest` and `PasskeyTest`).
 - A link or a provider does not replace a second factor: a password reset does not sign in a user with two-factor authentication, and a social login or a confirmation link asks for the code (tested).
+- API routes go in `routes/api.php` and ask for their permissions with `token.can:` (`admin.access` plus the screen's permission for admin data). A token is a way of signing in: `Sanctum::authenticateAccessTokensUsing` in `AppServiceProvider` applies `signInRefusal()` (tested in `ApiTest`).
 - A user who may no longer sign in loses existing sessions through `EndRefusedSessions`. Keep it on the `web` and `admin` groups (tested).
 - Social login links to an existing account by email only for providers in `auth.socialite.verified_email_providers` in `config/auth.php` (tested).
 - Password reset and the confirmation mail must answer the same way whether or not an email address has an account (tested).

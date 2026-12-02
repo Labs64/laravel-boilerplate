@@ -196,6 +196,7 @@
 .auth-passkey { margin-top: 12px; }
 .auth-passkey .form-error { margin-top: 8px; }
 .account-provider { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.api-token { display: block; margin-top: 8px; padding: 8px; overflow-wrap: anywhere; user-select: all; }
 .legal-links { margin-inline: 8px; }
 .legal-links a { color: inherit; }
 .legal-page { max-width: 720px; margin: 0 auto; line-height: 1.6; h1 { margin-bottom: 16px; } h2 { margin-top: 24px; } }

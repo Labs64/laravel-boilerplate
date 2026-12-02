@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\MembershipController as AdminMembershipController
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\Auth\ConfirmController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -72,6 +73,10 @@ Route::middleware('auth')->group(function () {
         Route::get('user/passkeys/options', [PasskeyRegistrationController::class, 'index'])->middleware('throttle:passkeys')->name('passkey.registration-options');
         Route::post('user/passkeys', [PasskeyRegistrationController::class, 'store'])->middleware('throttle:passkeys')->name('passkey.store');
         Route::delete('user/passkeys/{passkey}', [PasskeyRegistrationController::class, 'destroy'])->name('passkey.destroy');
+
+        // API tokens (config/api.php)
+        Route::post('account/api-tokens', [ApiTokenController::class, 'store'])->name('api-tokens.store');
+        Route::delete('account/api-tokens/{token}', [ApiTokenController::class, 'destroy'])->whereNumber('token')->name('api-tokens.destroy');
     });
 });
 

@@ -436,5 +436,20 @@
   "views.supporters.guidechimp_title": "Interactive Guided Product Tours",
   "views.legal.terms": "Terms of service",
   "views.legal.privacy": "Privacy policy",
-  "views.auth.register.accept_terms": "I accept the terms of service and the privacy policy:"
+  "views.auth.register.accept_terms": "I accept the terms of service and the privacy policy:",
+  "views.account.api_tokens.header": "API tokens",
+  "views.account.api_tokens.intro": "Programs use a token to call the API at :url as you. A token can do only what you tick here and what your account may do.",
+  "views.account.api_tokens.created": "Copy the new token now. It is not shown again.",
+  "views.account.api_tokens.profile_only": "Your profile only",
+  "views.account.api_tokens.last_used": "Last used :time",
+  "views.account.api_tokens.never_used": "Never used",
+  "views.account.api_tokens.delete": "Delete",
+  "views.account.api_tokens.delete_confirm": "Delete the token \":name\"? Programs that use it stop working.",
+  "views.account.api_tokens.deleted": "The token was deleted.",
+  "views.account.api_tokens.name": "Token name",
+  "views.account.api_tokens.abilities": "What it may do besides reading your profile",
+  "views.account.api_tokens.create": "Create token",
+  "views.admin.activity.events.security.token_created": "Created an API token",
+  "views.admin.activity.events.security.token_deleted": "Deleted an API token",
+  "views.api.unlicensed": "Your license does not include the API."
 }

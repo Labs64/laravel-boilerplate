@@ -40,6 +40,10 @@ class Protection
         }
 
         if (! $hasAccess) {
+            if ($request->expectsJson()) {
+                abort(403, __('views.api.unlicensed'));
+            }
+
             return redirect()->route($failedRouteName, [
                 'dest' => url()->current(),
                 'product_module_number' => $productModuleNumber,
