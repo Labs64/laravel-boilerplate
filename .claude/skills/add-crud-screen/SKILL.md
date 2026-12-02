@@ -43,7 +43,8 @@ screen it does not fit.
    `config/gentelella.php` already puts these routes behind `web`, `admin` and the
    MariaDB/MySQL table search. Do not add middleware of your own here. The screen
    asks for its own permission, which `ConventionsTest` checks: add `'products.manage' => 'permissions.products.manage'`
-   to `config/permissions.php`, its text to `lang/en.json`, and as in `AnnouncementController`
+   to the `list` in `config/permissions.php` and `'products' => ['permissions' => ['products.manage' => 'manage']]`
+   to its `groups`, the texts `permissions.products.manage` and `permissions.groups.products` to `lang/en.json`, and as in `AnnouncementController`
 
    ```php
    public function __construct()

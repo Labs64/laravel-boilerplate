@@ -50,6 +50,7 @@ class MakeFeatureTest extends TestCase
         $this->assertCount(1, File::glob("{$this->copy}/database/migrations/*_create_blog_posts_table.php"));
 
         $this->assertStringContainsString("'blog-posts.manage' => 'permissions.blog-posts.manage'", File::get("{$this->copy}/config/permissions.php"));
+        $this->assertStringContainsString("'blog-posts' => ['permissions' => ['blog-posts.manage' => 'manage']],", File::get("{$this->copy}/config/permissions.php"));
         $this->assertStringContainsString("'route' => 'admin.blog-posts.index'", File::get("{$this->copy}/config/menu.php"));
         $this->assertStringContainsString("Breadcrumbs::for('admin.blog-posts.index'", File::get("{$this->copy}/routes/breadcrumbs.php"));
 
@@ -60,6 +61,7 @@ class MakeFeatureTest extends TestCase
         $texts = json_decode(File::get("{$this->copy}/lang/en.json"), true);
         $this->assertSame('Blog Posts', $texts['views.admin.blog_posts.title']);
         $this->assertSame('Manage blog posts', $texts['permissions.blog-posts.manage']);
+        $this->assertSame('Blog Posts', $texts['permissions.groups.blog-posts']);
         $this->assertStringContainsString('can:blog-posts.manage', File::get("{$this->copy}/app/Http/Controllers/Admin/BlogPostController.php"));
     }
 

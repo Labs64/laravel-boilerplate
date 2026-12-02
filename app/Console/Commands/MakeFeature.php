@@ -122,7 +122,12 @@ class MakeFeature extends Command
     {
         $line = "        '{$r['{{ permission }}']}' => 'permissions.{$r['{{ permission }}']}',";
 
-        return $this->insertAfterLast($contents, "/^\s*'[\w.-]+' => 'permissions\.[\w.-]+',$/m", $line, 'config/permissions.php', 'the permission list');
+        $contents = $this->insertAfterLast($contents, "/^\s*'[\w.-]+' => 'permissions\.[\w.-]+',$/m", $line, 'config/permissions.php', 'the permission list');
+
+        $group = Str::before($r['{{ permission }}'], '.');
+        $line = "        '{$group}' => ['permissions' => ['{$r['{{ permission }}']}' => 'manage']],";
+
+        return $this->insertAfterLast($contents, "/^\s*'[\w.-]+' => \['permissions' => \[.*\]\],$/m", $line, 'config/permissions.php', 'the permission groups');
     }
 
     /** @param  array<string, string>  $r */
@@ -173,6 +178,7 @@ class MakeFeature extends Command
             "views.admin.{$r['{{ key }}']}.create" => "New {$r['{{ singular }}']}",
             "views.admin.{$r['{{ key }}']}.edit" => "Edit {$r['{{ singular }}']}",
             "permissions.{$r['{{ permission }}']}" => "Manage {$r['{{ plural }}']}",
+            'permissions.groups.'.Str::before($r['{{ permission }}'], '.') => $r['{{ title }}'],
         ];
 
         $lines = array_map(
