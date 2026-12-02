@@ -43,7 +43,9 @@ class HomeTest extends TestCase
             ->assertSee(route('member.example'), false)
             ->assertSee('Maintenance on Friday')
             ->assertSee(__('views.membership.state.active'))
-            ->assertSee(__('views.home.security_two_factor'));
+            ->assertSee(__('views.home.security_two_factor'))
+            ->assertSee(route('account').'#group-security', false)
+            ->assertSee('<a href="'.route('announcements').'">Maintenance on Friday</a>', false);
     }
 
     public function test_an_area_disappears_when_its_permission_is_unticked_for_the_role(): void

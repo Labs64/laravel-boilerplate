@@ -13,6 +13,7 @@ use App\Support\RoleAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -62,11 +63,42 @@ class UserController extends Controller
             $user->roles()->attach(Role::firstOrCreate(['name' => config('auth.users.default_role')]));
         }
 
-        $user->notify(new InviteUser);
+        $this->invite($user);
+
+        return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.create.created', ['email' => $user->email]));
+    }
+
+    /**
+     * Send the invitation again, for one that was lost or written to the mail
+     * log.
+     */
+    public function resendInvite(Request $request, User $user): RedirectResponse
+    {
+        $this->mayChange($request, $user);
+
+        $this->invite($user);
+
+        return redirect()->route('admin.users.show', $user)
+            ->withFlashSuccess(__('views.admin.users.invite.sent', ['email' => $user->email]));
+    }
+
+    /**
+     * Mail the link that lets the user choose a password. When the mailer keeps
+     * mail on disk (log, array), the same link is put in the session so the
+     * administrator can pass it on.
+     */
+    private function invite(User $user): void
+    {
+        $token = in_array(config('mail.default'), ['log', 'array'], true) ? PasswordBroker::createToken($user) : null;
+
+        $user->notify(new InviteUser($token));
 
         Audit::log('users.invited', $user);
 
-        return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.create.created', ['email' => $user->email]));
+        if ($token) {
+            session()->flash('invite_link', route('password.reset', ['token' => $token, 'email' => $user->email]));
+            session()->flash('invite_mailer', config('mail.default'));
+        }
     }
 
     public function restoreUser(Request $request, int $id): RedirectResponse
@@ -86,9 +118,13 @@ class UserController extends Controller
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.restored'));
     }
 
-    public function show(User $user, Access $access): View
+    public function show(Request $request, User $user, Access $access): View
     {
-        return view('admin.users.show', ['user' => $user, 'access' => $access->all($user)]);
+        return view('admin.users.show', [
+            'user' => $user,
+            'access' => $access->all($user),
+            'canChange' => RoleAssignment::mayChange($request->user(), $user),
+        ]);
     }
 
     public function edit(Request $request, User $user): View

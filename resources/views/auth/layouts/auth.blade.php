@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('head')
+    @vite('resources/js/forms.js')
+@endpush
+
 @section('page')
     <main class="auth-page">
         <div class="auth-card">
@@ -26,6 +30,7 @@
             </div>
 
             <p class="auth-legal">&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('views.auth.login.copyright') }} @include('partials.legal-links')</p>
+            @include('partials.locale-switcher')
         </div>
     </main>
 @endsection

@@ -10,7 +10,7 @@
 @endpush
 
 @section('content')
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login.store') }}" data-busy="{{ __('views.password.busy') }}">
         @csrf
         <div class="form-group">
             <label class="form-label" for="email">{{ __('views.auth.login.input_0') }}</label>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" data-sw="off">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(strtok(app()->getLocale(), '_-'), config('app.rtl_locales'), true) ? 'rtl' : 'ltr' }}" data-theme="light" data-sw="off"
+      data-password-show="{{ __('views.password.show') }}" data-password-hide="{{ __('views.password.hide') }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

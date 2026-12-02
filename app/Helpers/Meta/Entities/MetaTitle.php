@@ -31,7 +31,9 @@ class MetaTitle
             return '';
         }
 
-        $title = (config('meta.title_suffix')) ? $this->content.' '.config('meta.title_suffix') : $this->content;
+        // A page that already is the application's name needs no "| name" after it.
+        $suffix = (string) config('meta.title_suffix');
+        $title = ($suffix !== '' && $this->content !== config('app.name')) ? $this->content.' '.$suffix : $this->content;
 
         return new HtmlString('<title'.$this->htmlAttributes($this->attributes).'>'.e($title).'</title>'.PHP_EOL);
     }

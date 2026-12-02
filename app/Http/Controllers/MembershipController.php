@@ -50,12 +50,21 @@ class MembershipController extends Controller
         }
 
         // A licence that is not valid is sent on to the page that says so.
-        return redirect()->route('protection.membership');
+        return redirect()->route('protection.membership')
+            ->withFlashSuccess(__('views.membership.page.checked', ['time' => now()->isoFormat('LT')]));
     }
 
+    /**
+     * The shop's return address: forgets the stored answer so that a new plan
+     * counts at once. A GET, because the shop sends the browser here; only the
+     * signed link from Membership::shopUrl() clears anything, and never while an
+     * administrator is signed in as the user. Any other request just follows dest.
+     */
     public function clearValidationCache(Request $request): RedirectResponse
     {
-        $request->user()->protectionValidation?->delete();
+        if ($request->hasValidSignature() && ! session('impersonator_id')) {
+            $request->user()->protectionValidation?->delete();
+        }
 
         return redirect($this->destination($request));
     }
@@ -73,7 +82,8 @@ class MembershipController extends Controller
         return view('membership', $plans + [
             'status' => $status,
             'denied' => $denied,
-            'shopUrl' => $status['required'] ? $this->membership->shopUrl($user, $returnPath) : null,
+            // A shop token is made in the user's name, so an administrator signed in as them gets none.
+            'shopUrl' => $status['required'] && ! session('impersonator_id') ? $this->membership->shopUrl($user, $returnPath) : null,
         ]);
     }
 

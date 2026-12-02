@@ -37,6 +37,44 @@ class AdminUsersTest extends TestCase
         Notification::assertSentTo($user, InviteUser::class);
     }
 
+    public function test_an_invitation_can_be_sent_again(): void
+    {
+        Notification::fake();
+        $user = $this->createUser();
+
+        $this->post(route('admin.users.invite', $user))
+            ->assertRedirect(route('admin.users.show', $user))
+            ->assertSessionHas('flash_success');
+
+        Notification::assertSentTo($user, InviteUser::class);
+    }
+
+    public function test_the_invitation_link_is_shown_when_the_mail_is_only_written_to_a_log(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'log']);
+        $user = $this->createUser();
+
+        $this->post(route('admin.users.invite', $user))
+            ->assertRedirect(route('admin.users.show', $user))
+            ->assertSessionHas('invite_link');
+
+        $this->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee(__('views.admin.users.invite.dev_link'));
+    }
+
+    public function test_an_invitation_that_array_mailer_delivers_is_still_sent(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'array']);
+        $user = $this->createUser();
+
+        $this->post(route('admin.users.invite', $user))->assertSessionHas('invite_link');
+
+        Notification::assertSentTo($user, InviteUser::class);
+    }
+
     public function test_an_invited_user_chooses_their_own_password(): void
     {
         Notification::fake();

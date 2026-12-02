@@ -3,7 +3,7 @@
 @section('title', __('views.auth.register.header'))
 
 @section('content')
-    <form method="POST" action="{{ route('register') }}" id="register-form">
+    <form method="POST" action="{{ route('register.store') }}" id="register-form" data-busy="{{ __('views.password.busy') }}">
         @csrf
         @foreach([
             ['name', 'text', 'input_0', 'name'],
@@ -11,11 +11,8 @@
             ['password', 'password', 'input_2', 'new-password'],
             ['password_confirmation', 'password', 'input_3', 'new-password'],
         ] as [$field, $type, $label, $autocomplete])
-            <div class="form-group">
-                <label class="form-label" for="{{ $field }}">{{ __("views.auth.register.{$label}") }}</label>
-                <input class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" type="{{ $type }}" name="{{ $field }}"
-                       value="{{ $type === 'password' ? '' : old($field) }}" autocomplete="{{ $autocomplete }}" required @if($loop->first) autofocus @endif>
-            </div>
+            <x-field :name="$field" :type="$type" :label="__('views.auth.register.'.$label)" :autocomplete="$autocomplete" required
+                     :autofocus="$loop->first" :help="$field === 'password' ? __('views.password.rule') : null" />
         @endforeach
 
         @if(config('legal.pages') && config('legal.accept_at_registration'))

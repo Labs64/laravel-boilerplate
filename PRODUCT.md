@@ -16,12 +16,23 @@ Secondary surfaces in the shipped app are used by end users of the built applica
 
 Laravel Boilerplate is an open-source starter project by Labs64 that provides a flexible, extensible base for custom Laravel applications, so developers start with common application features already in place.
 
+It is also the first step of the Labs64 developer funnel: teams that use it meet NetLicensing and GuideChimp in a working application, and some go on to buy them. The integrations stay optional, so the project is useful to everyone else.
+
 ## Positioning
 
-A Laravel starter for the applications you build and their portal. It combines:
+A Laravel business application foundation: the back office and portal around the application you are building.
 
-- a ready portal: authentication (social login, email confirmation, reCAPTCHA), an account page and an admin area (users with invitations and restore, roles), with guided tours through GuideChimp as part of the interface;
-- a structure that is easy to extend (Meta helper, CRUD screens, i18n, Docker local development).
+Laravel's official starter kits (React, Vue and Svelte with Inertia, and Livewire) scaffold a front end; they answer "how do I start an application?". This project answers the next question: "how do I run one?" — who may sign in, what each role may do, what the administrators see, how the API is exposed and, when it is wanted, how plans and entitlements are sold.
+
+The two are alternatives for different needs, not rivals. This project is deliberately server-rendered Blade, with no SPA to maintain; a team that wants a React or Inertia front end can put it in front of the same back office through the API.
+
+What it offers beyond the official kits:
+
+- a ready administration environment: users with invitations and restore, impersonation, roles and permissions, an audit trail and a log viewer;
+- roles that scale: permissions in groups and levels, "who can do what", a comparison of roles and an access review;
+- one command that generates an admin screen with its table, form, permission, menu entry and tests;
+- an installation doctor, a browser smoke test with accessibility checks and rules enforced by the test suite;
+- optional Labs64 capabilities: NetLicensing plans and entitlements, GuideChimp tours.
 
 Users, roles and permissions come first: administrators decide which areas of the application each role may use. Membership plans and license-based access control through Labs64 NetLicensing are a secondary, optional extra.
 
@@ -51,10 +62,18 @@ Users, roles and permissions come first: administrators decide which areas of th
 - Labs64.IO Ecosystem, Labs64 NetLicensing and GuideChimp attribution and links remain.
 - MIT license.
 
+## Distribution
+
+- Packagist (`composer create-project`) and the GitHub template repository are the ways in. A stable Packagist release is also what lets `laravel new --using=labs64/laravel-boilerplate` work.
+
+## How We Measure
+
+Stars show discovery, not installations. Track unique visitors, forks that receive commits, clone and download activity, Packagist installs, external contributors, issues and discussions, downstream projects, and referrals to NetLicensing and GuideChimp.
+
 ## Evidence on Hand
 
 - `README.md`: feature list, installation and Docker instructions, contributors and supporters.
-- No testimonials, case studies, benchmarks or pricing are recorded; do not invent them.
+- No testimonials, case studies, benchmarks or pricing are recorded; do not invent them. Older third-party assessments describe Laravel 7, Bootstrap 3 and Laravel Mix; the project has since moved to Laravel 13, PHP 8.4+, Vite and Gentelella 4, so do not repeat those claims.
 
 ## Product Principles
 

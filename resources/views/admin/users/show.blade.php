@@ -3,6 +3,8 @@
 @section('title', __('views.admin.users.show.title', ['name' => $user->name]))
 
 @section('content')
+    @include('admin.users.invite-link')
+
     <div class="card">
         <div class="table-responsive">
             <table class="table details-table">
@@ -41,6 +43,13 @@
             </table>
         </div>
     </div>
+
+    @if($canChange)
+        <form class="mt-4" method="POST" action="{{ route('admin.users.invite', $user) }}">
+            @csrf
+            <button class="btn btn-outline" type="submit">{{ __('views.admin.users.invite.resend') }}</button>
+        </form>
+    @endif
 
     <section class="card mt-4" id="access">
         <div class="card-header">

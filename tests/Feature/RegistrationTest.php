@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
@@ -22,7 +23,10 @@ class RegistrationTest extends TestCase
 
     public function test_registration_page_renders(): void
     {
-        $this->get('/register')->assertOk()->assertSee('name="password_confirmation"', false);
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('name="password_confirmation"', false)
+            ->assertSee(__('views.password.rule'));
     }
 
     public function test_registration_creates_an_unconfirmed_user_and_sends_the_confirmation_mail(): void
@@ -53,6 +57,27 @@ class RegistrationTest extends TestCase
 
         $this->post('/register', array_merge($this->form, ['password' => 'a', 'password_confirmation' => 'b']))
             ->assertSessionHasErrors(['email', 'password']);
+    }
+
+    public function test_every_field_shows_its_own_error_and_points_to_it(): void
+    {
+        $this->createUser(['email' => 'new@example.com']);
+
+        $page = $this->from('/register')->followingRedirects()
+            ->post('/register', array_merge($this->form, ['password' => 'secret-password', 'password_confirmation' => 'other-password']));
+
+        $page->assertSee('id="email-error"', false)
+            ->assertSee('id="password-error"', false)
+            ->assertSee(__('validation.confirmed', ['attribute' => 'password']))
+            ->assertSee('aria-describedby="password-help password-error"', false)
+            ->assertSee('aria-invalid="true"', false);
+    }
+
+    public function test_an_account_is_unconfirmed_unless_its_creator_says_otherwise(): void
+    {
+        $id = DB::table('users')->insertGetId(['name' => 'Quiet', 'email' => 'quiet@example.com', 'password' => 'x']);
+
+        $this->assertFalse((bool) User::findOrFail($id)->confirmed);
     }
 
     public function test_passwords_need_eight_characters(): void

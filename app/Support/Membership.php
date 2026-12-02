@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Auth\User\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\URL;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
 use Throwable;
@@ -25,7 +26,7 @@ class Membership
      */
     public function status(User $user): array
     {
-        if ($user->hasRoles((array) config('protection.except_roles'))) {
+        if (! config('protection.enabled') || $user->hasRoles((array) config('protection.except_roles'))) {
             return ['required' => false, 'valid' => true, 'expires' => null, 'daysLeft' => null];
         }
 
@@ -57,7 +58,8 @@ class Membership
      */
     public function shopUrl(User $user, string $returnPath): ?string
     {
-        $success = route('protection.membership.clear_validation_cache', ['dest' => $returnPath]);
+        // Signed, so that only this link clears the stored answer; no expiry, since a purchase takes its time.
+        $success = URL::signedRoute('protection.membership.clear_validation_cache', ['dest' => $returnPath]);
 
         try {
             return protection_shop_token($user, $success, url($returnPath))->shop_url;

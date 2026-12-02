@@ -90,6 +90,18 @@ class PublicPagesTest extends TestCase
             ->assertSee('property="og:title"', false);
     }
 
+    public function test_the_landing_page_names_the_application_once_and_describes_it(): void
+    {
+        $name = config('app.name');
+
+        $this->get('/')
+            ->assertSee('<title>'.e($name).'</title>', false)
+            ->assertSee('name="description" content="'.e(__('views.welcome.tagline')).'"', false)
+            ->assertSee('property="og:image" content="'.asset('images/dashboard.png').'"', false);
+
+        $this->get('/login')->assertSee('<title>'.e(__('views.auth.login.header').' | '.$name).'</title>', false);
+    }
+
     public function test_only_users_who_may_enter_the_admin_area_get_a_link_to_it(): void
     {
         $this->actingAs($this->createAdmin())->get(route('home'))->assertSee('href="'.route('admin.dashboard').'"', false);

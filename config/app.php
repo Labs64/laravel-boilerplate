@@ -105,6 +105,11 @@ return [
     'locales' => env('APP_LOCALES', env('APP_ADDITIONAL_LOCALES')),
 
     /*
+     * Languages written from right to left: their pages get dir="rtl".
+     */
+    'rtl_locales' => ['ar', 'fa', 'he', 'ur'],
+
+    /*
      * Lists the seeded sample accounts and their passwords on the welcome page.
      * On by default in the local environment only.
      */

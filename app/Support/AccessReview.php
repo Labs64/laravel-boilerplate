@@ -16,6 +16,9 @@ use Spatie\Activitylog\Models\Activity;
  */
 class AccessReview
 {
+    /** @var array<string, \Illuminate\Support\Collection<int, int>> */
+    private array $validUsers = [];
+
     /** @var Collection<int, Role>|null */
     private ?Collection $roles = null;
 
@@ -80,13 +83,10 @@ class AccessReview
             ->whereDoesntHave('roles', fn ($query) => $query->where('name', 'administrator'))
             ->pluck('id');
 
-        return ProtectionValidation::query()
-            ->whereIn('user_id', $userIds)
-            ->where('ttl', '>', now())
-            ->get()
-            ->filter(fn (ProtectionValidation $validation) => $validation->isValid($module))
-            ->unique('user_id')
-            ->count();
+        // Read once per module, however many permissions the review asks about.
+        $this->validUsers[$module] ??= ProtectionValidation::validUserIds($module);
+
+        return $userIds->intersect($this->validUsers[$module])->count();
     }
 
     /** @return Collection<int, Role> roles nobody has, which can go */

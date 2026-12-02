@@ -1,5 +1,16 @@
 @extends('layouts.welcome')
 
+{{-- What a search result or a shared link shows, unless META_DESCRIPTION and META_OG_IMAGE say otherwise. --}}
+@php
+    if (! config('meta.defaults.description')) {
+        app('meta')->tag('description', __('views.welcome.tagline'));
+        app('meta')->property('og:description', __('views.welcome.tagline'));
+    }
+    if (! config('meta.defaults.og.image')) {
+        app('meta')->property('og:image', asset('images/dashboard.png'));
+    }
+@endphp
+
 @section('content')
     <div class="landing">
         <div class="landing-intro">
@@ -21,6 +32,10 @@
                 </li>
             @endforeach
         </ul>
+
+        <figure class="landing-shot">
+            <img src="{{ asset('images/dashboard.png') }}" alt="{{ __('views.welcome.screenshot_alt') }}" width="1440" height="900" loading="lazy">
+        </figure>
 
         @if(config('app.show_sample_users'))
             <section class="landing-try" aria-labelledby="try-title">

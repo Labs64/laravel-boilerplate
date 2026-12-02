@@ -511,6 +511,8 @@ class AccountTest extends TestCase
         $driver = Mockery::mock();
         $driver->shouldReceive('user')->andReturn($profile);
 
+        config(["services.{$provider}.client_id" => 'id', "services.{$provider}.client_secret" => 'secret']);
+
         Socialite::shouldReceive('driver')->with($provider)->andReturn($driver);
     }
 }

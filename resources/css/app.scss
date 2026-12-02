@@ -46,6 +46,9 @@
     --source-google: #d63939;
     --source-facebook: #066fd1;
     --source-twitter: #4299e1;
+    --source-github: #6e7781;
+    --source-bitbucket: #2684ff;
+    --source-linkedin: #0a66c2;
 
     // A 1.25 scale from 14px body text.
     --fs-small: 12px;
@@ -420,7 +423,7 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 @each $level in emergency, alert, critical, error, warning, notice, info, debug {
     [data-level='#{$level}'] .bar { background: var(--level-#{$level}); }
 }
-@each $source in registration_form, google, facebook, twitter {
+@each $source in registration_form, bitbucket, facebook, github, google, linkedin, twitter {
     [data-source='#{$source}'] .swatch { background: var(--source-#{$source}); }
 }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 8px; vertical-align: -1px; }
@@ -680,3 +683,17 @@ small, .muted small, .compare-role-head small { font-size: var(--fs-small); }
     .level-picker { flex-shrink: 0; }
 }
 .compare-role-head small { text-transform: none; letter-spacing: normal; }
+
+// ── Forms: reveal a password, show the rule, keep a submit from firing twice ──
+.password-field { position: relative; display: block; }
+.password-field .form-control { padding-inline-end: 72px; }
+.password-reveal { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); min-height: 30px; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--primary); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.password-reveal:hover { background: var(--primary-lt); }
+.password-reveal[aria-pressed='true'] { color: var(--text-secondary); }
+.form-help { margin-top: 4px; font-size: var(--fs-small); color: var(--text-muted); }
+.range-dates { display: contents; }
+.locale-switcher { display: inline-flex; align-items: center; gap: 8px; }
+.locale-switcher label { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.locale-switcher .form-control-inline { width: auto; }
+.landing-shot { margin: 0; }
+.landing-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 24px 60px -32px rgba(23, 33, 30, 0.35); }

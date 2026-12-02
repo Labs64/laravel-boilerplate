@@ -16,6 +16,12 @@ class InviteUser extends Notification
     use Queueable;
 
     /**
+     * The token of the password link. When null, the mail makes one; the
+     * controller passes one in to show the same link while the mailer is a log.
+     */
+    public function __construct(private ?string $token = null) {}
+
+    /**
      * @param  mixed  $notifiable
      * @return array<int, string>
      */
@@ -30,7 +36,7 @@ class InviteUser extends Notification
      */
     public function toMail($notifiable)
     {
-        $token = Password::createToken($notifiable);
+        $token = $this->token ?? Password::createToken($notifiable);
 
         return (new MailMessage)
             ->subject(__('notification.auth.invite.mail.subject', ['app' => config('app.name')]))

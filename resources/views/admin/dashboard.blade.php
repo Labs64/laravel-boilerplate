@@ -5,15 +5,35 @@
 @php
     $levels = collect(\App\Support\LogStats::LEVELS)
         ->mapWithKeys(fn ($level, $i) => [$level => __("views.admin.dashboard.log_level_{$i}")]);
-    $sources = [
-        'registration_form' => __('views.admin.dashboard.source_0'),
-        'google' => __('views.admin.dashboard.source_1'),
-        'facebook' => __('views.admin.dashboard.source_2'),
-        'twitter' => __('views.admin.dashboard.source_3'),
-    ];
+    $sources = ['registration_form' => __('views.admin.dashboard.source_0')]
+        + collect(\App\Http\Controllers\Auth\SocialLoginController::PROVIDERS)
+            ->mapWithKeys(fn ($provider) => [$provider => __('views.auth.social.'.$provider)])->all();
 @endphp
 
 @section('content')
+    @if($doctorFailures->isNotEmpty())
+        <details class="card" id="doctor" open>
+            <summary class="card-header">
+                <h2 class="card-title">{{ __('views.admin.dashboard.doctor.title') }}</h2>
+            </summary>
+            <div class="card-body">
+                <p class="muted">{{ __('views.admin.dashboard.doctor.intro') }}</p>
+                <ul class="item-list">
+                    @foreach($doctorFailures as $row)
+                        <li>
+                            <span class="item-main">
+                                <strong>{{ $row['label'] }}</strong>
+                                <br><small class="muted">{{ $row['hint'] }}</small>
+                            </span>
+                            <span class="item-meta">{{ $row['fatal'] ? __('views.admin.dashboard.doctor.failed') : __('views.admin.dashboard.doctor.warning') }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="muted text-small mt-3">{{ __('views.admin.dashboard.doctor.command') }}</p>
+            </div>
+        </details>
+    @endif
+
     <div class="row col-4" id="summary">
         <x-stat :label="__('views.admin.dashboard.users')" icon="users">
             {{ $counts['users'] }}
@@ -24,10 +44,12 @@
             {{ $attention }}
             <small class="page-subtitle">{{ $attention ? __('views.admin.dashboard.attention_detail', ['unconfirmed' => $counts['users_unconfirmed'], 'inactive' => $counts['users_inactive']]) : __('views.admin.dashboard.attention_none') }}</small>
         </x-stat>
-        <x-stat :label="__('views.admin.dashboard.memberships')" icon="star" tone="purple">
-            {{ $counts['memberships'] }}
-            <small class="page-subtitle">{{ __('views.admin.dashboard.memberships_detail') }}</small>
-        </x-stat>
+        @if($counts['memberships'] !== null)
+            <x-stat :label="__('views.admin.dashboard.memberships')" icon="star" tone="purple">
+                {{ $counts['memberships'] }}
+                <small class="page-subtitle">{{ __('views.admin.dashboard.memberships_detail') }}</small>
+            </x-stat>
+        @endif
         <x-stat :label="__('views.admin.dashboard.two_factor_short')" icon="shield" tone="blue">
             {{ $counts['users'] ? round($counts['two_factor'] / $counts['users'] * 100) : 0 }}%
             <small class="page-subtitle">{{ __('views.admin.dashboard.two_factor_detail', ['count' => $counts['two_factor'], 'total' => $counts['users']]) }}</small>
@@ -104,12 +126,14 @@
                         <option value="last-month">{{ __('views.admin.dashboard.last_month') }}</option>
                         <option value="custom">{{ __('views.admin.dashboard.custom') }}</option>
                     </select>
+                    <span class="range-dates" data-range-dates hidden>
                     <label>{{ __('views.admin.dashboard.from') }}
                         <input class="form-control" type="date" data-range-from value="{{ now()->subDays(6)->toDateString() }}" max="{{ now()->toDateString() }}">
                     </label>
                     <label>{{ __('views.admin.dashboard.to') }}
                         <input class="form-control" type="date" data-range-to value="{{ now()->toDateString() }}">
                     </label>
+                    </span>
                 </div>
             </div>
             <div class="card-body">

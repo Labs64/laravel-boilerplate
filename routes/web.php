@@ -20,6 +20,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LicensedExampleController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TourController;
 use App\Http\Middleware\EnsureChallengedUserMaySignIn;
@@ -43,7 +44,7 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 if (config('auth.users.registration')) {
     Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:registration');
+    Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:registration')->name('register.store');
 }
 
 /*
@@ -143,6 +144,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::middleware('can:users.manage')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users');
         Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
+        Route::post('users/{user}/invite', [UserController::class, 'resendInvite'])->name('users.invite');
         Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
         Route::get('users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
@@ -153,7 +155,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::delete('users/{id}/destroy', [UserController::class, 'destroy'])->name('users.destroy');
     });
 
-    Route::middleware('can:membership.manage')->group(function () {
+    Route::middleware(['licensing', 'can:membership.manage'])->group(function () {
         Route::get('membership', [AdminMembershipController::class, 'index'])->name('membership');
         Route::post('membership/{user}/repeat', [AdminMembershipController::class, 'repeat'])->name('membership.repeat');
     });
@@ -195,6 +197,9 @@ Route::get('/', [HomeController::class, 'index']);
 Route::get('terms', LegalController::class)->defaults('page', 'terms')->name('legal.terms');
 Route::get('privacy', LegalController::class)->defaults('page', 'privacy')->name('legal.privacy');
 
+/* The language the visitor chooses, kept for the session (DetectLocale). */
+Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
+
 /*
  * An example of a feature behind a licence. Two checks, in this order: the role
  * grants "members.view" (can:), and NetLicensing validates the plan ("protection"
@@ -220,7 +225,7 @@ Route::middleware('auth')->group(function () {
  * the NetLicensing Shop. Every signed-in user sees their own.
  */
 Route::name('protection.')->group(function () {
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'licensing'])->group(function () {
         Route::get('membership', [MembershipController::class, 'index'])->name('membership');
         Route::get('membership/access-denied', [MembershipController::class, 'failed'])->name('membership.failed');
         Route::post('membership/check', [MembershipController::class, 'check'])->middleware('throttle:6,1')->name('membership.check');

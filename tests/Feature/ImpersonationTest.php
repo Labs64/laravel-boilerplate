@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Auth\User\User;
+use App\Models\Protection\ProtectionShopToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Concerns\CreatesUsers;
@@ -178,5 +179,22 @@ class ImpersonationTest extends TestCase
 
         $this->get(route('account.social.link', 'github'))->assertForbidden();
         $this->assertNull(session('social_link'));
+    }
+
+    public function test_the_membership_page_creates_no_shop_token_while_signed_in_as_a_user(): void
+    {
+        // A shop token is a record at NetLicensing made in the user's name.
+        $this->useFakeLicensing();
+        config(['protection.fake.shop_url' => 'https://shop.example.com/token']);
+        $user = $this->createUser();
+        $this->cacheValidation($user, false);
+        $this->start($user);
+
+        $this->get(route('protection.membership'))
+            ->assertOk()
+            ->assertDontSee('https://shop.example.com/token')
+            ->assertSee(__('views.membership.shop.impersonating'));
+
+        $this->assertSame(0, ProtectionShopToken::count());
     }
 }

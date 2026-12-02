@@ -42,7 +42,7 @@
                     <div class="card-body">
                         @forelse($announcements as $announcement)
                             <article class="announcement">
-                                <h3>{{ $announcement->title }}</h3>
+                                <h3><a href="{{ route('announcements') }}">{{ $announcement->title }}</a></h3>
                                 <div class="item-meta">{{ $announcement->created_at->isoFormat('LL') }}</div>
                                 <p>{{ \Illuminate\Support\Str::words($announcement->body, 32) }}</p>
                             </article>
@@ -55,6 +55,7 @@
         </div>
 
         <div class="stack">
+            @if(config('protection.enabled'))
             <section class="card" id="home-membership">
                 <div class="card-header">
                     <h2 class="card-title">{{ __('views.membership.title') }}</h2>
@@ -67,6 +68,7 @@
                     @endif
                 </div>
             </section>
+            @endif
 
             <section class="card" id="home-security">
                 <div class="card-header">
@@ -77,7 +79,9 @@
                     <ul class="item-list">
                         @foreach(['confirmed', 'two_factor', 'passkeys'] as $check)
                             <li>
-                                <span class="item-main">{{ __("views.home.security_{$check}") }}</span>
+                                <span class="item-main">
+                                    <a href="{{ route('account') }}#{{ $check === 'confirmed' ? 'group-profile' : 'group-security' }}">{{ __("views.home.security_{$check}") }}</a>
+                                </span>
                                 <x-status :on="$security[$check]" :yes="__('views.home.done')" :no="__('views.home.not_yet')" off="yellow" />
                             </li>
                         @endforeach

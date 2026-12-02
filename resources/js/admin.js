@@ -3,6 +3,7 @@ import { mountShell } from 'gentelella/v4/shell';
 import { initTables } from 'gentelella/v4/tables';
 import { initAccess } from './access';
 import { confirmForms } from './confirm';
+import './forms';
 import { initPalette } from './palette';
 import { translateTables } from './tables';
 import { initTour } from './tour';

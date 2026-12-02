@@ -42,7 +42,7 @@ return [
             ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore', 'can' => 'users.manage'],
             ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'can' => 'roles.manage', 'active' => ['admin.roles.*']],
             ['label' => 'views.backend.section.navigation.menu_1_5', 'route' => 'admin.permissions', 'icon' => 'lock', 'can' => 'roles.manage', 'active' => ['admin.permissions.*']],
-            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.membership', 'icon' => 'key', 'can' => 'membership.manage'],
+            ['label' => 'views.backend.section.navigation.menu_1_2', 'route' => 'admin.membership', 'icon' => 'key', 'can' => 'membership.manage', 'licensing' => true],
         ],
     ],
     [

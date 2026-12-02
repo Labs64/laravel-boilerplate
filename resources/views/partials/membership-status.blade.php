@@ -27,6 +27,8 @@
         <div class="actions">
             @if($shopUrl)
                 <a class="btn btn-primary" href="{{ $shopUrl }}">{{ __($status['valid'] ? 'views.membership.shop.extend' : 'views.membership.shop.buy') }}</a>
+            @elseif(session('impersonator_id'))
+                <p class="muted">{{ __('views.membership.shop.impersonating') }}</p>
             @else
                 <p class="muted">{{ __('views.membership.page.shop_unavailable') }}</p>
             @endif

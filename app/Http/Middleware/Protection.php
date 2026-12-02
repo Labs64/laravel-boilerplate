@@ -36,6 +36,9 @@ class Protection
         }
 
         if (! $hasAccess) {
+            // Licensing off: the page does not exist, and there is no plan to offer.
+            abort_unless(config('protection.enabled'), 404);
+
             if ($request->expectsJson()) {
                 abort(403, __('views.api.unlicensed'));
             }

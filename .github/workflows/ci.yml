@@ -164,6 +164,7 @@ jobs:
       APP_ENV: production
       APP_DEBUG: 'false'
       # .env.example has the offline driver, which refuses to run in production
+      NETLICENSING_ENABLED: 'true'
       NETLICENSING_DRIVER: netlicensing
       DB_CONNECTION: sqlite
       DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
@@ -207,6 +208,7 @@ jobs:
       APP_ENV: production
       APP_DEBUG: 'false'
       # .env.example has the offline driver, which refuses to run in production
+      NETLICENSING_ENABLED: 'true'
       NETLICENSING_DRIVER: netlicensing
       DB_CONNECTION: sqlite
     steps:

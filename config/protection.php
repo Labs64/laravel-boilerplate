@@ -13,6 +13,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Licensing on or off
+    |--------------------------------------------------------------------------
+    |
+    | Off, the application is a plain portal: no plan is shown, the membership
+    | pages do not exist, and whatever needs a plan stays closed (only the
+    | except_roles below pass). On by default, so that an installation that sells
+    | plans keeps doing so after an upgrade; .env.example turns it off.
+    |
+    */
+
+    'enabled' => (bool) env('NETLICENSING_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Driver
     |--------------------------------------------------------------------------
     |

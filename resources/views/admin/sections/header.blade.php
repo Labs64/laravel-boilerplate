@@ -39,10 +39,12 @@
                     <x-icon name="users" width="14" height="14" />
                     {{ __('views.account.nav') }}
                 </a>
-                <a class="menu-item" href="{{ route('protection.membership') }}">
-                    <x-icon name="star" width="14" height="14" />
-                    {{ __('views.membership.title') }}
-                </a>
+                @if(config('protection.enabled'))
+                    <a class="menu-item" href="{{ route('protection.membership') }}">
+                        <x-icon name="star" width="14" height="14" />
+                        {{ __('views.membership.title') }}
+                    </a>
+                @endif
                 <form method="POST" action="{{ route('logout') }}" id="logout-form">
                     @csrf
                     <button type="submit" class="menu-item">

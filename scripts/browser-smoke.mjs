@@ -123,6 +123,17 @@ const noteTitle = `Smoke note ${Date.now()}`;
 const row = () => page.locator('table[data-datatable] tbody tr', { hasText: noteTitle });
 const roleRow = () => page.locator('[data-role-row]', { hasText: roleName });
 
+await check('a password can be revealed before signing in', async () => {
+    await visit('/login');
+    const input = page.locator('#password');
+    const reveal = page.locator('.password-field .password-reveal').first();
+
+    await reveal.click();
+    expect(await input.getAttribute('type') === 'text', 'the password was not revealed');
+    await reveal.click();
+    expect(await input.getAttribute('type') === 'password', 'the password stayed revealed');
+});
+
 await check('sign in', async () => {
     await visit('/login');
     await page.fill('#email', email);
@@ -138,6 +149,23 @@ await check('dashboard draws its charts or says why not', async () => {
         await page.locator(`${card} [data-chart] canvas, ${card} [data-note]:visible`).first().waitFor();
     }
     expect(!(await page.locator('[data-error]:visible').count()), 'a statistics error is shown');
+});
+
+await check('the dashboard lists only the sign-in sources in use and asks for dates only when custom', async () => {
+    await visit('/admin');
+    await page.waitForFunction(() => ![...document.querySelectorAll('#registration_usage [data-count]')].some((cell) => cell.textContent.trim() === '–'));
+
+    const visible = page.locator('#registration_usage tbody tr:visible');
+    expect(await visible.count() > 0, 'no sign-in source is listed');
+    for (const row of await visible.all()) {
+        expect((await row.locator('[data-count]').textContent()).trim() !== '0', 'a source with no accounts is listed');
+    }
+
+    expect(!(await page.locator('[data-range-dates]').isVisible()), 'the dates show before "Custom" is chosen');
+    await page.selectOption('[data-range-preset]', 'custom');
+    expect(await page.locator('[data-range-dates]').isVisible(), 'the dates stay hidden for "Custom"');
+    await page.selectOption('[data-range-preset]', 'week');
+    expect(!(await page.locator('[data-range-dates]').isVisible()), 'the dates stay after leaving "Custom"');
 });
 
 await check('theme switch changes the theme', async () => {
@@ -187,7 +215,7 @@ await check('each page has its own tour', async () => {
     await page.locator('.gc-tooltip', { hasText: 'Find users' }).waitFor();
     await page.keyboard.press('Escape');
 
-    await visit('/admin/membership');
+    await visit('/admin/activity');
     expect(await page.locator('.guided-tour').count() === 0, 'a page without a tour offers one');
 });
 
@@ -371,10 +399,13 @@ await check('deleting the account asks first', async () => {
     expect(new URL(page.url()).pathname.endsWith('/account'), 'the account page was left');
 });
 
+// The membership screen exists only while licensing is on (NETLICENSING_ENABLED).
+const licensingPages = (await page.request.get(base + '/admin/membership')).status() === 200 ? ['/admin/membership'] : [];
+
 await check('every admin page fits a phone screen', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
 
-    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', '/admin/membership']) {
+    for (const path of ['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', ...licensingPages]) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow <= 0, `${path} is ${overflow}px too wide`);
@@ -384,7 +415,7 @@ await check('every admin page fits a phone screen', async () => {
 });
 
 await check('admin pages have no serious accessibility findings', async () => {
-    await expectAccessible(['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', '/admin/membership', '/admin/activity']);
+    await expectAccessible(['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', ...licensingPages, '/admin/activity']);
 });
 
 await check('missing pages use the themed error page', async () => {

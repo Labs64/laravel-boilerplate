@@ -7,6 +7,7 @@ use App\Notifications\Auth\ConfirmEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesUsers;
@@ -27,6 +28,8 @@ class SocialLoginTest extends TestCase
 
         $driver = Mockery::mock();
         $driver->shouldReceive('user')->andReturn($profile);
+
+        config(["services.{$provider}.client_id" => 'id', "services.{$provider}.client_secret" => 'secret']);
 
         Socialite::shouldReceive('driver')->with($provider)->andReturn($driver);
     }
@@ -217,6 +220,27 @@ class SocialLoginTest extends TestCase
     public function test_an_unconfigured_provider_is_not_redirected(): void
     {
         $this->get('/social/redirect/github')->assertNotFound();
+    }
+
+    public function test_an_unconfigured_provider_is_not_asked_for_a_user(): void
+    {
+        $this->get('/social/login/github')->assertNotFound();
+        $this->assertGuest();
+    }
+
+    public function test_a_cancelled_or_failed_provider_answer_returns_to_the_sign_in_page(): void
+    {
+        config(['services.github.client_id' => 'id', 'services.github.client_secret' => 'secret']);
+
+        $driver = Mockery::mock();
+        $driver->shouldReceive('user')->andThrow(new InvalidStateException);
+        Socialite::shouldReceive('driver')->with('github')->andReturn($driver);
+
+        $this->get('/social/login/github')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => __('auth.social_failed')]);
+
+        $this->assertGuest();
     }
 
     public function test_an_account_that_is_already_linked_can_still_be_used(): void

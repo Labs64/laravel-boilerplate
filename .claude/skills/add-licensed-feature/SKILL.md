@@ -49,7 +49,7 @@ The worked example is `app/Http/Controllers/LicensedExampleController.php`, its 
    }
    ```
 
-4. **Develop it offline.** `NETLICENSING_DRIVER=fake` answers `valid`, `invalid`, `expired`
+4. **Develop it offline.** Licensing must be on (`NETLICENSING_ENABLED=true`; off, every licensed feature is closed and hidden). `NETLICENSING_DRIVER=fake` answers `valid`, `invalid`, `expired`
    or `error` without network (`NETLICENSING_FAKE_STATE`, or per user in `protection.fake.users`).
    In tests use `$this->useFakeLicensing('valid')`.
 

@@ -5,6 +5,7 @@ use App\Http\Middleware\Authorize;
 use App\Http\Middleware\DetectLocale;
 use App\Http\Middleware\EndRefusedSessions;
 use App\Http\Middleware\EnsureApiIsEnabled;
+use App\Http\Middleware\LicensingEnabled;
 use App\Http\Middleware\Protection;
 use App\Http\Middleware\ReadOnlyWhileImpersonating;
 use App\Http\Middleware\RequireTwoFactorForAdministrators;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'authorize' => Authorize::class,
             'protection' => Protection::class,
+            'licensing' => LicensingEnabled::class,
             'token.can' => TokenCan::class,
         ]);
 

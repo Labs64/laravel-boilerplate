@@ -1,4 +1,4 @@
-// Dashboard charts: log activity over a date range and registration sources.
+// Dashboard charts: log activity over a date range and how people sign in.
 import * as echarts from 'echarts/core';
 import { LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
@@ -132,8 +132,12 @@ function logActivity(card) {
     };
 
     const preset = card.querySelector('[data-range-preset]');
+    const dates = card.querySelector('[data-range-dates]');
+    const showDates = () => { dates.hidden = preset.value !== 'custom'; };
 
     preset.addEventListener('change', () => {
+        showDates();
+
         if (ranges[preset.value]) {
             [from.value, to.value] = ranges[preset.value](new Date()).map(day);
             load();
@@ -143,10 +147,12 @@ function logActivity(card) {
     for (const input of [from, to]) {
         input.addEventListener('change', () => {
             preset.value = 'custom';
+            showDates();
             load();
         });
     }
 
+    showDates();
     load();
 }
 
@@ -163,6 +169,8 @@ async function registrationUsage(card) {
 
             row.querySelector('[data-count]').textContent = count;
             row.querySelector('[data-share]').textContent = `${total ? Math.round((100 / total) * count) : 0}%`;
+            // Only the sources in use are worth a row, unless there is nothing yet.
+            row.hidden = total > 0 && count === 0;
         }
 
         // One source holds every account: a full ring says nothing, the table says it all.

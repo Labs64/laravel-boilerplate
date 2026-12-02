@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Auth\Role\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -122,5 +123,51 @@ class DoctorTest extends TestCase
         $this->artisan('app:doctor')
             ->expectsOutputToContain('twin@example.com')
             ->assertSuccessful();
+    }
+
+    public function test_passkeys_on_a_plain_http_address_are_a_warning(): void
+    {
+        config(['app.url' => 'http://app.example.com']);
+
+        $this->artisan('app:doctor')
+            ->expectsOutputToContain('Passkeys work only on HTTPS')
+            ->assertSuccessful();
+    }
+
+    public function test_passkeys_on_https_or_localhost_are_fine(): void
+    {
+        foreach (['https://app.example.com', 'http://localhost:8080'] as $url) {
+            config(['app.url' => $url]);
+
+            $this->artisan('app:doctor')->doesntExpectOutputToContain('Passkeys work only on HTTPS')->assertSuccessful();
+        }
+    }
+
+    public function test_open_registration_in_production_is_a_warning(): void
+    {
+        $this->app['env'] = 'production';
+        config(['app.debug' => false, 'auth.users.registration' => true]);
+
+        $this->artisan('app:doctor')->expectsOutputToContain('ENABLE_REGISTRATION=false')->assertSuccessful();
+    }
+
+    public function test_closed_registration_in_production_is_fine(): void
+    {
+        $this->app['env'] = 'production';
+        config(['app.debug' => false, 'auth.users.registration' => false]);
+
+        $this->artisan('app:doctor')->doesntExpectOutputToContain('ENABLE_REGISTRATION=false')->assertSuccessful();
+    }
+
+    public function test_an_area_the_default_role_lacks_is_reported_but_not_granted(): void
+    {
+        config(['permissions.areas' => ['announcements.view', 'members.view']]);
+        Role::firstOrNew(['name' => 'authenticated'])->forceFill(['permissions' => ['announcements.view']])->save();
+
+        $this->artisan('app:doctor')
+            ->expectsOutputToContain('members.view')
+            ->assertSuccessful();
+
+        $this->assertSame(['announcements.view'], Role::where('name', 'authenticated')->first()->permissions);
     }
 }

@@ -19,6 +19,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\One\AbstractProvider as OAuth1Provider;
 use Laravel\Socialite\Two\AbstractProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
+use Throwable;
 
 class SocialLoginController extends Controller
 {
@@ -110,10 +111,19 @@ class SocialLoginController extends Controller
     /** The provider's answer: signs the user in, links the provider or confirms who they are. */
     public function login(string $provider): RedirectResponse
     {
+        abort_unless(in_array($provider, self::configuredProviders(), true), 404);
+
         $socialite = Socialite::driver($provider);
 
-        /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
-        $socialUser = $socialite->user();
+        // A cancelled consent screen, an expired state or an error from the provider.
+        try {
+            /** @var \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User $socialUser */
+            $socialUser = $socialite->user();
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('login')->withErrors(['email' => __('auth.social_failed')]);
+        }
 
         // Started from the account page: prove who is signed in.
         if (session()->pull('social_confirm') === $provider && auth()->check()) {

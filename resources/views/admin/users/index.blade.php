@@ -3,6 +3,8 @@
 @section('title', __('views.admin.users.index.title'))
 
 @section('content')
+    @include('admin.users.invite-link')
+
     <div class="card">
         <div class="card-header table-tools">
             <x-search :label="__('views.admin.users.index.search')" />

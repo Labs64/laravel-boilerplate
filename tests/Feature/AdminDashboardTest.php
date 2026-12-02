@@ -76,6 +76,17 @@ class AdminDashboardTest extends TestCase
             ->assertSee('id="log_activity"', false);
     }
 
+    public function test_a_failing_check_is_shown_on_the_dashboard_with_its_fix(): void
+    {
+        $this->app['env'] = 'production';
+        config(['mail.default' => 'log']);
+
+        $this->actingAs($this->createAdmin())->get('/admin')
+            ->assertOk()
+            ->assertSee(__('views.admin.dashboard.doctor.title'))
+            ->assertSee('Set MAIL_MAILER');
+    }
+
     public function test_log_chart_counts_entries_per_level_and_day(): void
     {
         File::put($this->logFile, implode("\n", [
@@ -103,15 +114,21 @@ class AdminDashboardTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_registration_chart_counts_sources(): void
+    public function test_registration_chart_counts_every_provider_and_the_accounts_with_none(): void
     {
         $admin = $this->createAdmin();
         $this->createUser()->providers()->create(['provider' => 'facebook', 'provider_id' => '1']);
+        $linked = $this->createUser();
+        $linked->providers()->create(['provider' => 'github', 'provider_id' => '2']);
+        $linked->providers()->create(['provider' => 'google', 'provider_id' => '3']);
 
         $this->actingAs($admin)->getJson('/admin/dashboard/registration-chart')->assertOk()->assertExactJson([
             'registration_form' => 1,
-            'google' => 0,
+            'bitbucket' => 0,
             'facebook' => 1,
+            'github' => 1,
+            'google' => 1,
+            'linkedin' => 0,
             'twitter' => 0,
         ]);
     }

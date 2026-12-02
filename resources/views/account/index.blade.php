@@ -7,7 +7,9 @@
     <div class="account-layout">
         <nav class="account-nav" aria-label="{{ __('views.account.sections') }}">
             <a href="#group-profile">{{ __('views.account.group.profile') }}</a>
-            <a href="#group-plan">{{ __('views.account.group.plan') }}</a>
+            @if(config('protection.enabled'))
+                <a href="#group-plan">{{ __('views.account.group.plan') }}</a>
+            @endif
             <a href="#group-security">{{ __('views.account.group.security') }}</a>
             @if($hasConnections)
                 <a href="#group-connections">{{ __('views.account.group.connections') }}</a>
@@ -36,6 +38,7 @@
         </div>
         </section>
 
+        @if(config('protection.enabled'))
         <section class="account-group" id="group-plan" aria-labelledby="group-plan-title">
             <h2 class="account-group-title" id="group-plan-title">{{ __('views.account.group.plan') }}</h2>
         <div class="card public-panel" id="account-membership">
@@ -44,6 +47,7 @@
             <p class="mt-2"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
         </div>
         </section>
+        @endif
 
         <section class="account-group" id="group-security" aria-labelledby="group-security-title">
             <h2 class="account-group-title" id="group-security-title">{{ __('views.account.group.security') }}</h2>

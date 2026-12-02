@@ -178,6 +178,7 @@ class TwoFactorTest extends TestCase
 
         $driver = Mockery::mock();
         $driver->shouldReceive('user')->andReturn($profile);
+        config(['services.github.client_id' => 'id', 'services.github.client_secret' => 'secret']);
         Socialite::shouldReceive('driver')->with('github')->andReturn($driver);
 
         return $this->get('/social/login/github');

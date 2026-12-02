@@ -5,11 +5,12 @@
 //   APP_URL=http://localhost:8080 npm run screenshots
 //
 // Needs Google Chrome. The pictures are written to assets/screenshots.
-import { mkdir } from 'node:fs/promises';
+import { copyFile, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const base = (process.env.APP_URL || 'http://localhost').replace(/\/$/, '');
 const directory = new URL('../assets/screenshots/', import.meta.url).pathname;
+const publicDirectory = new URL('../public/images/', import.meta.url).pathname;
 
 if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname)) {
     console.error('Screenshots are taken from a local installation with the sample data.');
@@ -17,6 +18,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname)) {
 }
 
 await mkdir(directory, { recursive: true });
+await mkdir(publicDirectory, { recursive: true });
 
 const browser = await chromium.launch({ channel: process.env.SMOKE_BROWSER_CHANNEL || 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
@@ -41,6 +43,8 @@ await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 
 // The charts animate in for about a second.
 await shoot('dashboard', '/admin', async () => { await page.locator('canvas').first().waitFor(); await page.waitForTimeout(1500); });
+// The same picture is the one the landing page shows.
+await copyFile(`${directory}dashboard.png`, `${publicDirectory}dashboard.png`);
 await shoot('users', '/admin/users');
 await shoot('account', '/account');
 // A role with its permissions in groups, and who may open the area that also needs a plan.

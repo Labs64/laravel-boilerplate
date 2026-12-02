@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Protection\ProtectionShopToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
 
@@ -105,7 +106,7 @@ class MembershipTest extends TestCase
         $this->actingAs($user)->get(route('protection.membership.failed', ['dest' => url('/member/example')]))->assertOk();
 
         $this->assertSame([
-            [route('protection.membership.clear_validation_cache', ['dest' => '/member/example']), url('/member/example')],
+            [URL::signedRoute('protection.membership.clear_validation_cache', ['dest' => '/member/example']), url('/member/example')],
         ], $returns);
     }
 
@@ -115,10 +116,23 @@ class MembershipTest extends TestCase
         $this->cacheValidation($user, true);
 
         $this->actingAs($user)
-            ->get(route('protection.membership.clear_validation_cache', ['dest' => url('/membership')]))
+            ->get(URL::signedRoute('protection.membership.clear_validation_cache', ['dest' => url('/membership')]))
             ->assertRedirect(url('/membership'));
 
         $this->assertDatabaseCount('protection_validations', 0);
+    }
+
+    public function test_an_unsigned_link_follows_the_destination_but_keeps_the_validation(): void
+    {
+        // Any page could embed the address; only the link given to the shop clears anything.
+        $user = $this->createUser();
+        $this->cacheValidation($user, true);
+
+        $this->actingAs($user)
+            ->get(route('protection.membership.clear_validation_cache', ['dest' => url('/membership')]))
+            ->assertRedirect(url('/membership'));
+
+        $this->assertDatabaseCount('protection_validations', 1);
     }
 
     public function test_clearing_the_cache_does_not_redirect_to_other_sites(): void
@@ -126,5 +140,15 @@ class MembershipTest extends TestCase
         $this->actingAs($this->createUser())
             ->get(route('protection.membership.clear_validation_cache', ['dest' => 'https://evil.example.org/']))
             ->assertRedirect('/');
+    }
+
+    public function test_checking_the_plan_says_when_it_was_checked(): void
+    {
+        $user = $this->createUser();
+        $this->cacheValidation($user, true);
+
+        $this->actingAs($user)->post(route('protection.membership.check'))
+            ->assertRedirect(route('protection.membership'))
+            ->assertSessionHas('flash_success', fn (string $message) => str_contains($message, 'Checked with NetLicensing'));
     }
 }

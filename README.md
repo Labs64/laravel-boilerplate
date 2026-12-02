@@ -9,13 +9,15 @@
 
 A Laravel 13 starter with the parts every application needs already built, tested and secured: sign-in, accounts, an admin area, roles and permissions, and an API. You start with the features that make your app yours.
 
+Laravel's official starter kits scaffold a front end. This is the back office and portal around it: who may sign in, what each role may do, what administrators see, and how the API is exposed — server-rendered Blade, with no SPA to maintain. Membership plans and guided tours are there when you want them, and stay out of the way when you don't.
+
 <p align="center"><img src="assets/laravel-boilerplate-hero.svg" alt="Laravel Boilerplate: a stack of ready layers (Docker environment, Laravel 13, accounts, admin area, licensing and tours) with your idea going on top." width="880"></p>
 
 <p align="center"><code>make setup</code>, sign in, build. No accounts or API keys needed.</p>
 
 ## Why this boilerplate
 
-- **It runs at once.** One command starts the application in Docker with sample accounts, a mail catcher and a database browser. Licensing works offline until you connect it.
+- **It runs at once.** One command starts the application in Docker with sample accounts, a mail catcher and a database browser. Licensing is off until you want it, and then works offline until you connect it.
 - **It is secure, and stays secure.** Permissions on every admin screen, the same sign-in rules on every way in, and delegated administrators who can't give themselves more. Tests enforce these rules, so a change that breaks one fails `make check`.
 - **It grows with you.** One command generates an admin screen with its table, form, permission, menu entry and tests.
 - **AI coding agents know their way around.** [AGENTS.md](AGENTS.md) explains the conventions and rules, project skills cover the jobs that repeat, and [Laravel Boost](https://laravel.com/docs/13.x/boost) adds Laravel's own guidance.
@@ -32,7 +34,7 @@ A Laravel 13 starter with the parts every application needs already built, teste
 | **Guided tours** | Built into the interface, a tour per page, finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Terms and privacy pages, translations, meta tags, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test with accessibility checks, code style, static analysis, GitHub Actions, an installation doctor |
-| **Licensing** (optional) | Membership plans bought in the NetLicensing Shop and validated by [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme), offline until you connect it |
+| **Licensing** (optional) | Membership plans bought in the NetLicensing Shop and validated by [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme), off in a new installation, offline until you connect it |
 
 <table>
   <tr>
@@ -194,7 +196,7 @@ One limit of the table package: CSV exports don't neutralize spreadsheet formula
 @endprotection
 ```
 
-Users see their plan on Home, on their account page and under **Membership**, with a button to buy or extend it in the NetLicensing Shop; NetLicensing validates it. A new installation runs licensing offline (`NETLICENSING_DRIVER=fake`) and lets everybody in, so you can build the member area first. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
+Users see their plan on Home, on their account page and under **Membership**, with a button to buy or extend it in the NetLicensing Shop; NetLicensing validates it. A new installation has licensing off (`NETLICENSING_ENABLED=false`): no plans are shown, the membership pages do not exist, and an area that needs a plan stays closed. Set `NETLICENSING_ENABLED=true` to try the member area with the offline driver (`NETLICENSING_DRIVER=fake`), which lets everybody in. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
 
 ## Security
 
