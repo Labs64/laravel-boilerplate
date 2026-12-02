@@ -135,6 +135,7 @@ Commit, push and publish only when asked.
 - Laravel Boost is a development dependency. Its guidelines are generated into the `laravel-boost-guidelines` block at the end of `AGENTS.md` and `CLAUDE.md`, and `boost:update` replaces only that block. Keep this guide above it; `DocumentationTest` checks that it survives.
 - `boost.json` is configuration and stays in the repository. MCP settings are per developer, so they are not committed.
 - Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`, `add-licensed-feature`. Each ends with the checks to run.
+- The other skills in `.claude/skills`, and their copies in `.junie/skills`, come from Laravel Boost: `boost.json` lists them and `boost:update` rewrites them. Don't edit them by hand.
 
 ## Keep in step
 
@@ -158,6 +159,10 @@ This application is a Laravel application running on PHP 8.5. Always use the API
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
 - JS packages: check `package.json` for the installed versions.
+
+## Skills Activation
+
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
 
 ## Conventions
 
@@ -218,6 +223,7 @@ Before relying on a package's API, confirm its installed version:
 # Deployment
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
 === tests rules ===
 

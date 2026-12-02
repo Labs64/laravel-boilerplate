@@ -3,5 +3,14 @@
         "claude_code",
         "junie"
     ],
-    "guidelines": true
+    "cloud": true,
+    "guidelines": true,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "fortify-development",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "socialite-development"
+    ]
 }
