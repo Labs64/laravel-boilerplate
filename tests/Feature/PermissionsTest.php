@@ -55,6 +55,7 @@ class PermissionsTest extends TestCase
             ->assertDontSee('href="'.route('admin.dashboard').'"', false)
             ->assertDontSee('href="'.route('admin.users').'"', false);
         $this->get('/admin')->assertForbidden();
+        $this->get(route('admin.dashboard.registration.chart'))->assertForbidden();
         $this->get('/admin/users')->assertForbidden();
         $this->get(route('home'))->assertSee('href="'.route('admin.announcements.index').'"', false);
     }

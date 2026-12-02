@@ -55,9 +55,10 @@ class ConventionsTest extends TestCase
     public function test_every_admin_screen_asks_for_its_permission(): void
     {
         $screens = collect(Router::getRoutes()->getRoutes())
-            ->filter(fn (Route $route) => Str::startsWith($route->uri(), 'admin/'))
-            // The dashboard needs only "admin.access", which the group asks for; the log viewer asks through its own gate.
-            ->reject(fn (Route $route) => Str::startsWith($route->uri(), ['admin/dashboard/', 'admin/log-viewer']));
+            ->filter(fn (Route $route) => $route->uri() === 'admin' || Str::startsWith($route->uri(), 'admin/'))
+            // Any administration permission opens the admin group, so each route asks for its own,
+            // the dashboard and its data included. The log viewer asks through its own gate.
+            ->reject(fn (Route $route) => Str::startsWith($route->uri(), 'admin/log-viewer'));
 
         $this->assertGreaterThan(10, $screens->count());
         $this->assertSame([], $this->describe($screens->reject(

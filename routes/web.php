@@ -137,7 +137,7 @@ Route::middleware('auth')->group(function () {
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->middleware('can:admin.access')->name('dashboard');
     Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->middleware('can:logs.view')->name('dashboard.log.chart');
-    Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
+    Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->middleware('can:admin.access')->name('dashboard.registration.chart');
 
     // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
     Route::middleware('can:users.manage')->group(function () {
