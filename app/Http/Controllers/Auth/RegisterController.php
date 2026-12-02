@@ -7,6 +7,7 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use App\Rules\Recaptcha;
+use App\Rules\UniqueEmail;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class RegisterController extends Controller
     {
         $rules = [
             'name' => 'required|max:255',
-            'email' => 'required|email|max:255|unique:users',
+            'email' => ['required', 'email', 'max:255', new UniqueEmail],
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
 

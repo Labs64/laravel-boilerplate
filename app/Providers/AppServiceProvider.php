@@ -6,9 +6,11 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Observers\RoleObserver;
 use App\Policies\Backend\BackendPolicy;
+use App\Support\EmailUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
 
         // One password rule for registration, password reset and the admin area.
         Password::defaults(fn () => Password::min(8));
+
+        // The "users" provider of config/auth.php: addresses are found whatever their case.
+        Auth::provider('eloquent-email', fn ($app, array $config) => new EmailUserProvider($app['hash'], $config['model']));
 
         // "backend" is not a model; the policy guards the whole admin area.
         Gate::policy('backend', BackendPolicy::class);

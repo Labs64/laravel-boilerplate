@@ -6,6 +6,7 @@ use App\Helpers\Protection\Diagnostics;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class Doctor extends Command
@@ -33,6 +34,7 @@ class Doctor extends Command
             DB::connection()->getPdo();
             $this->check('Database', true, '');
             $this->check('Database migrations', ! $this->hasPendingMigrations(), 'Run: php artisan migrate');
+            $this->checkEmailAddresses();
         } catch (Throwable) {
             // The driver's message can contain the connection details.
             $this->check('Database', false, 'Check the DB_* settings in .env, then run: php artisan migrate');
@@ -74,6 +76,31 @@ class Doctor extends Command
         $this->table(['Check', 'Result', 'What to do'], $this->rows);
 
         return $this->failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Addresses are found whatever their case. Two accounts whose addresses
+     * differ only in case (possible before, on SQLite and PostgreSQL) are found
+     * by the same address, so one of them cannot sign in.
+     */
+    private function checkEmailAddresses(): void
+    {
+        if (! Schema::hasTable('users')) {
+            return;
+        }
+
+        $duplicates = DB::table('users')
+            ->selectRaw('lower(email) as address')
+            ->groupByRaw('lower(email)')
+            ->havingRaw('count(*) > 1')
+            ->pluck('address');
+
+        $this->check(
+            'Email addresses',
+            $duplicates->isEmpty(),
+            'These addresses belong to more than one account, differing only in case; change or delete all but one: '.$duplicates->implode(', '),
+            false,
+        );
     }
 
     /** Licensing is optional, so what is wrong with it is a warning, never a failure. */

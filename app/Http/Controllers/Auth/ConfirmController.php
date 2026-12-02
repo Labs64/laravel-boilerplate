@@ -56,7 +56,7 @@ class ConfirmController extends Controller
      */
     public function sendEmail(string $email)
     {
-        $user = User::where('email', $email)->first();
+        $user = User::whereEmailIs($email)->first();
 
         if ($user && ! $user->confirmed) {
             // create confirmation code

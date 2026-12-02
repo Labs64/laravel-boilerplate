@@ -141,7 +141,7 @@ class SocialLoginController extends Controller
         // Deleted accounts are found too: their address is still taken, and
         // an administrator may restore them.
         $user = $account ? User::withTrashed()->find($account->user_id) : null;
-        $existing = $user ?? User::withTrashed()->whereEmail($email)->first();
+        $existing = $user ?? User::withTrashed()->whereEmailIs($email)->first();
 
         // Matching an address is no proof of owning the account behind it,
         // unless the provider has verified that address.

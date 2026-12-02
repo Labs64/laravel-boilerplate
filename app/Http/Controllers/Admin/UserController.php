@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\InviteUser;
+use App\Rules\UniqueEmail;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', new UniqueEmail],
         ]);
 
         $user = User::create([
@@ -133,14 +134,13 @@ class UserController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'email', 'max:255', new UniqueEmail($user->id)],
             'active' => 'sometimes|boolean',
             'confirmed' => 'sometimes|boolean',
             'roles' => 'sometimes|array',
             'roles.*' => 'nullable|exists:roles,id',
         ]);
 
-        $validator->sometimes('email', 'unique:users', fn ($input) => strtolower((string) $input->email) !== strtolower($user->email));
         $validator->sometimes('password', [Password::defaults(), 'confirmed'], fn ($input) => filled($input->password));
 
         if ($validator->fails()) {
@@ -148,7 +148,10 @@ class UserController extends Controller
         }
 
         $user->name = $request->input('name');
-        $user->email = $request->input('email');
+        // Only the case differs: the stored address stays, it may be a licensee number.
+        if (! $user->hasEmail($request->input('email'))) {
+            $user->email = $request->input('email');
+        }
 
         if ($request->filled('password')) {
             $user->password = bcrypt($request->input('password'));

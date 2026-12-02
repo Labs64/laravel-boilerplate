@@ -95,6 +95,15 @@ class ConventionsTest extends TestCase
         $this->assertSame([], $offenders->keys()->all());
     }
 
+    public function test_email_addresses_are_compared_without_case(): void
+    {
+        // whereEmail() and "unique:users" compare with case on SQLite and PostgreSQL.
+        $offenders = $this->sources('app', 'database', 'routes')
+            ->filter(fn (string $code) => preg_match('/->whereEmail\(|::whereEmail\(|unique:users|Rule::unique\(\'users\'\)/', $code) === 1);
+
+        $this->assertSame([], $offenders->keys()->all());
+    }
+
     public function test_models_are_never_unguarded(): void
     {
         $offenders = $this->sources('app')

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DoctorTest extends TestCase
@@ -87,5 +88,20 @@ class DoctorTest extends TestCase
         Artisan::call('app:doctor');
 
         $this->assertStringNotContainsString('super-secret-key', Artisan::output());
+    }
+
+    public function test_addresses_that_differ_only_in_case_are_a_warning(): void
+    {
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('The unique index of MariaDB and MySQL ignores case: such addresses cannot exist.');
+        }
+
+        foreach (['Twin@Example.com', 'twin@example.com'] as $email) {
+            DB::table('users')->insert(['name' => 'Twin', 'email' => $email, 'password' => 'x', 'confirmation_code' => (string) Str::uuid()]);
+        }
+
+        $this->artisan('app:doctor')
+            ->expectsOutputToContain('twin@example.com')
+            ->assertSuccessful();
     }
 }

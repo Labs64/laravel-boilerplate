@@ -27,7 +27,9 @@ class FakeLicensing extends NetLicensing
     protected function requestValidations(User $user): array
     {
         // Addresses contain dots, so the list is read as an array, not by a dotted key.
-        $state = ((array) config('protection.fake.users'))[$user->email] ?? config('protection.fake.default', 'valid');
+        // Addresses are compared without case, as everywhere else.
+        $users = array_change_key_case((array) config('protection.fake.users'), CASE_LOWER);
+        $state = $users[User::normalizeEmail($user->email)] ?? config('protection.fake.default', 'valid');
 
         if ($state === 'error') {
             throw new RestException('The offline licensing driver answers with an error (NETLICENSING_FAKE_STATE=error).');

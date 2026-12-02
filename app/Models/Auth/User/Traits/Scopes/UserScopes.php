@@ -28,6 +28,24 @@ trait UserScopes
     }
 
     /**
+     * The user with this address, whatever its case. MariaDB and MySQL compare
+     * without case and use the index; SQLite and PostgreSQL compare lower(email),
+     * which also finds addresses stored in mixed case before new ones were kept
+     * in lower case. Those are not rewritten: an address can be a licensee number.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeWhereEmailIs(Builder $query, string $email): Builder
+    {
+        $email = static::normalizeEmail($email);
+
+        return in_array($query->getModel()->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)
+            ? $query->where('email', $email)
+            : $query->whereRaw('lower(email) = ?', [$email]);
+    }
+
+    /**
      * Users whose name or e-mail contains the term. Wildcards in the term are
      * taken literally; the explicit escape character works on every database.
      */

@@ -162,4 +162,11 @@ class FakeLicensingTest extends TestCase
 
         app('netlicensing');
     }
+
+    public function test_the_answer_per_user_ignores_the_case_of_the_address(): void
+    {
+        $this->offline('invalid', ['Licensed@Example.com' => 'valid']);
+
+        $this->assertTrue($this->createUser(['email' => 'licensed@example.com'])->hasAccess('MODULE-1'));
+    }
 }

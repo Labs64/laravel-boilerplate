@@ -115,6 +115,17 @@ class SocialLoginTest extends TestCase
         $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => $provider]);
     }
 
+    public function test_a_verified_address_finds_the_account_whatever_its_case(): void
+    {
+        $user = $this->createUser(['email' => 'jane@example.com']);
+        $this->fakeProviderUser('Jane@Example.com', 'github');
+
+        $this->get('/social/login/github')->assertRedirect(route('protection.membership'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame(1, User::count());
+    }
+
     public static function addressesThatProveNothing(): array
     {
         return [

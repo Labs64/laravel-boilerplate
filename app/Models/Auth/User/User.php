@@ -12,6 +12,7 @@ use App\Models\Protection\ProtectionShopToken;
 use App\Models\Protection\ProtectionValidation;
 use Carbon\Carbon;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -63,6 +64,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereCreatedAt($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereDeletedAt($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static> whereEmailIs(string $email)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereId($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User whereName($value)
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Auth\User\User wherePassword($value)
@@ -135,6 +137,32 @@ class User extends Authenticatable implements PasskeyUser
                 $user->email_is_placeholder = false;
             }
         });
+    }
+
+    /** An address as it is stored and compared: trimmed and in lower case. */
+    public static function normalizeEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
+    /**
+     * New addresses are stored in lower case (see scopeWhereEmailIs()).
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => $value === null ? null : static::normalizeEmail($value));
+    }
+
+    /**
+     * Whether this is the user's address, whatever its case. Forms compare with
+     * it, so that an address stored in mixed case is not rewritten when only
+     * its case was typed differently.
+     */
+    public function hasEmail(?string $email): bool
+    {
+        return $email !== null && static::normalizeEmail($email) === static::normalizeEmail((string) $this->email);
     }
 
     /**

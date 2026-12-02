@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // "eloquent", finding addresses whatever their case (App\Support\EmailUserProvider)
+            'driver' => 'eloquent-email',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

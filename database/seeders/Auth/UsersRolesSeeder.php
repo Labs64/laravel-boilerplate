@@ -29,7 +29,7 @@ class UsersRolesSeeder extends Seeder
 
         foreach ($data as $email => $role) {
             /** @var User|null $user */
-            $user = User::whereEmail($email)->first();
+            $user = User::whereEmailIs($email)->first();
 
             if (! $user) {
                 continue;

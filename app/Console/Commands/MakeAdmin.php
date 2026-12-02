@@ -14,7 +14,7 @@ class MakeAdmin extends Command
 
     public function handle(): int
     {
-        $user = User::whereEmail($this->argument('email'))->first();
+        $user = User::whereEmailIs($this->argument('email'))->first();
 
         if (! $user) {
             $this->components->error("No user with the address {$this->argument('email')}.");

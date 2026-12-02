@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\SocialLoginController;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
+use App\Rules\UniqueEmail;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -62,14 +62,15 @@ class AccountController extends Controller
         $rules = ['name' => ['required', 'string', 'max:255']];
 
         if (config('auth.users.change_email')) {
-            $rules['email'] = ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)];
+            $rules['email'] = ['required', 'email', 'max:255', new UniqueEmail($user->id)];
         }
 
         $data = $request->validate($rules);
 
         $user->name = $data['name'];
 
-        $emailChanged = isset($data['email']) && $data['email'] !== $user->email;
+        // Only the case differs: the stored address stays, it may be a licensee number.
+        $emailChanged = isset($data['email']) && ! $user->hasEmail($data['email']);
 
         // A new address has to be confirmed before it may sign in.
         $needsConfirmation = $emailChanged && config('auth.users.confirm_email');
