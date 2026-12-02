@@ -132,6 +132,17 @@ jobs:
           php artisan db:seed --force
       - run: composer test
 
+  generator:
+    name: Generated CRUD screen passes the checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-php
+      - run: cp .env.example .env && php artisan key:generate --force
+      - run: php artisan app:make-feature Product
+      - run: composer check
+
   assets:
     name: Front-end build
     runs-on: ubuntu-latest
@@ -270,7 +281,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [quality, security, tests, assets, production, install, docker]
+    needs: [quality, security, tests, generator, assets, production, install, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -9,6 +9,11 @@ The engine is `colorlibhq/gentelella-laravel`; `app/Http/Controllers/Admin/RoleC
 is the worked example. The controller is the whole screen: table, form and validation
 live in `setup()`, and `resources/views/vendor/gentelella/page.blade.php` renders it.
 
+`php artisan app:make-feature Product` does steps 1 to 6 with one `name` column
+(the CI job `generator` keeps its output passing `composer check`). Use it, then
+add the columns and go on at step 7. The steps below are what it does, for a
+screen it does not fit.
+
 1. **Model, table, factory**
 
    ```bash
