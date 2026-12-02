@@ -43,5 +43,10 @@ await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 await shoot('dashboard', '/admin', async () => { await page.locator('canvas').first().waitFor(); await page.waitForTimeout(1500); });
 await shoot('users', '/admin/users');
 await shoot('account', '/account');
+// A role with its permissions in groups, and who may open the area that also needs a plan.
+await page.goto(`${base}/admin/roles`, { waitUntil: 'networkidle' });
+const role = new URL(await page.locator('a.role-name', { hasText: /^authenticated$/ }).getAttribute('href')).pathname;
+await shoot('role', role);
+await shoot('permissions', '/admin/permissions?permission=members.view');
 
 await browser.close();

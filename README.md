@@ -43,6 +43,10 @@ A Laravel 13 starter with the parts every application needs already built, teste
     <td width="50%"><img src="assets/screenshots/users.png" alt="The list of users with search, roles, status and an Add user button"><br><sub>Users, with invitations and restore</sub></td>
     <td width="50%"><img src="assets/screenshots/account.png" alt="The account page with profile and password forms"><br><sub>The user's own account</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/role.png" alt="A role's page with its permissions in groups, level pickers, a search and the people who have the role"><br><sub>Roles: permissions in groups, people by email</sub></td>
+    <td width="50%"><img src="assets/screenshots/permissions.png" alt="Who can open the members area: the roles that grant it, the people it reaches and how many have a valid plan"><br><sub>Who can do what, with NetLicensing plans</sub></td>
+  </tr>
 </table>
 
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
