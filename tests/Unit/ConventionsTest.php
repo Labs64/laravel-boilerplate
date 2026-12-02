@@ -20,6 +20,7 @@ class ConventionsTest extends TestCase
         'resources/views/admin/sections/header.blade.php' => 1,
         'resources/views/auth/layouts/auth.blade.php' => 1,
         'resources/views/components/icon.blade.php' => 1,
+        'resources/views/legal.blade.php' => 1,
     ];
 
     /** Routes of this application, including the CRUD screens it registers. */

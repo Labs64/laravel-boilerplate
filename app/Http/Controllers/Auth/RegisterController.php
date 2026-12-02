@@ -59,6 +59,10 @@ class RegisterController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
 
+        if ($this->asksToAcceptTerms()) {
+            $rules['terms'] = 'accepted';
+        }
+
         if (config('auth.captcha.registration')) {
             $rules['g-recaptcha-response'] = ['required', new Recaptcha];
         }
@@ -82,11 +86,21 @@ class RegisterController extends Controller
             'confirmed' => false,
         ]);
 
+        if ($this->asksToAcceptTerms()) {
+            $user->forceFill(['terms_accepted_at' => now()])->save();
+        }
+
         if (config('auth.users.default_role')) {
             $user->roles()->attach(Role::firstOrCreate(['name' => config('auth.users.default_role')]));
         }
 
         return $user;
+    }
+
+    /** Whether the form asks to accept the terms and the privacy policy (config/legal.php). */
+    private function asksToAcceptTerms(): bool
+    {
+        return config('legal.pages') && config('legal.accept_at_registration');
     }
 
     public function showRegistrationForm(): View

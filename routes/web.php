@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LicensedExampleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TourController;
@@ -165,6 +166,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 
 Route::get('/', [HomeController::class, 'index']);
+
+/*
+ * The terms and the privacy policy; they answer 404 while config/legal.php has them off.
+ */
+Route::get('terms', LegalController::class)->defaults('page', 'terms')->name('legal.terms');
+Route::get('privacy', LegalController::class)->defaults('page', 'privacy')->name('legal.privacy');
 
 /*
  * An example of a feature behind a licence: the "protection" middleware names the

@@ -40,6 +40,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
+ * @property Carbon|null $terms_accepted_at
  * @property string $remember_token
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -111,6 +112,7 @@ class User extends Authenticatable implements PasskeyUser
     {
         return [
             'last_login' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'email_is_placeholder' => 'boolean',
             'completed_tours' => 'array',
             'two_factor_confirmed_at' => 'datetime',

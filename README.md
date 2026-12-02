@@ -149,6 +149,10 @@ Administrators may do everything. For other roles, tick what they may do in the 
 
 Nobody changes or deletes an account that holds a permission they lack, or hands out a role that grants one, and only administrators touch administrators or change their own roles, so that managing users cannot be used to gain more access.
 
+### Terms and privacy policy
+
+Off by default. `LEGAL_PAGES=true` publishes `/terms` and `/privacy` from the Markdown in `resources/markdown/legal` and links them in the footers; replace the sample texts first. `LEGAL_ACCEPT_AT_REGISTRATION=true` then adds a box to the registration form that must be ticked, and stores the time in `users.terms_accepted_at`. Sign-ups through a social provider are not asked.
+
 ### Add a guided tour to a page
 
 Put `<x-tour>` in the content of the page. The button that starts it appears in the top bar, and the first and last step are the same on every page:
