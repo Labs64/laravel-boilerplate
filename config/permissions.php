@@ -10,7 +10,9 @@ return [
     | roles tick them on the role's page (Roles in the admin area). The key is
     | the name used in routes ("can:users.manage"), menu entries ("can" in
     | config/menu.php), Blade (@can) and code ($user->hasPermission()). The
-    | value is the key of its description in lang/en.json. Add your own here.
+    | value is the key of its description in lang/en.json. Add your own here, or
+    | let administrators add them under Permissions > Your permissions (stored in
+    | the custom_permissions table, merged in by App\Models\CustomPermission).
     |
     */
 

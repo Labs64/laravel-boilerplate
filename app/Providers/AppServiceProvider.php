@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
+use App\Models\CustomPermission;
 use App\Observers\RoleObserver;
 use App\Policies\Backend\BackendPolicy;
 use App\Support\EmailUserProvider;
@@ -39,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
 
         // "backend" is not a model; the policy guards the whole admin area.
         Gate::policy('backend', BackendPolicy::class);
+
+        // The permissions administrators added on the Permissions screen join the built-in ones.
+        CustomPermission::merge();
 
         // One ability for each permission, so that routes, menus and views can ask "can:users.manage".
         foreach (array_keys(config('permissions.list')) as $permission) {

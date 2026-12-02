@@ -24,6 +24,7 @@ class UsersRolesSeeder extends Seeder
 
         $data = [
             'admin.laravel@labs64.com' => ['administrator', 'authenticated'],
+            'manager.laravel@labs64.com' => ['manager', 'authenticated'],
             'demo.laravel@labs64.com' => 'authenticated',
         ];
 

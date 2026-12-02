@@ -21,10 +21,13 @@ class RolesSeeder extends Seeder
         $this->disableForeignKeys();
         $this->truncate('roles');
 
-        // The default role opens the areas of the application; administrators have every permission anyway.
+        // Three roles to try access with: administrators have every permission anyway, a manager
+        // runs the day to day (users, announcements, the dashboard and the activity log, but not
+        // roles or logs), and the default role opens the areas of the application.
         $roles = [
-            ['name' => 'administrator', 'permissions' => null],
-            ['name' => 'authenticated', 'permissions' => json_encode(config('permissions.areas'))],
+            ['name' => 'administrator', 'description' => 'Every permission, always.', 'permissions' => null],
+            ['name' => 'manager', 'description' => 'Looks after users and announcements; cannot change roles or read the logs.', 'permissions' => json_encode(['admin.access', 'users.manage', 'announcements.view', 'announcements.manage', 'activity.view'])],
+            ['name' => 'authenticated', 'description' => 'Everyone who signs in: the areas of the application.', 'permissions' => json_encode(config('permissions.areas'))],
         ];
 
         DB::table('roles')->insert($roles);

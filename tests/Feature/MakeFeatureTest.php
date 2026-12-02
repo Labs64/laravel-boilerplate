@@ -56,7 +56,7 @@ class MakeFeatureTest extends TestCase
 
         $routes = File::get("{$this->copy}/routes/web.php");
         $this->assertStringContainsString("Route::gentelella('admin/blog-posts', BlogPostController::class", $routes);
-        $this->assertStringContainsString("use App\\Http\\Controllers\\Admin\\BlogPostController;\nuse App\\Http\\Controllers\\Admin\\DashboardController;", $routes);
+        $this->assertStringContainsString("use App\\Http\\Controllers\\Admin\\BlogPostController;\nuse App\\Http\\Controllers\\Admin\\CustomPermissionController;", $routes);
 
         $texts = json_decode(File::get("{$this->copy}/lang/en.json"), true);
         $this->assertSame('Blog Posts', $texts['views.admin.blog_posts.title']);

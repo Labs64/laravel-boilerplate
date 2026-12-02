@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\CustomPermissionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -169,6 +170,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('permissions/review', [PermissionController::class, 'review'])->name('permissions.review');
         Route::post('permissions/review', [PermissionController::class, 'reviewed'])->name('permissions.reviewed');
         Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
+        // Permissions that administrators add themselves, next to the built-in ones.
+        Route::get('permissions/custom', [CustomPermissionController::class, 'index'])->name('permissions.custom');
+        Route::post('permissions/custom', [CustomPermissionController::class, 'store'])->name('permissions.custom.store');
+        Route::delete('permissions/custom/{customPermission}', [CustomPermissionController::class, 'destroy'])->name('permissions.custom.destroy');
 
         // Roles: what each grants and who has it (a user may have several).
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');

@@ -11,7 +11,7 @@
             </a>
         </div>
         <nav class="tabs-underline overview-tabs" aria-label="{{ __('views.admin.permissions.title') }}">
-            @foreach(['admin.permissions' => 'who', 'admin.permissions.compare' => 'compare', 'admin.permissions.review' => 'review'] as $route => $tab)
+            @foreach(['admin.permissions' => 'who', 'admin.permissions.compare' => 'compare', 'admin.permissions.review' => 'review', 'admin.permissions.custom' => 'custom'] as $route => $tab)
                 <a class="tab @if(request()->routeIs($route)) active @endif" href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif>{{ __("views.admin.permissions.tabs.{$tab}") }}</a>
             @endforeach
         </nav>

@@ -6,6 +6,7 @@ use App\Models\Auth\Role\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -44,6 +45,15 @@ class DoctorTest extends TestCase
         $this->artisan('app:doctor')
             ->expectsOutputToContain('APP_DEBUG=false')
             ->assertFailed();
+    }
+
+    /** A public folder with a front end build, so that production checks pass where none was built (CI). */
+    private function withBuiltAssets(): void
+    {
+        $public = storage_path('framework/testing/built');
+        File::ensureDirectoryExists("{$public}/build");
+        File::put("{$public}/build/manifest.json", '{}');
+        $this->app->usePublicPath($public);
     }
 
     public function test_missing_assets_fail_in_production(): void
@@ -146,6 +156,7 @@ class DoctorTest extends TestCase
     public function test_open_registration_in_production_is_a_warning(): void
     {
         $this->app['env'] = 'production';
+        $this->withBuiltAssets();
         config(['app.debug' => false, 'auth.users.registration' => true]);
 
         $this->artisan('app:doctor')->expectsOutputToContain('ENABLE_REGISTRATION=false')->assertSuccessful();
@@ -154,6 +165,7 @@ class DoctorTest extends TestCase
     public function test_closed_registration_in_production_is_fine(): void
     {
         $this->app['env'] = 'production';
+        $this->withBuiltAssets();
         config(['app.debug' => false, 'auth.users.registration' => false]);
 
         $this->artisan('app:doctor')->doesntExpectOutputToContain('ENABLE_REGISTRATION=false')->assertSuccessful();

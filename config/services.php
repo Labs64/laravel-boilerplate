@@ -40,7 +40,7 @@ return [
     'bitbucket' => [
         'client_id' => env('BITBUCKET_CLIENT_ID'),
         'client_secret' => env('BITBUCKET_CLIENT_SECRET'),
-        'redirect' => env('BITBUCKET_REDIRECT'),
+        'redirect' => env('BITBUCKET_REDIRECT', '/social/login/bitbucket'),
         'scopes' => [],
         'with' => [],
     ],
@@ -48,7 +48,7 @@ return [
     'facebook' => [
         'client_id' => env('FACEBOOK_CLIENT_ID'),
         'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
-        'redirect' => env('FACEBOOK_REDIRECT'),
+        'redirect' => env('FACEBOOK_REDIRECT', '/social/login/facebook'),
         'scopes' => [],
         'with' => [],
         'fields' => [],
@@ -57,7 +57,7 @@ return [
     'github' => [
         'client_id' => env('GITHUB_CLIENT_ID'),
         'client_secret' => env('GITHUB_CLIENT_SECRET'),
-        'redirect' => env('GITHUB_REDIRECT'),
+        'redirect' => env('GITHUB_REDIRECT', '/social/login/github'),
         'scopes' => [],
         'with' => [],
     ],
@@ -65,7 +65,7 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT'),
+        'redirect' => env('GOOGLE_REDIRECT', '/social/login/google'),
         'scopes' => [],
         'with' => [],
     ],
@@ -73,7 +73,7 @@ return [
     'linkedin' => [
         'client_id' => env('LINKEDIN_CLIENT_ID'),
         'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
-        'redirect' => env('LINKEDIN_REDIRECT'),
+        'redirect' => env('LINKEDIN_REDIRECT', '/social/login/linkedin'),
         'scopes' => [],
         'with' => [],
         'fields' => [],
@@ -82,7 +82,7 @@ return [
     'twitter' => [
         'client_id' => env('TWITTER_CLIENT_ID'),
         'client_secret' => env('TWITTER_CLIENT_SECRET'),
-        'redirect' => env('TWITTER_REDIRECT'),
+        'redirect' => env('TWITTER_REDIRECT', '/social/login/twitter'),
         'scopes' => [],
         'with' => [],
     ],

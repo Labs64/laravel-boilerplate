@@ -486,6 +486,7 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 $ease: cubic-bezier(0.16, 1, 0.3, 1);
 .pb-0 { padding-bottom: 0; }
 .mt-0 { margin-top: 0; }
+.mb-3 { margin-bottom: var(--space-3); }
 .btn-block { width: 100%; justify-content: center; }
 .num, .who-index-count, .compare-role small, .review-checklist .num { font-variant-numeric: tabular-nums; }
 .chip { gap: 4px; }

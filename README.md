@@ -70,7 +70,8 @@ This builds the containers, installs everything, creates the database with sampl
 | Account | Email | Password |
 | --- | --- | --- |
 | Administrator | `admin.laravel@labs64.com` | `admin` |
-| User | `demo.laravel@labs64.com` | `demo` |
+| Manager (users, announcements, dashboard, activity; not roles or logs) | `manager.laravel@labs64.com` | `manager` |
+| Member (the areas only) | `demo.laravel@labs64.com` | `demo` |
 
 | Service | Address |
 | --- | --- |

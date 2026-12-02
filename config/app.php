@@ -127,6 +127,7 @@ return [
      */
     'sample_users' => [
         ['label' => 'views.welcome.admin_label', 'email' => 'admin.laravel@labs64.com', 'password' => 'admin'],
+        ['label' => 'views.welcome.manager_label', 'email' => 'manager.laravel@labs64.com', 'password' => 'manager'],
         ['label' => 'views.welcome.demo_label', 'email' => 'demo.laravel@labs64.com', 'password' => 'demo'],
     ],
 

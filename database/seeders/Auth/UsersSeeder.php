@@ -35,6 +35,16 @@ class UsersSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
+                'name' => 'Manager',
+                'email' => 'manager.laravel@labs64.com',
+                'password' => bcrypt('manager'),
+                'active' => true,
+                'confirmation_code' => (string) Str::uuid(),
+                'confirmed' => true,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ],
+            [
                 'name' => 'Demo',
                 'email' => 'demo.laravel@labs64.com',
                 'password' => bcrypt('demo'),
