@@ -7,21 +7,31 @@
 [![Total Downloads](https://poser.pugx.org/labs64/laravel-boilerplate/d/total.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
 [![License](https://poser.pugx.org/labs64/laravel-boilerplate/license.svg)](https://packagist.org/packages/labs64/laravel-boilerplate)
 
-A starter project for Laravel applications and their portal. Sign-in, account pages, user management, an admin area and guided tours are already built, so you can start with the features that make your app yours. Licensing is included as an optional extra.
+A Laravel 13 starter with the parts every application needs already built, tested and secured: sign-in, accounts, an admin area, roles and permissions, and an API. You start with the features that make your app yours.
 
 <p align="center"><img src="assets/laravel-boilerplate-hero.svg" alt="Laravel Boilerplate: a stack of ready layers (Docker environment, Laravel 13, accounts, admin area, licensing and tours) with your idea going on top." width="880"></p>
+
+<p align="center"><code>make setup</code>, sign in, build. No accounts or API keys needed.</p>
+
+## Why this boilerplate
+
+- **It runs at once.** One command starts the application in Docker with sample accounts, a mail catcher and a database browser. Licensing works offline until you connect it.
+- **It is secure, and stays secure.** Permissions on every admin screen, the same sign-in rules on every way in, and delegated administrators who can't give themselves more. Tests enforce these rules, so a change that breaks one fails `make check`.
+- **It grows with you.** One command generates an admin screen with its table, form, permission, menu entry and tests.
+- **AI coding agents know their way around.** [AGENTS.md](AGENTS.md) explains the conventions and rules, project skills cover the jobs that repeat, and [Laravel Boost](https://laravel.com/docs/13.x/boost) adds Laravel's own guidance.
 
 ## What you get
 
 | | |
 | --- | --- |
-| **Accounts** | Registration with email confirmation, password reset, social login, two-factor authentication (authenticator app and recovery codes) and passkeys, an account page (name, password, linked providers, devices with `SESSION_DRIVER=database`, deletion), invisible reCAPTCHA |
-| **Admin area** | Dashboard, users, roles and what each role may do (permissions), invitation of new users, restore of deleted users, log viewer, search, command palette (Cmd+K / Ctrl+K) |
-| **CRUD screens** | Generated from a model, with server-side tables, search and CSV export |
-| **Guided tours** | Built into the interface, with steps for each page and the finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
-| **Extras** | Translations, meta tags, Gravatar, Google Analytics, error reports by email |
-| **Developer tools** | Docker environment, tests, browser smoke test, code style, static analysis, GitHub Actions, [Laravel Boost](https://laravel.com/docs/13.x/boost) for AI-assisted development |
-| **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) |
+| **Accounts** | Registration with email confirmation, password reset, social login, two-factor authentication (authenticator app and recovery codes) and passkeys, an account page (name, password, linked providers, devices, deletion), invisible reCAPTCHA |
+| **Admin area** | Dashboard, users with invitations and restore, roles and what each may do, sign in as a user, activity log, log viewer, command palette (Cmd+K / Ctrl+K) |
+| **Admin screens** | Generated from a model, with server-side tables, search and CSV export |
+| **API** | JSON under `/api/v1` with tokens that users create on their account page, limited to the permissions they tick |
+| **Guided tours** | Built into the interface, a tour per page, finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
+| **Extras** | Terms and privacy pages, translations, meta tags, Gravatar, Google Analytics, error reports by email |
+| **Developer tools** | Docker environment, tests, browser smoke test with accessibility checks, code style, static analysis, GitHub Actions, an installation doctor |
+| **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme), offline until you connect it |
 
 <table>
   <tr>
@@ -40,7 +50,7 @@ Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gent
 
 You need [Docker](https://www.docker.com) with Compose v2, and `make`.
 
-To start your own project, press **Use this template** on [GitHub](https://github.com/Labs64/laravel-boilerplate) and clone the copy instead. Without Docker, `composer create-project labs64/laravel-boilerplate` also works once the package is published; CI tests that install on every change.
+To start your own project, press **Use this template** on [GitHub](https://github.com/Labs64/laravel-boilerplate) and clone your copy. Without Docker, `composer create-project labs64/laravel-boilerplate` also works once the package is published; CI tests that install on every change. Or clone this repository to try it:
 
 ```bash
 git clone https://github.com/Labs64/laravel-boilerplate.git
@@ -61,6 +71,8 @@ This builds the containers, installs everything, creates the database with sampl
 | Mailpit (catches outgoing email) | <http://localhost:8025> |
 | phpMyAdmin | <http://localhost:8080> |
 | MariaDB | `localhost:3306`, user `root`, password `secret` |
+
+Something not right? `docker compose exec laravel-env php artisan app:doctor` checks the installation and says how to fix what is missing.
 
 <details>
 <summary>Without <code>make</code></summary>
@@ -95,6 +107,34 @@ Then open <http://localhost:8080>.
 
 </details>
 
+## Build your first screen
+
+Say your application sells products. Generate the admin screen for them:
+
+```bash
+make shell
+php artisan app:make-feature Product
+php artisan migrate
+```
+
+Open <http://localhost/admin/products> as the administrator: **Products** is in the sidebar, with a searchable list, CSV export and forms to add, change and delete. The command wrote:
+
+| | |
+| --- | --- |
+| Model, migration, factory | `app/Models/Product.php`, `database/migrations/…_create_products_table.php`, `database/factories/ProductFactory.php` |
+| The screen | `app/Http/Controllers/Admin/ProductController.php`, its route in `routes/web.php`, breadcrumbs in `routes/breadcrumbs.php` |
+| Who may open it | the `products.manage` permission in `config/permissions.php`, the menu entry in `config/menu.php` |
+| Texts | `lang/en.json` |
+| Tests | `tests/Feature/ProductScreenTest.php`: permissions, listing, search, create, change, delete, validation |
+
+Then make it yours:
+
+1. **Add your columns** to the migration, `$fillable` in the model, the factory, and `columns()` and `fields()` in the controller. The [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type, and [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example.
+2. **Let others in.** Administrators see the screen at once. For another role, tick `products.manage` under **Permissions**.
+3. **Check it** with `make check`: code style, static analysis and all tests, yours included.
+
+One limit of the table package: CSV exports don't neutralize spreadsheet formulas, so take care opening exports of text that users typed.
+
 ## Everyday commands
 
 | Docker | Inside the container, or without Docker | What it does |
@@ -108,78 +148,38 @@ Then open <http://localhost:8080>.
 | | `composer lint` | Fix code style |
 | | `npm run build` | Build assets for production |
 
-`npm run smoke` clicks through a running development installation and fails on serious accessibility findings (axe-core). Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
+`npm run smoke` clicks through a running development installation and fails on JavaScript errors and serious accessibility findings (axe-core). Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
 
-## Make it yours
+## Where things are
 
 | To change | Edit |
 | --- | --- |
-| Sidebar and command palette | `config/menu.php` |
 | Pages | `routes/web.php`, `resources/views` |
+| Sidebar and command palette | `config/menu.php` |
+| Who may do what | `config/permissions.php`, then **Permissions** in the admin area |
+| The API | `routes/api.php`, `app/Http/Controllers/Api/V1`, `app/Http/Resources/V1` |
 | Styles and scripts | `resources/css`, `resources/js` |
 | Interface texts and languages | `lang/`, then list extra languages in `APP_ADDITIONAL_LOCALES` |
 | Middleware and error handling | `bootstrap/app.php` |
-| The guided tour of a page | `<x-tour>` in the page, see below |
+| Settings | `.env`; [`.env.example`](.env.example) explains each one |
 
-### Add a CRUD screen
+[AGENTS.md](AGENTS.md) has the complete map, and the rules to keep when you change things.
 
-```bash
-php artisan app:make-feature Product
-php artisan migrate
-```
+## Built in
 
-This writes the model, migration, factory, controller and tests, and adds the route, the menu entry, the `products.manage` permission, the breadcrumbs and the texts in `lang/en.json`. The screen has one column, `name`: add yours to the migration, the model, the factory and the controller. Administrators see it at once; give other roles the permission under "Permissions". [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
+**Roles and permissions.** Administrators may do everything; tick what other roles may do under **Permissions**. Hand out part of the admin area safely: nobody grants a permission they lack or touches a stronger account, not even a role manager. [More in the wiki](https://github.com/Labs64/laravel-boilerplate/wiki/Roles-and-permissions).
 
-One limit of that package: CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text. The texts of the tables come from `lang/` too (`views.table.*`), so a new language translates them with the rest.
+**Sign in as a user.** Administrators open a user's session from the users list to see what they see: read-only, never into another administrator, and recorded in the activity log. [More](https://github.com/Labs64/laravel-boilerplate/wiki/Roles-and-permissions#sign-in-as-a-user).
 
-### Sign in as a user
+**Activity log.** Changes to users, roles, permissions and API tokens are recorded with who made them, under **Activity**. Record your own with `App\Support\Audit::log()`. [More](https://github.com/Labs64/laravel-boilerplate/wiki/Roles-and-permissions#activity-log).
 
-Administrators can open the session of a user from the users list (the eye-and-check button), to see what they see. It never works for another administrator or oneself, asks the sign-in rules, shows a banner with a way back, is read-only, and is recorded in the activity log.
+**API.** Off by default. With `API_ENABLED=true`, users create tokens on their account page and call `/api/v1`. A token does only what both its abilities and its user's permissions allow, checked on every request. [More](https://github.com/Labs64/laravel-boilerplate/wiki/API).
 
-### Activity log
+**Guided tours.** Put `<x-tour>` with its steps in a page, and a button in the top bar walks users through it. [More](https://github.com/Labs64/laravel-boilerplate/wiki/Guided-tours).
 
-Changes to users, roles (and their permissions) and licence checks by administrators are recorded with who did them: **Activity** in the admin area, for roles with the `activity.view` permission. Entries are removed after `ACTIVITYLOG_RETENTION_DAYS` (365) by `activitylog:clean`, which the scheduler runs daily: run `php artisan schedule:work`, or a cron job with `schedule:run`. Log your own events with `App\Support\Audit::log('area.what', $model, [...])` and add the text under `views.admin.activity.events`. Never put a secret in the properties.
+**Terms and privacy.** Off by default. `LEGAL_PAGES=true` publishes `/terms` and `/privacy` from the Markdown in `resources/markdown/legal` and links them in the footers; replace the sample texts first. `LEGAL_ACCEPT_AT_REGISTRATION=true` adds a box to the registration form that must be ticked, and stores the time in `users.terms_accepted_at`.
 
-### Give roles permissions
-
-Administrators may do everything. For other roles, tick what they may do in the admin area, under **Permissions**: entering the admin area, managing users, roles, memberships and viewing the logs. A screen of your own asks for a permission of your own:
-
-1. Add it to `config/permissions.php` and its text to `lang/en.json`.
-2. Ask for it: `can:products.manage` on a route, `'can' => 'products.manage'` on a menu entry, `@can('products.manage')` in Blade, or `$user->hasPermission('products.manage')` in code.
-
-Nobody changes or deletes an account that holds a permission they lack, or hands out a role that grants one, and only administrators touch administrators or change their own roles, so that managing users cannot be used to gain more access.
-
-### Terms and privacy policy
-
-Off by default. `LEGAL_PAGES=true` publishes `/terms` and `/privacy` from the Markdown in `resources/markdown/legal` and links them in the footers; replace the sample texts first. `LEGAL_ACCEPT_AT_REGISTRATION=true` then adds a box to the registration form that must be ticked, and stores the time in `users.terms_accepted_at`. Sign-ups through a social provider are not asked.
-
-### API
-
-Off by default. With `API_ENABLED=true`, users create tokens on their account page (after giving their password again) and call the JSON API under `/api/v1` with `Authorization: Bearer <token>`:
-
-| Address | Needs |
-| --- | --- |
-| `GET /api/v1/user` | any token: the token's own user |
-| `GET /api/v1/users`, `GET /api/v1/users/{id}` | `admin.access` and `users.manage` |
-| `GET /api/v1/roles` | `admin.access` and `roles.manage` |
-
-A token's abilities are permissions from `config/permissions.php`, and a user can only tick the ones they have. Every request checks both again, so taking a permission from a role, deactivating a user or deleting the token stops it at once. `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS` applies to the admin abilities too. `API_PRODUCT_MODULE` puts the API behind a NetLicensing licence; `API_RATE_LIMIT` and `API_TOKEN_EXPIRATION` are in `.env.example`. Add endpoints in `routes/api.php` with `token.can:` and an API resource in `app/Http/Resources/V1`.
-
-### Add a guided tour to a page
-
-Put `<x-tour>` in the content of the page. The button that starts it appears in the top bar, and the first and last step are the same on every page:
-
-```blade
-<x-tour name="products" :steps="[
-    ['element' => '.list-search', 'title' => __('views.tour.products.search.title'), 'description' => __('views.tour.products.search.description')],
-]" />
-```
-
-`name` is a short lower-case word. It is stored in `users.completed_tours` when the user finishes the tour, and a dot on the button shows a tour they have not finished. Steps whose element is missing are skipped.
-
-### Protect content with a license
-
-Use the `protection` route middleware, or in Blade:
+**Licensing.** Put a route behind a licence with the `protection` middleware, or part of a page:
 
 ```blade
 @protection('YOUR-MODULE-NUMBER')
@@ -187,23 +187,32 @@ Use the `protection` route middleware, or in Blade:
 @endprotection
 ```
 
-A new installation needs no NetLicensing account: `.env.example` sets `NETLICENSING_DRIVER=fake`, the offline driver described below, which lets everybody in. To ask NetLicensing, set `NETLICENSING_DRIVER=netlicensing`; it is required in production. Connection settings are the other `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own. `php artisan app:doctor` names a wrong or missing NetLicensing setting in plain words (`--licensing` also asks the service whether it knows the key, the product and the module).
+A new installation runs licensing offline (`NETLICENSING_DRIVER=fake`) and lets everybody in, so you can build the member area first. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
 
-An example of a feature behind a licence is at `/member/example` (`LicensedExampleController`): copy it, or delete it as the `add-licensed-feature` skill says. The member area (`/membership`) shows the licence, when it ends (with a notice in the last two weeks), a button to check it again, and the plans. Write the plans in `protection.plans` of `config/protection.php`, or leave it empty to read the license templates of the module: that needs an API key whose role may read them. The demo key may not, and the page says so.
+## Security
 
-The offline driver (`NETLICENSING_DRIVER=fake`) answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
+These rules hold out of the box, and tests fail when a change breaks one:
 
-On `localhost` the shop has no link back to your application, because NetLicensing doesn't accept local addresses.
+- Every admin screen is in the `admin` middleware group and asks for its own permission.
+- Every way of signing in (password, passkey, social login, confirmation and reset links, API tokens) asks the same sign-in rules, and a link or a provider never replaces a second factor.
+- Nobody gives a role, an account or a token more than they have themselves, and only administrators touch administrators.
+- Password reset and the confirmation mail answer the same whether or not an account exists, and no mail goes to the made-up address of a social account.
+- Changing a password ends the other sessions, and a deactivated user is signed out everywhere.
+- Every form that changes data has CSRF protection, Blade escapes its output, and scripts write text, not HTML.
+
+Sign-in, registration, password reset, two-factor codes, passkeys, social login and the API have rate limits. Found a vulnerability? See [SECURITY.md](SECURITY.md).
 
 ## Going to production
 
-All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production, set `APP_ENV=production` and `APP_DEBUG=false`.
+All settings live in `.env`, and [`.env.example`](.env.example) explains them. In production:
 
-Passkeys need HTTPS and the right `APP_URL`: they belong to its host. To make everyone who enters the admin area use two-factor authentication (or sign in with a passkey), set `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS=true`.
+- Set `APP_ENV=production` and `APP_DEBUG=false`.
+- Set `NETLICENSING_DRIVER=netlicensing`: the offline driver refuses to run in production.
+- Use HTTPS with the right `APP_URL`: passkeys belong to its host. To make everyone who enters the admin area use a second factor, set `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS=true`.
+- Behind a reverse proxy or load balancer, such as one that ends HTTPS, set `TRUSTED_PROXIES` to its addresses (or `*` when the application can only be reached through it). Otherwise links use `http` and every visitor shares the proxy's rate limits.
+- Run `php artisan app:doctor`. It fails on settings that are unsafe in production.
 
-Behind a reverse proxy or load balancer, such as one that ends HTTPS, set `TRUSTED_PROXIES` to its addresses (or `*` when the application can only be reached through it). Otherwise links use `http` and every visitor shares the proxy's rate limits.
-
-No sample accounts are created there by `php artisan app:setup`. Don't run `db:seed`: it truncates the users and roles tables. Instead, register your account, then make it an administrator:
+`php artisan app:setup` creates no sample accounts there. Don't run `db:seed`: it empties the users and roles tables. Instead, register your account, then make it an administrator:
 
 ```bash
 php artisan app:make-admin you@example.com
@@ -213,6 +222,7 @@ php artisan app:make-admin you@example.com
 
 | Problem | Fix |
 | --- | --- |
+| You are not sure the installation is complete | `docker compose exec laravel-env php artisan app:doctor` names what is missing and how to fix it |
 | "No application encryption key has been specified" | Run `make up`, or `php artisan key:generate` without Docker |
 | A port is already in use | Set `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `FORWARD_MAIL_PORT`, `FORWARD_MAILPIT_PORT` or `FORWARD_PMA_PORT` in `.env`. With `APP_PORT`, add the port to `APP_URL` too |
 | Database connection refused | The host is `mysql` inside Docker (set for you) and `127.0.0.1` outside |
@@ -220,38 +230,21 @@ php artisan app:make-admin you@example.com
 | Files owned by the wrong user (Linux) | Rebuild with `make up` |
 | You want a clean database | `docker compose down -v`, then `make setup` |
 | You need step debugging | `XDEBUG_MODE=debug make up`, with your IDE listening on port 9003 |
-| You are not sure the installation is complete | `docker compose exec laravel-env php artisan app:doctor` names what is missing and how to fix it |
+| A NetLicensing error | `php artisan app:doctor --licensing`, then the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Connection-Error) |
 
-For NetLicensing errors, see the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki). The status and credential hints are in `app/Http/Middleware/Protection.php`; `app/Helpers/Protection/NetLicensing.php` explains why a local return address is left out of a shop token.
+## Upgrading
 
-<details>
-<summary><strong>Upgrading from the Laravel 8 version</strong></summary>
+Pull the new version, then run `composer install`, `php artisan migrate` and `npm ci && npm run build`. Existing installations upgrade in place: migrations are added, never changed. What changed, and what to check in your own code, is in [Upgrading](https://github.com/Labs64/laravel-boilerplate/wiki/Upgrading), including the move from the Laravel 8 version.
 
-Your database can stay: table and migration names are unchanged. Run `php artisan migrate`, then check these:
+## Documentation
 
-- In `.env`, rename `CACHE_DRIVER` to `CACHE_STORE`, `MAIL_DRIVER` to `MAIL_MAILER`, `BROADCAST_DRIVER` to `BROADCAST_CONNECTION`, and `AWS_KEY` / `AWS_SECRET` to `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`. Add `LOG_STACK=daily`, which the dashboard log statistics need.
-- Kernels, the exception handler and several providers are gone. Use `bootstrap/app.php` and `app/Providers`.
-- Laravel Mix became Vite, so replace `mix()` with `@vite`.
-- Bootstrap 3, jQuery, Font Awesome and `laravelcollective/html` are gone. Custom views need Gentelella 4 markup.
-- Language files moved from `resources/lang` to `lang`.
-- The reCAPTCHA rule is `App\Rules\Recaptcha`. The log viewer and breadcrumbs packages changed.
-- Deleting users needs `DELETE`; logging out, restoring users and repeating a license check need `POST`.
-- Sign-in is processed by [Laravel Fortify](https://laravel.com/docs/13.x/fortify), and `laravel/ui` is gone. Addresses, route names and sign-in rules are unchanged. Run `php artisan migrate`: it adds the two-factor columns to `users` and the `passkeys` table. Custom code that used traits of `laravel/ui` (`AuthenticatesUsers` and others) needs its own code; see `app/Http/Controllers/Auth`.
-- Roles can have permissions. Run `php artisan migrate`; existing roles keep what they could do (nothing but the administrator's access), and the admin screens now ask for their permission, so a custom role that had access through the code of the old `BackendPolicy` needs `admin.access`. Your own admin routes should ask for a permission too.
-- The license screen moved from `/admin/permissions` to `/admin/membership`, with route names `admin.membership` and `admin.membership.repeat`.
-- `to_js()`, `@tojs` and the `ToJs` facade are gone, and so is `window.Laravel`. Use Laravel's `@js` or `Js::from()`.
-- `creativeorange/gravatar` is gone, with `gravatar()` and the `Gravatar` facade. Use `$user->getGravatar()`; `config/gravatar.php` still applies.
-- The repository classes in `app/Repositories` and `GeneralException` are gone. Use the models.
-- The steps of the guided tour are no longer in `admin/layouts/admin.blade.php`. Each page gives its own with `<x-tour>`, and the button shows only on pages that do. Run `php artisan migrate`: `users.completed_tours` remembers finished tours.
-- `barryvdh/laravel-ide-helper` is no longer installed. Require it yourself if your editor needs it.
-- New passwords need at least eight characters.
-- The Docker database moved from `./data` to the `db-data` volume. Export the old data and import it.
-
-</details>
+- [Wiki](https://github.com/Labs64/laravel-boilerplate/wiki): guides for roles, the API, tours, membership plans, Docker and upgrading
+- [AGENTS.md](AGENTS.md): the map of the code and the rules to keep, for people and AI coding agents
+- [CONTRIBUTE.md](CONTRIBUTE.md) and [SECURITY.md](SECURITY.md)
 
 ## Contributing
 
-Pull requests are welcome. AI coding agents get their instructions from [AGENTS.md](AGENTS.md). Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `composer check` before sending one. Report bugs and ask questions in [GitHub Issues](https://github.com/Labs64/laravel-boilerplate/issues).
+Pull requests are welcome. Read [CONTRIBUTE.md](CONTRIBUTE.md) and run `make check` before sending one. Report bugs and ask questions in [GitHub Issues](https://github.com/Labs64/laravel-boilerplate/issues).
 
 ## License
 
