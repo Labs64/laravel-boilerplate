@@ -28,9 +28,11 @@
         </button>
 
         <details class="user-menu">
-            <summary aria-label="{{ __('views.backend.section.header.account') }}">
+            {{-- The name it shows starts the name it is called by, for voice control. --}}
+            <summary>
                 <img src="{{ auth()->user()->avatar }}" alt="">
                 <span class="user-name">{{ auth()->user()->name }}</span>
+                <span class="visually-hidden">, {{ __('views.backend.section.header.account') }}</span>
             </summary>
             <div class="user-menu-panel">
                 <a class="menu-item" href="{{ route('account') }}">

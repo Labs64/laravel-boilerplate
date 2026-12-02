@@ -108,7 +108,7 @@ Then open <http://localhost:8080>.
 | | `composer lint` | Fix code style |
 | | `npm run build` | Build assets for production |
 
-`npm run smoke` clicks through a running development installation. Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
+`npm run smoke` clicks through a running development installation and fails on serious accessibility findings (axe-core). Run it on your own machine, since it needs Google Chrome. `npm run screenshots` retakes the pictures above in the same way.
 
 ## Make it yours
 
