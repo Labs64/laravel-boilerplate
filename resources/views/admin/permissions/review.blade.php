@@ -11,7 +11,7 @@
         'unused' => $unused->count(),
         'empty' => $empty->count(),
         'ungranted' => count($ungranted),
-        'changes' => $changes->count(),
+        'changes' => $changes->groupBy(fn ($change) => data_get($change->properties, 'subject_label'))->count(),
     ];
 @endphp
 
@@ -71,7 +71,7 @@
                                 <tr data-finding="sensitive" data-user="{{ $holder['user']->email }}">
                                     <td class="wrap"><a href="{{ route('admin.users.show', $holder['user']) }}#access">{{ $holder['user']->name }}</a><br><small class="muted">{{ $holder['user']->email }}</small></td>
                                     <td class="wrap"><div class="chips mt-0">@foreach($holder['permissions'] as $key)<span class="chip chip-sensitive">{{ __(config('permissions.list')[$key]) }}</span>@endforeach</div></td>
-                                    <td class="wrap">{{ implode(', ', $holder['roles']) }}</td>
+                                    <td class="wrap"><div class="chips mt-0">@foreach(array_slice($holder['roles'], 0, 3) as $name)<span class="chip">{{ $name }}</span>@endforeach @if(count($holder['roles']) > 3)<span class="chip chip-detail" title="{{ implode(', ', array_slice($holder['roles'], 3)) }}">{{ __('views.admin.roles.more_groups', ['count' => count($holder['roles']) - 3]) }}</span>@endif</div></td>
                                 </tr>
                             @endforeach
                             </tbody>
@@ -90,18 +90,18 @@
                         @if($loop->index === 6)
                             <details class="review-more"><summary>{{ __('views.admin.permissions.review.show_more', ['count' => count($alike) - 6]) }}</summary>
                         @endif
-                        <div class="review-item" data-finding="alike" data-roles="{{ $pair[0]->name }},{{ $pair[1]->name }}">
+                        <div class="review-item" data-finding="alike" data-roles="{{ collect($pair['roles'])->pluck('name')->implode(',') }}">
                             <div>
-                                <strong>{{ $pair[0]->name }}</strong> <span class="muted">&amp;</span> <strong>{{ $pair[1]->name }}</strong>
+                                <span class="chips mt-0">@foreach($pair['roles'] as $member)<a class="chip" href="{{ route('admin.roles.edit', $member) }}">{{ $member->name }}</a>@endforeach</span>
                                 <br><small class="muted">
                                     @if($pair['only'] === [])
-                                        {{ __('views.admin.permissions.review.alike.same') }}
+                                        {{ trans_choice('views.admin.permissions.review.alike.same', count($pair['roles'])) }}
                                     @else
                                         {{ __('views.admin.permissions.review.alike.only', ['permission' => __(config('permissions.list')[$pair['only'][0]])]) }}
                                     @endif
                                 </small>
                             </div>
-                            <a class="btn btn-outline btn-sm" href="{{ route('admin.permissions.compare', ['roles' => [$pair[0]->id, $pair[1]->id]]) }}"><x-icon name="compare" width="15" height="15" /> {{ __('views.admin.permissions.review.alike.compare') }}</a>
+                            <a class="btn btn-outline btn-sm" href="{{ route('admin.permissions.compare', ['roles' => collect($pair['roles'])->take(6)->pluck('id')->all(), 'differences' => 1]) }}"><x-icon name="compare" width="15" height="15" /> {{ __('views.admin.permissions.review.alike.compare') }}</a>
                         </div>
                         @if($loop->last && $loop->count > 6)
                             </details>
@@ -176,24 +176,29 @@
                 <div class="card-header"><h2 class="card-title">{{ __('views.admin.permissions.review.changes.title') }}</h2></div>
                 <div class="card-body">
                     <p class="muted">{{ $last ? __('views.admin.permissions.review.changes.since') : __('views.admin.permissions.review.changes.all') }}</p>
+                    @php $byTarget = $changes->groupBy(fn ($change) => data_get($change->properties, 'subject_label') ?? '–'); @endphp
                     <ol class="change-list">
-                        @forelse($changes as $change)
-                            <li data-change="{{ $change->event }}" @if($loop->index >= 10) data-later hidden @endif>
-                                <span class="change-when muted text-small" title="{{ $change->created_at }}">{{ $change->created_at->diffForHumans() }}</span>
+                        @forelse($byTarget as $target => $entries)
+                            <li @if($loop->index >= 10) data-later hidden @endif>
+                                <span class="change-when muted text-small" title="{{ $entries->first()->created_at }}">{{ $entries->first()->created_at->diffForHumans() }}</span>
                                 <span>
-                                    <strong>{{ data_get($change->properties, 'causer_label') ?? __('views.admin.activity.system') }}</strong>
-                                    {{ Str::lcfirst(__('views.admin.activity.events.'.$change->event)) }}
-                                    <strong>{{ data_get($change->properties, 'subject_label') }}</strong>
-                                    @foreach((array) data_get($change->properties, 'roles_added') as $name)<span class="chip chip-added">+ {{ $name }}</span>@endforeach
-                                    @foreach((array) data_get($change->properties, 'roles_removed') as $name)<span class="chip chip-removed">− {{ $name }}</span>@endforeach
+                                    <strong>{{ $target }}</strong>
+                                    <span class="chips mt-0 change-events">
+                                        @foreach($entries->groupBy('event') as $event => $same)
+                                            <span class="chip" data-change="{{ $event }}">{{ __('views.admin.activity.events.'.$event) }}@if($same->count() > 1) ×{{ $same->count() }}@endif</span>
+                                        @endforeach
+                                        @foreach($entries->flatMap(fn ($change) => (array) data_get($change->properties, 'roles_added'))->unique() as $name)<span class="chip chip-added">+ {{ $name }}</span>@endforeach
+                                        @foreach($entries->flatMap(fn ($change) => (array) data_get($change->properties, 'roles_removed'))->unique() as $name)<span class="chip chip-removed">− {{ $name }}</span>@endforeach
+                                    </span>
+                                    <small class="muted">{{ __('views.admin.permissions.review.changes.by', ['names' => $entries->map(fn ($change) => data_get($change->properties, 'causer_label') ?? __('views.admin.activity.system'))->unique()->implode(', ')]) }}</small>
                                 </span>
                             </li>
                         @empty
                             <li class="review-clear"><x-icon name="check" width="16" height="16" /> {{ __('views.admin.permissions.review.changes.none') }}</li>
                         @endforelse
                     </ol>
-                    @if($changes->count() > 10)
-                        <button class="btn btn-ghost btn-sm mt-2" type="button" data-show-later>{{ __('views.admin.permissions.review.show_more', ['count' => $changes->count() - 10]) }}</button>
+                    @if($byTarget->count() > 10)
+                        <button class="btn btn-ghost btn-sm mt-2" type="button" data-show-later>{{ __('views.admin.permissions.review.show_more', ['count' => $byTarget->count() - 10]) }}</button>
                     @endif
                     @can('activity.view')
                         <a class="btn btn-ghost btn-sm mt-3" href="{{ route('admin.activity', ['log' => 'roles']) }}">{{ __('views.admin.permissions.review.changes.all_activity') }}</a>

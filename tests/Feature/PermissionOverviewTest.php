@@ -167,4 +167,24 @@ class PermissionOverviewTest extends TestCase
             ->assertSee('data-sensitive', false)
             ->assertSee(__('permissions.groups.monitoring'));
     }
+
+    public function test_the_role_list_filters_by_risk_and_sorts_by_people(): void
+    {
+        $this->role('keepers', ['users.manage']);
+        $this->role('idle', ['activity.view']);
+        $this->role('crowd', ['activity.view']);
+        $this->createUser([], ['crowd']);
+        $this->createUser([], ['crowd']);
+
+        $this->actingAs($this->createAdmin());
+
+        $this->get(route('admin.roles.index', ['show' => 'sensitive']))
+            ->assertSee('data-role-row="keepers"', false)
+            ->assertDontSee('data-role-row="idle"', false);
+        $this->get(route('admin.roles.index', ['show' => 'unused']))
+            ->assertSee('data-role-row="idle"', false)
+            ->assertDontSee('data-role-row="crowd"', false);
+        $this->get(route('admin.roles.index', ['sort' => 'people']))
+            ->assertSeeInOrder(['data-role-row="crowd"', 'data-role-row="idle"'], false);
+    }
 }

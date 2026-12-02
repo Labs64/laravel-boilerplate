@@ -23,7 +23,11 @@ export function confirmForms(labels = {}) {
             actions: [
                 { label: form.dataset.confirmCancel || labels.cancel, variant: 'ghost' },
                 // form.submit() skips the submit event, so this does not ask twice.
-                { label: form.dataset.confirmAction || labels.action, variant: 'danger', action: () => form.submit() },
+                { label: form.dataset.confirmAction || labels.action, variant: 'danger', action: () => {
+                    // Pages that warn before leaving know the answer was given.
+                    document.dispatchEvent(new CustomEvent('confirm:accepted', { detail: form }));
+                    form.submit();
+                } },
             ],
         });
     });

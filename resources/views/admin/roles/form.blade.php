@@ -14,7 +14,7 @@
                 <p class="page-subtitle">{{ $role->exists ? trans_choice('views.admin.roles.people', $members->count()) : __('views.admin.roles.create_intro') }}</p>
             </div>
             @if($role->exists && ! $isAdministrator)
-                <form method="POST" action="{{ route('admin.roles.duplicate', $role) }}">
+                <form method="POST" action="{{ route('admin.roles.duplicate', $role) }}" data-guard-unsaved>
                     @csrf
                     <button class="btn btn-outline" type="submit">{{ __('views.admin.roles.duplicate') }}</button>
                 </form>
@@ -57,7 +57,10 @@
                      data-sensitive-template="{{ __('views.admin.roles.diff.sensitive', ['count' => ':count']) }}"
                      data-confirm-template="{{ __('views.admin.roles.diff.confirm', ['permissions' => ':permissions']) }}"
                      data-confirm-title-text="{{ __('views.admin.roles.diff.confirm_title') }}"
-                     data-confirm-action-text="{{ __('views.admin.roles.diff.confirm_action') }}">
+                     data-confirm-action-text="{{ __('views.admin.roles.diff.confirm_action') }}"
+                     data-unsaved-text="{{ __('views.admin.roles.diff.unsaved') }}"
+                     data-unsaved-title="{{ __('views.admin.roles.diff.unsaved_title') }}"
+                     data-unsaved-action="{{ __('views.admin.roles.diff.unsaved_action') }}">
                 <div class="card-header perm-header">
                     <div>
                         <h2 class="card-title">{{ __('views.admin.roles.permissions') }}</h2>
@@ -72,6 +75,9 @@
                             </label>
                             <label class="form-check perm-only">
                                 <input type="checkbox" data-perm-only-granted> {{ __('views.admin.roles.only_granted') }}
+                            </label>
+                            <label class="form-check perm-only">
+                                <input type="checkbox" data-perm-show-keys> {{ __('views.admin.roles.show_keys') }}
                             </label>
                             <button class="btn btn-ghost btn-sm" type="button" data-perm-toggle-all data-expand="{{ __('views.admin.roles.expand_all') }}" data-collapse="{{ __('views.admin.roles.collapse_all') }}">{{ __('views.admin.roles.collapse_all') }}</button>
                         </div>
@@ -91,20 +97,24 @@
                                     <x-icon name="chevron" width="16" height="16" class="icon perm-chevron" />
                                     <span class="perm-group-name">{{ $group['label'] }}</span>
                                     <span class="perm-group-count" data-group-count>{{ __('views.admin.roles.of', ['granted' => $group['granted'], 'total' => count($group['permissions'])]) }}</span>
+                                    <span class="perm-group-state" data-level-custom @if($group['level'] !== 'custom') hidden @endif>{{ __('permissions.levels.custom') }}</span>
                                     @if($group['needs_plan'])<span class="chip chip-plan">{{ __('views.admin.roles.needs_plan') }}</span>@endif
                                     @if($group['sensitive'])<span class="chip chip-sensitive"><x-icon name="alert" width="12" height="12" /> {{ __('views.admin.permissions.sensitive') }}</span>@endif
                                 </button>
                                 @unless($isAdministrator)
                                     <div class="level-picker" role="group" aria-label="{{ __('views.admin.roles.level_for', ['group' => $group['label']]) }}" data-js-only hidden>
-                                        <button type="button" class="level" data-level="none" aria-pressed="{{ $group['level'] === 'none' ? 'true' : 'false' }}">{{ __('permissions.levels.none') }}</button>
-                                        @foreach($group['levels'] as $level)
-                                            <button type="button" class="level" data-level="{{ $level }}" aria-pressed="{{ $group['level'] === $level ? 'true' : 'false' }}">{{ count($group['levels']) === 1 ? __('permissions.levels.all') : __('permissions.levels.'.$level) }}</button>
+                                        {{-- The same four places in every group; a level the group lacks is disabled. --}}
+                                        @foreach(['none', ...\App\Support\Permissions::LEVELS] as $level)
+                                            <button type="button" class="level" data-level="{{ $level }}" aria-pressed="{{ $group['level'] === $level ? 'true' : 'false' }}"
+                                                    @disabled($level !== 'none' && ! in_array($level, $group['levels'], true))>{{ __('permissions.levels.'.$level) }}</button>
                                         @endforeach
-                                        <span class="level level-custom" data-level-custom @if($group['level'] !== 'custom') hidden @endif>{{ __('permissions.levels.custom') }}</span>
                                     </div>
                                 @endunless
                             </div>
                             <div class="perm-group-body" id="{{ $bodyId }}">
+                                @if($group['needs_plan'])
+                                    <p class="perm-group-note">{{ __('views.admin.roles.needs_plan_hint') }}</p>
+                                @endif
                                 @foreach($group['permissions'] as $permission)
                                     <label class="permission-row @unless($permission['grantable']) is-locked @endunless"
                                            data-perm-row data-search="{{ Str::lower($permission['label'].' '.$permission['key'].' '.$group['label']) }}">
@@ -118,8 +128,7 @@
                                                 <strong>{{ $permission['label'] }}</strong>
                                                 <span class="level-tag">{{ __('permissions.levels.'.$permission['level']) }}</span>
                                                 @if($permission['area'])<span class="chip">{{ __('views.admin.permissions.area') }}</span>@endif
-                                                @if($permission['sensitive'])<span class="chip chip-sensitive"><x-icon name="alert" width="12" height="12" /> {{ __('views.admin.permissions.sensitive') }}</span>@endif
-                                                @if($permission['needs_plan'])<span class="chip chip-plan" title="{{ __('views.admin.roles.needs_plan_hint') }}">{{ __('views.admin.roles.needs_plan') }}</span>@endif
+                                                @if($permission['sensitive'])<x-icon name="alert" width="14" height="14" class="icon sensitive-mark" /><span class="visually-hidden">{{ __('views.admin.permissions.sensitive') }}</span>@endif
                                             </span>
                                             <code>{{ $permission['key'] }}</code>
                                             @unless($permission['grantable'] || $isAdministrator)
@@ -154,13 +163,13 @@
                     <div class="card-header"><h2 class="card-title">{{ __('views.admin.roles.members.title') }}</h2></div>
                     <div class="card-body">
                         @if($mayHandOut)
-                            <form method="POST" action="{{ route('admin.roles.members.store', $role) }}" class="members-add">
+                            <form method="POST" action="{{ route('admin.roles.members.store', $role) }}" class="members-add" data-guard-unsaved>
                                 @csrf
                                 <label class="form-label" for="emails">{{ __('views.admin.roles.members.add') }}</label>
                                 <textarea class="form-control @error('emails') is-invalid @enderror" id="emails" name="emails" rows="2" placeholder="{{ __('views.admin.roles.members.placeholder') }}" required>{{ old('emails') }}</textarea>
                                 <p class="form-hint">{{ __('views.admin.roles.members.hint') }}</p>
                                 @error('emails')<p class="form-error">{{ $message }}</p>@enderror
-                                <button class="btn btn-primary btn-sm" type="submit">{{ __('views.admin.roles.members.submit') }}</button>
+                                <button class="btn btn-outline btn-sm" type="submit">{{ __('views.admin.roles.members.submit') }}</button>
                             </form>
                         @else
                             <p class="muted">{{ __('views.admin.roles.members.not_yours') }}</p>

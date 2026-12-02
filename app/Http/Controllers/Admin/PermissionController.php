@@ -63,7 +63,8 @@ class PermissionController extends Controller
         $roles = $this->review->roles();
         $chosen = collect((array) $request->input('roles', []))->map(fn ($id) => (int) $id)->filter()->unique()->take(6);
 
-        $selected = $chosen->isNotEmpty()
+        // Roles were chosen (perhaps all removed again), or the four with the most people.
+        $selected = $request->has('roles')
             ? $roles->whereIn('id', $chosen->all())->values()
             : $roles->where('name', '!=', 'administrator')->sortByDesc('users_count')->take(4)->values();
 

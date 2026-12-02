@@ -36,8 +36,8 @@ class RolesTest extends TestCase
         $this->actingAs($this->createAdmin())->get(route('admin.roles.index'))
             ->assertOk()
             ->assertSee('Writes the news')
-            ->assertSee(trans_choice('views.admin.roles.people', 1))
-            ->assertSee(__('permissions.announcements.manage'))
+            ->assertSee('data-role-row="editor"', false)
+            ->assertSee(__('permissions.groups.announcements'))
             ->assertSee('href="'.route('admin.roles.edit', $role).'"', false);
 
         $this->get(route('admin.roles.index', ['q' => 'news']))->assertSee('editor')->assertDontSee('>administrator<', false);

@@ -444,14 +444,7 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 .chip-strong { background: var(--primary-lt); border-color: transparent; color: var(--primary); }
 .chip-plan { background: var(--yellow-lt); border-color: color-mix(in srgb, var(--yellow) 35%, transparent); color: #92400e; margin-inline-start: 6px; vertical-align: 1px; }
 [data-theme='dark'] .chip-plan { color: #fbbf24; }
-.role-list { list-style: none; margin: 0; padding: 0; }
-.role-row { display: flex; justify-content: space-between; gap: 24px; padding: 16px; border-top: 1px solid var(--border-color-light); }
-.role-row:first-child { border-top: 0; }
-.role-main { min-width: 0; }
-.role-main p { margin-top: 2px; max-width: 68ch; }
 .role-name { font-weight: 600; font-size: var(--fs-card); margin-inline-end: 6px; }
-.role-meta { display: grid; gap: 8px; justify-items: end; align-content: start; flex-shrink: 0; }
-.role-meta .num { color: var(--text-muted); font-size: 13px; }
 .role-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: var(--space-4); align-items: start; }
 .role-note { padding: 10px 12px; border-radius: var(--radius); background: var(--primary-lt); }
 .permission-group { border: 0; padding: 0; margin: 20px 0 0; }
@@ -468,8 +461,6 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 .access-table td { vertical-align: top; }
 @media (max-width: 900px) {
     .role-layout { grid-template-columns: minmax(0, 1fr); }
-    .role-row { flex-direction: column; gap: 8px; }
-    .role-meta { justify-items: start; }
 }
 
 // ── Roles at scale: permission editor, who-can, compare, review ──
@@ -637,3 +628,55 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
 .compare-group th { text-transform: none; }
 .review-more summary { padding: 10px 0; color: var(--primary); font-weight: 500; cursor: pointer; }
 .change-list li[hidden] { display: none; }
+
+// ── Critique fixes: roles list as a table, steadier editor, readable small text ──
+.form-control::placeholder { color: var(--text-muted); opacity: 1; }
+small, .muted small, .compare-role-head small { font-size: var(--fs-small); }
+.role-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.role-tools .list-search { margin: 0; }
+.role-tools .perm-search input { width: 260px; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 2px 12px; border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-secondary); font-size: 13px; text-decoration: none; transition: border-color 150ms $ease, background 150ms $ease; }
+.filter-chip:hover { border-color: var(--primary); color: var(--text); }
+.filter-chip[aria-current] { background: var(--primary-lt); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.filter-chip .num { color: var(--text-muted); font-weight: 400; }
+.role-table td { vertical-align: top; }
+.role-table th a { color: inherit; text-decoration: none; }
+.role-table th[aria-sort] a { color: var(--primary); }
+.role-table th[aria-sort='ascending'] a::after { content: ' ↑'; }
+.role-table th[aria-sort='descending'] a::after { content: ' ↓'; }
+.role-cell .role-name { margin-inline-end: 6px; }
+.role-description { display: block; margin-top: 2px; }
+.role-people-col { text-align: end; width: 90px; }
+.role-table tr.is-muted .role-name, .role-table tr.is-muted .num { color: var(--text-muted); }
+.perm-group-state { padding: 0 8px; border-radius: 999px; border: 1px dashed var(--border-color); color: var(--text-secondary); font-size: var(--fs-small); }
+.perm-group-state[hidden] { display: none; }
+.level-picker .level:disabled { color: var(--text-muted); opacity: 0.45; cursor: not-allowed; }
+.perm-group-note { margin: 0 0 6px; padding: 8px 12px; border-radius: var(--radius); background: var(--yellow-lt); font-size: 13px; max-width: 72ch; }
+.permission-row code { display: none; }
+[data-role-editor].show-keys .permission-row code { display: block; }
+.role-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 0; list-style: none; }
+.role-token { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 12px; border-radius: 999px; background: var(--primary-lt); border: 1px solid var(--primary); color: var(--primary); font-weight: 500; }
+.role-token a { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: inherit; text-decoration: none; font-size: 16px; }
+.role-token a:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.role-adder { position: relative; }
+.role-adder summary { list-style: none; display: inline-flex; }
+.role-adder summary::-webkit-details-marker { display: none; }
+.role-adder-panel { position: absolute; z-index: 20; inset-inline-start: 0; top: calc(100% + 6px); width: min(340px, 86vw); padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-surface); box-shadow: 0 12px 32px -12px rgba(23, 33, 30, 0.3); }
+.role-adder-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 260px; overflow-y: auto; display: grid; gap: 2px; }
+.role-adder-list .compare-role { display: flex; width: 100%; border-color: transparent; border-radius: var(--radius-sm); }
+.role-adder-list .compare-role:hover { background: var(--bg-surface-secondary); }
+.role-adder-list .compare-role small { margin-inline-start: auto; }
+.compare-role-head { max-width: 220px; }
+.change-events { display: inline-flex; margin-inline-start: 6px; }
+@media (max-width: 600px) {
+    .perm-group-head { flex-direction: column; align-items: flex-start; }
+    .role-tools .perm-search input { width: 100%; }
+    .role-tools .list-search, .role-tools .perm-search { width: 100%; }
+}
+@media (min-width: 601px) {
+    .perm-group-head { flex-wrap: nowrap; }
+    .perm-group-toggle { flex: 1 1 auto; min-width: 0; }
+    .level-picker { flex-shrink: 0; }
+}
+.compare-role-head small { text-transform: none; letter-spacing: normal; }

@@ -102,28 +102,43 @@ class AccessReview
     }
 
     /**
-     * Pairs of roles that differ by one permission or none: candidates to merge.
+     * Roles that are nearly the same, candidates to merge: groups of roles with
+     * the very same permissions, then pairs that differ by one permission.
      *
-     * @return list<array{0: Role, 1: Role, only: list<string>}>
+     * @return list<array{roles: list<Role>, only: list<string>}>
      */
     public function alike(): array
     {
         $roles = $this->roles()->filter(fn (Role $role) => $role->name !== 'administrator' && count($role->permissions ?? []) >= 2)->values();
-        $pairs = [];
+        $key = function (Role $role): string {
+            $permissions = $role->permissions ?? [];
+            sort($permissions);
 
-        foreach ($roles as $i => $first) {
-            foreach ($roles->slice($i + 1) as $second) {
+            return implode(',', $permissions);
+        };
+
+        $found = $roles->groupBy($key)
+            ->filter(fn ($same) => $same->count() > 1)
+            ->map(fn ($same) => ['roles' => $same->values()->all(), 'only' => []])
+            ->values()
+            ->all();
+
+        // One role per group of identical ones is enough to compare with the others.
+        $distinct = $roles->unique($key)->values();
+
+        foreach ($distinct as $i => $first) {
+            foreach ($distinct->slice($i + 1) as $second) {
                 $a = $first->permissions ?? [];
                 $b = $second->permissions ?? [];
                 $difference = [...array_diff($a, $b), ...array_diff($b, $a)];
 
-                if (count($difference) <= 1) {
-                    $pairs[] = [$first, $second, 'only' => $difference];
+                if (count($difference) === 1) {
+                    $found[] = ['roles' => [$first, $second], 'only' => $difference];
                 }
             }
         }
 
-        return $pairs;
+        return $found;
     }
 
     /**

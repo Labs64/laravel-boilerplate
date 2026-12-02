@@ -17,21 +17,39 @@
                 </select>
             </div>
 
-            <fieldset class="compare-roles" data-filter-list data-max-checked="6">
-                <legend class="form-label">{{ __('views.admin.permissions.compare.roles') }} <span class="muted text-small">{{ __('views.admin.permissions.compare.roles_hint') }}</span></legend>
-                @if($roles->count() > 8)
-                    <input class="form-control form-control-sm" type="search" placeholder="{{ __('views.admin.permissions.compare.find_role') }}" aria-label="{{ __('views.admin.permissions.compare.find_role') }}" data-filter-input autocomplete="off">
-                @endif
-                <div class="compare-role-list">
-                    @foreach($roles as $role)
-                        <label class="compare-role" data-filter-item="{{ Str::lower($role->name.' '.$role->description) }}">
-                            <input type="checkbox" name="roles[]" value="{{ $role->id }}" @checked($selected->contains('id', $role->id))>
+            <div class="compare-roles">
+                <span class="form-label">{{ __('views.admin.permissions.compare.roles') }} <span class="muted text-small">{{ __('views.admin.permissions.compare.roles_hint') }}</span></span>
+                <ul class="role-tokens">
+                    @foreach($selected as $role)
+                        <li class="role-token">
+                            <input type="hidden" name="roles[]" value="{{ $role->id }}">
                             <span>{{ $role->name }}</span>
-                            <small class="muted">{{ $role->users_count }}</small>
-                        </label>
+                            <a href="{{ route('admin.permissions.compare', array_filter(['roles' => $selected->pluck('id')->reject(fn ($id) => $id === $role->id)->values()->all() ?: [0], 'group' => $group, 'differences' => $differences ? 1 : null])) }}"
+                               aria-label="{{ __('views.admin.permissions.compare.remove', ['name' => $role->name]) }}">×</a>
+                        </li>
                     @endforeach
-                </div>
-            </fieldset>
+                </ul>
+                @if($selected->count() < 6)
+                    <details class="role-adder" data-filter-list>
+                        <summary class="btn btn-outline btn-sm">{{ __('views.admin.permissions.compare.add') }}</summary>
+                        <div class="role-adder-panel">
+                            <input class="form-control form-control-sm" type="search" placeholder="{{ __('views.admin.permissions.compare.find_role') }}" aria-label="{{ __('views.admin.permissions.compare.find_role') }}" data-filter-input autocomplete="off">
+                            <ul class="role-adder-list">
+                                @foreach($roles->whereNotIn('id', $selected->pluck('id')) as $role)
+                                    <li data-filter-item="{{ Str::lower($role->name.' '.$role->description) }}">
+                                        <label class="compare-role">
+                                            <input type="checkbox" name="roles[]" value="{{ $role->id }}">
+                                            <span>{{ $role->name }}</span>
+                                            <small class="muted">{{ trans_choice('views.admin.roles.people', $role->users_count) }}</small>
+                                        </label>
+                                    </li>
+                                @endforeach
+                                <li class="muted text-small" data-filter-empty hidden>{{ __('views.admin.roles.none_found') }}</li>
+                            </ul>
+                        </div>
+                    </details>
+                @endif
+            </div>
 
             <div class="compare-actions">
                 <label class="form-check">

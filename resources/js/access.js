@@ -35,7 +35,7 @@ function initRoleEditor(root) {
             return 'none';
         }
 
-        for (const button of group.querySelectorAll('.level[data-level]:not([data-level="none"])')) {
+        for (const button of group.querySelectorAll('.level[data-level]:not([data-level="none"]):not(:disabled)')) {
             const upTo = all.filter((box) => rank(box.dataset.level) <= rank(button.dataset.level));
 
             if (upTo.length === held.length && upTo.every((box) => box.checked)) {
@@ -57,7 +57,11 @@ function initRoleEditor(root) {
 
             group.querySelector('[data-group-count]').textContent = fill(root.dataset.groupTemplate, { granted: held, total: all.length });
             group.classList.toggle('has-grants', held > 0);
-            group.querySelectorAll('.level[data-level]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.level === level)));
+            const buttons = [...group.querySelectorAll('.level[data-level]')];
+            buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.level === level)));
+            // One stop per picker for the Tab key: the chosen level, or None.
+            const current = buttons.find((button) => button.dataset.level === level) || buttons[0];
+            buttons.forEach((button) => { button.tabIndex = button === current ? 0 : -1; });
 
             const custom = group.querySelector('[data-level-custom]');
             if (custom) {
@@ -92,6 +96,17 @@ function initRoleEditor(root) {
             return item;
         }));
         list.hidden = !list.children.length;
+
+        // Adding people or duplicating would discard the unsaved permissions: ask in the page.
+        document.querySelectorAll('form[data-guard-unsaved]').forEach((other) => {
+            if (parts.length) {
+                other.dataset.confirm = root.dataset.unsavedText;
+                other.dataset.confirmTitle = root.dataset.unsavedTitle;
+                other.dataset.confirmAction = root.dataset.unsavedAction;
+            } else {
+                delete other.dataset.confirm;
+            }
+        });
 
         // Granting a sensitive permission asks first (see confirm.js).
         if (sensitive.length) {
@@ -134,6 +149,19 @@ function initRoleEditor(root) {
         setOpen(group, !('collapsed' in group.dataset));
         group.querySelector('[data-perm-group-toggle]').addEventListener('click', () => setOpen(group, !group.classList.contains('is-open')));
 
+        // Arrow keys move between the levels a group has.
+        group.querySelector('.level-picker')?.addEventListener('keydown', (event) => {
+            const buttons = [...group.querySelectorAll('.level[data-level]:not(:disabled)')];
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+
+            if (step) {
+                event.preventDefault();
+                const next = buttons[(buttons.indexOf(document.activeElement) + step + buttons.length) % buttons.length];
+                next.focus();
+                next.click();
+            }
+        });
+
         group.querySelectorAll('.level[data-level]').forEach((button) => button.addEventListener('click', () => {
             for (const box of groupBoxes(group)) {
                 if (!box.disabled) {
@@ -154,6 +182,7 @@ function initRoleEditor(root) {
         }
     });
     search?.addEventListener('input', filter);
+    root.querySelector('[data-perm-show-keys]')?.addEventListener('change', (event) => root.classList.toggle('show-keys', event.target.checked));
 
     toggleAll?.addEventListener('click', () => {
         const open = !groups.every((group) => group.classList.contains('is-open'));
@@ -169,6 +198,7 @@ function initRoleEditor(root) {
 
     // Leaving with unsaved permissions asks the browser's own question.
     form.addEventListener('submit', () => { submitting = true; });
+    document.addEventListener('confirm:accepted', () => { submitting = true; });
     window.addEventListener('beforeunload', (event) => {
         if (!submitting && root.classList.contains('is-changed')) {
             event.preventDefault();
@@ -232,6 +262,15 @@ function initAutoSubmit(form) {
 }
 
 export function initAccess() {
+    // "/" puts the cursor in the page's search field, as on many lists.
+    const shortcut = document.querySelector('[data-shortcut="/"]');
+    document.addEventListener('keydown', (event) => {
+        if (shortcut && event.key === '/' && !event.target.closest('input, textarea, select, [contenteditable]')) {
+            event.preventDefault();
+            shortcut.focus();
+        }
+    });
+
     // Long lists of the review show the first entries; the rest on request.
     document.querySelectorAll('[data-show-later]').forEach((button) => button.addEventListener('click', () => {
         button.parentElement.querySelectorAll('[data-later]').forEach((item) => { item.hidden = false; });

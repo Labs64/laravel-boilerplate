@@ -121,7 +121,7 @@ const roleName = `smoke-${Date.now()}`;
 const noteTitle = `Smoke note ${Date.now()}`;
 // A row of the table engine (announcements), and a role on the roles screen.
 const row = () => page.locator('table[data-datatable] tbody tr', { hasText: noteTitle });
-const roleRow = () => page.locator('.role-row', { hasText: roleName });
+const roleRow = () => page.locator('[data-role-row]', { hasText: roleName });
 
 await check('sign in', async () => {
     await visit('/login');
@@ -261,7 +261,7 @@ await check('the permissions overview answers who can do what', async () => {
 await check('the role list finds the role by its description', async () => {
     await visit('/admin/roles?q=browser+test');
     await roleRow().waitFor();
-    expect(!(await page.locator('.role-row', { hasText: 'Every permission' }).count()), 'the search did not filter');
+    expect(!(await page.locator('[data-role-row="administrator"]').count()), 'the search did not filter');
 });
 
 await check('deleting a role asks first, and cancelling keeps it', async () => {

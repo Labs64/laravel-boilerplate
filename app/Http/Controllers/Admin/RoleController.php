@@ -25,27 +25,63 @@ class RoleController extends Controller
 {
     public function __construct(private Permissions $permissions) {}
 
+    /** The filters of the role list: what an administrator looks for among many roles. */
+    private const FILTERS = ['sensitive', 'plan', 'unused', 'empty', 'built_in'];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->string('q'));
         $permission = $request->string('permission')->toString();
         abort_if($permission !== '' && ! $this->permissions->exists($permission), 404);
+        $show = in_array($request->string('show')->toString(), self::FILTERS, true) ? $request->string('show')->toString() : null;
+        $sort = $request->string('sort')->toString() === 'people' ? 'people' : 'name';
 
-        $roles = Role::query()
+        $rows = Role::query()
             ->withCount('users')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
                 ->orWhere('description', 'like', '%'.addcslashes($search, '%_\\').'%')))
-            ->orderByRaw("CASE WHEN name = 'administrator' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get()
             // Permissions are stored as JSON, which each database queries differently.
             ->when($permission !== '', fn ($roles) => $roles->filter(fn (Role $role) => $role->name === 'administrator' || in_array($permission, $role->permissions ?? [], true)))
-            ->each(fn (Role $role) => $role->setAttribute('summary', $role->name === 'administrator' ? [] : $this->permissions->summarize($role->permissions ?? [])));
+            ->map(function (Role $role) {
+                $granted = $role->name === 'administrator' ? array_keys($this->permissions->list()) : ($role->permissions ?? []);
+
+                return [
+                    'role' => $role,
+                    'administrator' => $role->name === 'administrator',
+                    'summary' => $role->name === 'administrator' ? [] : $this->permissions->summarize($granted),
+                    'sensitive' => array_values(array_filter($granted, fn (string $key) => $this->permissions->isSensitive($key))),
+                    'plan' => $role->name !== 'administrator' && array_filter($granted, fn (string $key) => $this->permissions->needsPlan($key)) !== [],
+                    'unused' => ! $role->isProtected() && $role->users_count === 0,
+                    'empty' => $role->name !== 'administrator' && $granted === [],
+                    'built_in' => $role->isProtected(),
+                ];
+            });
+
+        $counts = collect(self::FILTERS)->mapWithKeys(fn (string $filter) => [$filter => $rows->filter(fn (array $row) => (bool) $row[$filter])->count()]);
+
+        if ($show !== null) {
+            $rows = $rows->filter(fn (array $row) => (bool) $row[$show]);
+        }
+
+        $rows = $rows
+            ->sortBy([
+                fn (array $a, array $b) => $b['administrator'] <=> $a['administrator'],
+                $sort === 'people'
+                    ? fn (array $a, array $b) => $b['role']->users_count <=> $a['role']->users_count ?: strcmp($a['role']->name, $b['role']->name)
+                    : fn (array $a, array $b) => strcmp($a['role']->name, $b['role']->name),
+            ])
+            ->values();
 
         return view('admin.roles.index', [
-            'roles' => $roles,
+            'rows' => $rows,
             'search' => $search,
+            'show' => $show,
+            'sort' => $sort,
+            'counts' => $counts,
+            'filters' => self::FILTERS,
             'permission' => $permission !== '' ? $this->permissions->label($permission) : null,
         ]);
     }
