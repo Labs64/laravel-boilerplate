@@ -520,5 +520,7 @@
   "views.tour.recent_users.title": "Newest users",
   "views.tour.recent_users.description": "Who joined lately, and who hasn't confirmed their address yet.",
   "permissions.announcements.view": "Read announcements",
-  "views.home.choose_plan": "Choose a plan"
+  "views.home.choose_plan": "Choose a plan",
+  "views.admin.permissions.administration_note": "These work only together with \":permission\", because every screen of the admin area needs it.",
+  "views.admin.permissions.needs_admin_access": "Saved, but :roles can't use their administration permissions yet: tick \":permission\" for them too."
 }
