@@ -153,6 +153,18 @@ Nobody changes or deletes an account that holds a permission they lack, or hands
 
 Off by default. `LEGAL_PAGES=true` publishes `/terms` and `/privacy` from the Markdown in `resources/markdown/legal` and links them in the footers; replace the sample texts first. `LEGAL_ACCEPT_AT_REGISTRATION=true` then adds a box to the registration form that must be ticked, and stores the time in `users.terms_accepted_at`. Sign-ups through a social provider are not asked.
 
+### API
+
+Off by default. With `API_ENABLED=true`, users create tokens on their account page (after giving their password again) and call the JSON API under `/api/v1` with `Authorization: Bearer <token>`:
+
+| Address | Needs |
+| --- | --- |
+| `GET /api/v1/user` | any token: the token's own user |
+| `GET /api/v1/users`, `GET /api/v1/users/{id}` | `admin.access` and `users.manage` |
+| `GET /api/v1/roles` | `admin.access` and `roles.manage` |
+
+A token's abilities are permissions from `config/permissions.php`, and a user can only tick the ones they have. Every request checks both again, so taking a permission from a role, deactivating a user or deleting the token stops it at once. `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS` applies to the admin abilities too. `API_PRODUCT_MODULE` puts the API behind a NetLicensing licence; `API_RATE_LIMIT` and `API_TOKEN_EXPIRATION` are in `.env.example`. Add endpoints in `routes/api.php` with `token.can:` and an API resource in `app/Http/Resources/V1`.
+
 ### Add a guided tour to a page
 
 Put `<x-tour>` in the content of the page. The button that starts it appears in the top bar, and the first and last step are the same on every page:

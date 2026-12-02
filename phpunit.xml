@@ -38,6 +38,8 @@
         <env name="ENABLE_REGISTRATION" value="true"/>
         <env name="LEGAL_PAGES" value="false"/>
         <env name="LEGAL_ACCEPT_AT_REGISTRATION" value="false"/>
+        <env name="API_ENABLED" value="false"/>
+        <env name="API_PRODUCT_MODULE" value=""/>
         <env name="REGISTRATION_CAPTCHA_STATUS" value="false"/>
         <env name="NETLICENSING_PRODUCT_NUMBER" value="PRODUCT-1"/>
         <env name="NETLICENSING_PRODUCT_MODULE_NUMBER" value="MODULE-1"/>

@@ -50,6 +50,10 @@
             @include('account.passkeys')
         @endunless
 
+        @if(config('api.enabled'))
+            @include('account.api-tokens')
+        @endif
+
         <div class="card public-panel">
             <h2>{{ __('views.account.social.header') }}</h2>
             @forelse($providers as $provider)

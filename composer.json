@@ -41,6 +41,7 @@
         "labs64/netlicensingclient-php": "^2.7",
         "laravel/fortify": "^1.44",
         "laravel/framework": "^13.44",
+        "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.2",
         "opcodesio/log-viewer": "^3.24",
