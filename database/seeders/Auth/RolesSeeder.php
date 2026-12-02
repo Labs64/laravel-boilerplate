@@ -21,7 +21,11 @@ class RolesSeeder extends Seeder
         $this->disableForeignKeys();
         $this->truncate('roles');
 
-        $roles = [['name' => 'administrator'], ['name' => 'authenticated']];
+        // The default role opens the areas of the application; administrators have every permission anyway.
+        $roles = [
+            ['name' => 'administrator', 'permissions' => null],
+            ['name' => 'authenticated', 'permissions' => json_encode(config('permissions.areas'))],
+        ];
 
         DB::table('roles')->insert($roles);
 

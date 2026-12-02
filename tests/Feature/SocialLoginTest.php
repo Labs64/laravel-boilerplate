@@ -35,7 +35,7 @@ class SocialLoginTest extends TestCase
     {
         $this->fakeProviderUser('social@example.com', 'github');
 
-        $this->get('/social/login/github')->assertRedirect(route('protection.membership'));
+        $this->get('/social/login/github')->assertRedirect(route('home'));
 
         $user = User::whereEmail('social@example.com')->firstOrFail();
         $this->assertAuthenticatedAs($user);
@@ -62,7 +62,7 @@ class SocialLoginTest extends TestCase
     {
         $this->fakeProviderUser(null, 'facebook');
 
-        $this->get('/social/login/facebook')->assertRedirect(route('protection.membership'));
+        $this->get('/social/login/facebook')->assertRedirect(route('home'));
 
         $user = User::whereEmail('12345@facebook.com')->firstOrFail();
         $this->assertTrue((bool) $user->confirmed);
@@ -109,7 +109,7 @@ class SocialLoginTest extends TestCase
         $user = $this->createUser();
         $this->fakeProviderUser($user->email, $provider, $raw);
 
-        $this->get('/social/login/'.$provider)->assertRedirect(route('protection.membership'));
+        $this->get('/social/login/'.$provider)->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => $provider]);
@@ -120,7 +120,7 @@ class SocialLoginTest extends TestCase
         $user = $this->createUser(['email' => 'jane@example.com']);
         $this->fakeProviderUser('Jane@Example.com', 'github');
 
-        $this->get('/social/login/github')->assertRedirect(route('protection.membership'));
+        $this->get('/social/login/github')->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame(1, User::count());
@@ -225,7 +225,7 @@ class SocialLoginTest extends TestCase
         $user->providers()->create(['provider' => 'facebook', 'provider_id' => '12345', 'token' => 'old']);
         $this->fakeProviderUser($user->email);
 
-        $this->get('/social/login/facebook')->assertRedirect(route('protection.membership'));
+        $this->get('/social/login/facebook')->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
     }

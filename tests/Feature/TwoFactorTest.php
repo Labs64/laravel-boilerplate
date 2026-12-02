@@ -78,7 +78,7 @@ class TwoFactorTest extends TestCase
 
         $this->get(route('two-factor.login'))->assertOk()->assertSee('name="code"', false);
 
-        $this->post(route('two-factor.login.store'), ['code' => $this->codeFor($secret)])->assertRedirect(route('protection.membership'));
+        $this->post(route('two-factor.login.store'), ['code' => $this->codeFor($secret)])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login);
@@ -101,7 +101,7 @@ class TwoFactorTest extends TestCase
         $this->enableTwoFactor($user, ['recovery-code-1', 'recovery-code-2']);
 
         $this->signIn($user);
-        $this->post(route('two-factor.login.store'), ['recovery_code' => 'recovery-code-1'])->assertRedirect(route('protection.membership'));
+        $this->post(route('two-factor.login.store'), ['recovery_code' => 'recovery-code-1'])->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($user);
         $this->assertNotContains('recovery-code-1', $user->fresh()->recoveryCodes());
 
@@ -191,7 +191,7 @@ class TwoFactorTest extends TestCase
         $this->signInWithGithub($user)->assertRedirect(route('two-factor.login'));
         $this->assertGuest();
 
-        $this->post(route('two-factor.login.store'), ['code' => $this->codeFor($secret)])->assertRedirect(route('protection.membership'));
+        $this->post(route('two-factor.login.store'), ['code' => $this->codeFor($secret)])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
     }
@@ -200,7 +200,7 @@ class TwoFactorTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->signInWithGithub($user)->assertRedirect(route('protection.membership'));
+        $this->signInWithGithub($user)->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
     }

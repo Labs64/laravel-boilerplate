@@ -10,20 +10,33 @@
  *   'url'    => an external address, opened in a new tab
  *
  * Optional:
- *   'active' => more route name patterns that highlight the item
- *   'can'    => a gate ability; the item is hidden from users who lack it
- *   'title'  => a tooltip
+ *   'active'      => more route name patterns that highlight the item
+ *   'can'         => a gate ability; the item is hidden from users who lack it
+ *   'title'       => a tooltip
+ *   'description' => a sentence for the card of the item on the home page
+ *
+ * A group may have a 'can' too, which hides all its items. Every signed-in user
+ * sees this sidebar: the workspace lists the areas of the application, and the
+ * administration groups need "admin.access". An area of your own is an item in
+ * the workspace with the permission that opens it; tick that permission for the
+ * roles that may use it under Permissions.
  */
 return [
     [
-        'label' => 'views.backend.section.navigation.sub_header_0',
+        'key' => 'workspace',
+        'label' => 'views.navigation.workspace',
         'items' => [
-            ['label' => 'views.backend.section.navigation.menu_0_1', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
+            ['label' => 'views.navigation.home', 'route' => 'home', 'icon' => 'home'],
+            ['label' => 'views.navigation.announcements', 'route' => 'announcements', 'icon' => 'megaphone', 'can' => 'announcements.view', 'description' => 'views.navigation.announcements_description'],
+            ['label' => 'views.navigation.example', 'route' => 'member.example', 'icon' => 'star', 'description' => 'views.navigation.example_description'],
         ],
     ],
     [
         'label' => 'views.backend.section.navigation.sub_header_1',
+        'can' => 'admin.access',
         'items' => [
+            ['label' => 'views.backend.section.navigation.menu_0_1', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
+            ['label' => 'views.admin.announcements.title', 'route' => 'admin.announcements.index', 'icon' => 'megaphone', 'can' => 'announcements.manage', 'active' => ['admin.announcements.*']],
             ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'can' => 'users.manage', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
             ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore', 'can' => 'users.manage'],
             ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'can' => 'roles.manage', 'active' => ['admin.roles.*']],
@@ -33,6 +46,7 @@ return [
     ],
     [
         'label' => 'views.backend.section.navigation.sub_header_2',
+        'can' => 'admin.access',
         'items' => [
             ['label' => 'views.backend.section.navigation.menu_2_2', 'route' => 'admin.activity', 'icon' => 'restore', 'can' => 'activity.view'],
             ['label' => 'views.backend.section.navigation.menu_2_1', 'route' => 'log-viewer.index', 'icon' => 'logs', 'can' => 'viewLogViewer'],

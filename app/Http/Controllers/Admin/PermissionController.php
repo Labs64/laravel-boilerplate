@@ -21,6 +21,7 @@ class PermissionController extends Controller
         return view('admin.permissions', [
             'roles' => Role::orderBy('name')->get(),
             'permissions' => config('permissions.list'),
+            'areas' => config('permissions.areas', []),
             'grantable' => ApiTokenController::grantable($request->user()),
         ]);
     }

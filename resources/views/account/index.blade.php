@@ -1,10 +1,14 @@
-@extends('layouts.welcome')
+@extends('layouts.shell')
 
 @section('title', __('views.account.header'))
 
 @section('content')
     <div class="account">
-        <h1>{{ __('views.account.header') }}</h1>
+        <div class="card public-panel" id="account-membership">
+            <h2>{{ __('views.membership.title') }}</h2>
+            @include('partials.membership-status', ['status' => $membership, 'shopUrl' => $shopUrl, 'shop' => ! session('impersonator_id')])
+            <p style="margin-top: 10px"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
+        </div>
 
         <div class="card public-panel" id="account-profile">
             <h2>{{ __('views.account.profile.header') }}</h2>

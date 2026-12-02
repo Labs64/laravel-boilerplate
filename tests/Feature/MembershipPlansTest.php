@@ -56,16 +56,22 @@ class MembershipPlansTest extends TestCase
             ->assertDontSee('FromService');
     }
 
-    public function test_a_key_that_may_not_read_the_plans_is_told_why(): void
+    public function test_a_key_that_may_not_read_the_plans_is_explained_to_those_who_manage_memberships(): void
     {
         [$curl, $restore] = $this->transport(403);
-        $user = $this->createUser();
+        $user = $this->createUserWithPermissions(['membership.manage']);
         $this->cacheValidation($user, false);
 
         try {
             $this->actingAs($user)->get(route('protection.membership.failed'))
                 ->assertOk()
                 ->assertSee(__('views.membership.plans.forbidden'));
+
+            $member = $this->createUser();
+            $this->cacheValidation($member, false);
+            $this->actingAs($member)->get(route('protection.membership.failed'))
+                ->assertOk()
+                ->assertDontSee(__('views.membership.plans.forbidden'));
         } finally {
             $restore();
         }
@@ -75,7 +81,7 @@ class MembershipPlansTest extends TestCase
     {
         Exceptions::fake();
         [$curl, $restore] = $this->transport(500);
-        $user = $this->createUser();
+        $user = $this->createUserWithPermissions(['membership.manage']);
         $this->cacheValidation($user, false);
 
         try {
@@ -98,7 +104,7 @@ class MembershipPlansTest extends TestCase
         $curl->shouldReceive('setHeader', 'removeHeader');
         $curl->shouldReceive('get', 'post')->andThrow(new \ErrorException('Could not resolve host'));
         $property->setValue(NetLicensingService::getInstance(), $curl);
-        $user = $this->createUser();
+        $user = $this->createUserWithPermissions(['membership.manage']);
         $this->cacheValidation($user, false);
 
         try {
@@ -121,7 +127,7 @@ class MembershipPlansTest extends TestCase
             ->assertRedirect(route('protection.membership'));
 
         $this->assertTrue($user->fresh()->hasAccess('MODULE-1'));
-        $this->get(route('protection.membership'))->assertOk()->assertSee(__('views.membership.page.confirmed'));
+        $this->get(route('protection.membership'))->assertOk()->assertSee(__('views.membership.state.active'));
     }
 
     public function test_a_failed_check_is_reported_and_keeps_the_stored_answer(): void

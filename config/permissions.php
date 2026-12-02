@@ -15,11 +15,22 @@ return [
     */
 
     'list' => [
+        'announcements.view' => 'permissions.announcements.view',
         'admin.access' => 'permissions.admin.access',
         'users.manage' => 'permissions.users.manage',
         'roles.manage' => 'permissions.roles.manage',
         'membership.manage' => 'permissions.membership.manage',
         'logs.view' => 'permissions.logs.view',
         'activity.view' => 'permissions.activity.view',
+        'announcements.manage' => 'permissions.announcements.manage',
+    ],
+
+    /*
+     * The permissions that open an area of the application to its users, rather
+     * than a part of the admin area. The matrix lists them first, so that an
+     * administrator decides there which roles see which areas.
+     */
+    'areas' => [
+        'announcements.view',
     ],
 ];

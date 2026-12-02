@@ -144,7 +144,7 @@ class SignInRulesTest extends TestCase
         $user = $this->createUser();
         $this->signInAndRemember($user);
         $this->forgetSignedInUser();
-        $this->get('/')->assertOk();
+        $this->get(route('home'))->assertOk();
         $this->assertAuthenticated();
 
         $user->update(['active' => false]);

@@ -2,6 +2,9 @@
 @php
     // 24px grid, 1.5 stroke, matching the Gentelella icon style.
     $paths = [
+        'home' => '<path d="M3 11l9-7 9 7M5 9.500V20h5v-6h4v6h5V9.500"/>',
+        'megaphone' => '<path d="M3 10v4h4l6 4V6l-6 4H3zM17 8a5 5 0 010 8M7 14l1 5h3l-1-5"/>',
+        'star' => '<path d="M12 3l2.800 5.700 6.200.900-4.500 4.400 1.100 6.200L12 17.300 6.400 20.200l1.100-6.200L3 9.600l6.200-.900L12 3z"/>',
         'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="10" width="7" height="11" rx="1.5"/>',
         'users' => '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.1a4 4 0 010 7.8M22 20c0-3-1.9-5.600-4.500-6.600"/>',
         'user-check' => '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7M16 11l2 2 4-4"/>',

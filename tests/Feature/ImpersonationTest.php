@@ -45,7 +45,7 @@ class ImpersonationTest extends TestCase
         $this->start($user)->assertRedirect('/');
 
         $this->assertAuthenticatedAs($user);
-        $this->get('/')->assertOk()
+        $this->get(route('home'))->assertOk()
             ->assertSee(__('views.impersonation.banner', ['name' => 'Jane Example']))
             ->assertSee(route('impersonation.stop'), false);
         $this->assertNull($user->fresh()->last_login);

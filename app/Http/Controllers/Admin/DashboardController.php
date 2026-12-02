@@ -4,29 +4,41 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
+use App\Models\Protection\ProtectionValidation;
 use App\Support\LogStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Spatie\Activitylog\Models\Activity;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    /**
+     * What an administrator should know at a glance: who joined, who needs help,
+     * how many plans are active and how well accounts are protected, then the
+     * newest users, the latest changes and the logs, each for the viewers whose
+     * permissions open the screen it leads to.
+     */
+    public function index(Request $request): View
     {
+        /** @var User $viewer */
+        $viewer = $request->user();
+
         $counts = [
-            'users' => DB::table('users')->count(),
-            'users_unconfirmed' => DB::table('users')->where('confirmed', false)->count(),
-            'users_inactive' => DB::table('users')->where('active', false)->count(),
-            'protected_pages' => collect(Route::getRoutes()->getRoutes())
-                ->flatMap(fn ($route) => $route->middleware())
-                ->filter(fn ($middleware) => str_contains($middleware, 'protection'))
-                ->count(),
+            'users' => User::count(),
+            'users_new' => User::where('created_at', '>=', now()->subDays(7))->count(),
+            'users_unconfirmed' => User::where('confirmed', false)->count(),
+            'users_inactive' => User::where('active', false)->count(),
+            'two_factor' => User::whereNotNull('two_factor_confirmed_at')->count(),
+            'memberships' => $this->activeMemberships(),
         ];
 
-        return view('admin.dashboard', ['counts' => $counts]);
+        return view('admin.dashboard', [
+            'counts' => $counts,
+            'recentUsers' => $viewer->can('users.manage') ? User::latest()->limit(6)->get() : null,
+            'recentActivity' => $viewer->can('activity.view') ? Activity::with('causer')->latest()->limit(8)->get() : null,
+        ]);
     }
 
     public function getLogChartData(Request $request, LogStats $logs): JsonResponse
@@ -40,6 +52,16 @@ class DashboardController extends Controller
         abort_if(Carbon::parse($data['start'])->diffInDays($data['end']) > 366, 422);
 
         return response()->json($logs->between(Carbon::parse($data['start']), Carbon::parse($data['end'])));
+    }
+
+    /** The users whose stored validation says that their plan is valid. */
+    private function activeMemberships(): int
+    {
+        $module = config('protection.membership.product_module_number');
+
+        return ProtectionValidation::where('ttl', '>', now())->get()
+            ->filter(fn (ProtectionValidation $validation) => $validation->isValid($module))
+            ->count();
     }
 
     public function getRegistrationChartData(): JsonResponse

@@ -10,8 +10,8 @@ use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 
 /**
- * After signing in, an administrator lands on the dashboard and everybody else
- * in the member area, whichever page was asked for before.
+ * After signing in, an administrator lands on the admin dashboard and everybody
+ * else on their home page, whichever page was asked for before.
  */
 class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseContract
 {
@@ -29,6 +29,6 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseCont
     {
         session()->forget('url.intended');
 
-        return redirect()->route($user->hasRole('administrator') ? 'admin.dashboard' : 'protection.membership');
+        return redirect()->route($user->hasRole('administrator') ? 'admin.dashboard' : 'home');
     }
 }

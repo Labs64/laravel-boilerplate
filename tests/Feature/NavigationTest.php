@@ -44,6 +44,40 @@ class NavigationTest extends TestCase
         $this->assertSame(['Users'], array_column($groups[0]['items'], 'label'));
     }
 
+    public function test_a_group_may_need_a_permission_for_all_its_items(): void
+    {
+        config(['menu' => [
+            ['label' => 'Workspace', 'items' => [['label' => 'Home', 'route' => 'home']]],
+            ['label' => 'Administration', 'can' => 'admin.access', 'items' => [['label' => 'Users', 'route' => 'admin.users']]],
+        ]]);
+
+        $this->actingAs($this->createUser());
+        $this->assertSame(['Workspace'], array_column(app(Menu::class)->groups(), 'label'));
+
+        $this->actingAs($this->createUserWithPermissions(['admin.access']));
+        $this->assertSame(['Workspace', 'Administration'], array_column(app(Menu::class)->groups(), 'label'));
+    }
+
+    public function test_every_signed_in_user_gets_the_sidebar_with_only_their_areas(): void
+    {
+        $this->actingAs($this->createUser())->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="sidebar"', false)
+            ->assertSee(route('announcements'), false)
+            ->assertDontSee(route('admin.dashboard'), false)
+            ->assertDontSee(route('admin.users'), false);
+    }
+
+    public function test_the_areas_are_the_workspace_items_after_home(): void
+    {
+        $this->actingAs($this->createUser());
+
+        $areas = app(Menu::class)->areas();
+
+        $this->assertSame([route('announcements'), route('member.example')], array_column($areas, 'href'));
+        $this->assertNotEmpty($areas[0]['description']);
+    }
+
     public function test_the_current_page_is_marked_active(): void
     {
         $user = $this->createUser();

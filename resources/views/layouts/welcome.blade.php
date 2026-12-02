@@ -3,8 +3,6 @@
 @section('page')
     <div class="public-page">
         <nav class="public-nav">
-            <a class="btn btn-ghost" href="{{ route('protection.membership') }}">{{ __('views.welcome.member_area') }}</a>
-
             @guest
                 @if(config('auth.users.registration'))
                     <a class="btn btn-ghost" href="{{ url('/register') }}">{{ __('views.welcome.register') }}</a>
@@ -17,11 +15,7 @@
                         <span class="tour-label">{{ __('views.welcome.guide') }}</span>
                     </button>
                 @endif
-                <a class="btn btn-ghost" href="{{ route('account') }}">{{ __('views.account.nav') }}</a>
-
-                @if(auth()->user()->hasRole('administrator'))
-                    <a class="btn btn-primary" href="{{ url('/admin') }}">{{ __('views.welcome.admin') }}</a>
-                @endif
+                <a class="btn btn-primary" href="{{ route('home') }}">{{ __('views.welcome.home') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn btn-ghost">{{ __('views.welcome.logout') }}</button>

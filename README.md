@@ -24,19 +24,20 @@ A Laravel 13 starter with the parts every application needs already built, teste
 
 | | |
 | --- | --- |
+| **Home and areas** | Every user lands on a home page with the areas their role opens, their plan, how well their account is protected and the latest announcements. Administrators decide which roles see which areas |
 | **Accounts** | Registration with email confirmation, password reset, social login, two-factor authentication (authenticator app and recovery codes) and passkeys, an account page (name, password, linked providers, devices, deletion), invisible reCAPTCHA |
-| **Admin area** | Dashboard, users with invitations and restore, roles and what each may do, sign in as a user, activity log, log viewer, command palette (Cmd+K / Ctrl+K) |
+| **Admin area** | Dashboard of what needs attention, announcements, users with invitations and restore, roles and what each may do, sign in as a user, activity log, log viewer, command palette (Cmd+K / Ctrl+K) |
 | **Admin screens** | Generated from a model, with server-side tables, search and CSV export |
 | **API** | JSON under `/api/v1` with tokens that users create on their account page, limited to the permissions they tick |
 | **Guided tours** | Built into the interface, a tour per page, finished tours remembered per user, using [GuideChimp](https://www.labs64.com/guidechimp/) |
 | **Extras** | Terms and privacy pages, translations, meta tags, Gravatar, Google Analytics, error reports by email |
 | **Developer tools** | Docker environment, tests, browser smoke test with accessibility checks, code style, static analysis, GitHub Actions, an installation doctor |
-| **Licensing** (optional) | Membership plans and access control with [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme), offline until you connect it |
+| **Licensing** (optional) | Membership plans bought in the NetLicensing Shop and validated by [Labs64 NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme), offline until you connect it |
 
 <table>
   <tr>
     <td width="50%"><img src="assets/screenshots/sign-in.png" alt="The sign-in page with a link to register and to reset a password"><br><sub>Sign-in, registration and password reset</sub></td>
-    <td width="50%"><img src="assets/screenshots/dashboard.png" alt="The admin dashboard with user counts, log statistics and a sidebar"><br><sub>Admin dashboard</sub></td>
+    <td width="50%"><img src="assets/screenshots/dashboard.png" alt="The admin dashboard with users, users needing attention, active plans, two-factor adoption, the newest users and the latest activity"><br><sub>Admin dashboard</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="assets/screenshots/users.png" alt="The list of users with search, roles, status and an Add user button"><br><sub>Users, with invitations and restore</sub></td>
@@ -167,6 +168,8 @@ One limit of the table package: CSV exports don't neutralize spreadsheet formula
 
 ## Built in
 
+**Areas.** Each item under *Workspace* in the sidebar is an area. A user sees an area, in the sidebar and on Home, when their role has its permission; tick it under **Permissions**, where the areas come first. **Announcements** is the example: administrators write them, the default role reads them. To add an area, give its route a permission (`can:reports.view`), list that permission under `areas` in `config/permissions.php` and add the item to the workspace in `config/menu.php`.
+
 **Roles and permissions.** Administrators may do everything; tick what other roles may do under **Permissions**. Hand out part of the admin area safely: nobody grants a permission they lack or touches a stronger account, not even a role manager. [More in the wiki](https://github.com/Labs64/laravel-boilerplate/wiki/Roles-and-permissions).
 
 **Sign in as a user.** Administrators open a user's session from the users list to see what they see: read-only, never into another administrator, and recorded in the activity log. [More](https://github.com/Labs64/laravel-boilerplate/wiki/Roles-and-permissions#sign-in-as-a-user).
@@ -187,7 +190,7 @@ One limit of the table package: CSV exports don't neutralize spreadsheet formula
 @endprotection
 ```
 
-A new installation runs licensing offline (`NETLICENSING_DRIVER=fake`) and lets everybody in, so you can build the member area first. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
+Users see their plan on Home, on their account page and under **Membership**, with a button to buy or extend it in the NetLicensing Shop; NetLicensing validates it. A new installation runs licensing offline (`NETLICENSING_DRIVER=fake`) and lets everybody in, so you can build the member area first. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
 
 ## Security
 

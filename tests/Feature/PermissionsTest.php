@@ -25,11 +25,23 @@ class PermissionsTest extends TestCase
 
     public function test_a_role_without_permissions_grants_nothing(): void
     {
-        $user = $this->createUser();
+        $user = $this->createUser([], ['plain']);
 
         foreach (array_keys(config('permissions.list')) as $permission) {
             $this->assertFalse($user->hasPermission($permission), $permission);
         }
+    }
+
+    public function test_the_matrix_lists_the_areas_of_the_application_before_the_administration(): void
+    {
+        $this->actingAs($this->createAdmin())->get(route('admin.permissions'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                __('views.admin.permissions.areas'),
+                __('permissions.announcements.view'),
+                __('views.admin.permissions.administration'),
+                __('permissions.admin.access'),
+            ]);
     }
 
     public function test_the_admin_area_needs_its_own_permission(): void

@@ -1,6 +1,6 @@
 <aside class="sidebar" id="sidebar" aria-label="{{ __('views.backend.section.navigation.label') }}">
     <div class="sidebar-brand">
-        <a href="{{ route('admin.dashboard') }}">
+        <a href="{{ route('home') }}">
             <div class="brand-icon" aria-hidden="true">{{ mb_substr(config('app.name'), 0, 1) }}</div>
             <div class="brand-name" title="{{ config('app.name') }}">{{ config('app.name') }}</div>
         </a>

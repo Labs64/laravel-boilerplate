@@ -11,13 +11,17 @@ use Illuminate\Support\Facades\Route;
 class Menu
 {
     /**
-     * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, title: ?string, external: bool, active: bool}>}>
+     * @return list<array{key: ?string, label: string, items: list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>}>
      */
     public function groups(): array
     {
         $groups = [];
 
         foreach ((array) config('menu') as $group) {
+            if (isset($group['can']) && ! Gate::allows($group['can'])) {
+                continue;
+            }
+
             $items = [];
 
             foreach ($group['items'] as $item) {
@@ -27,11 +31,24 @@ class Menu
             }
 
             if ($items) {
-                $groups[] = ['label' => __($group['label']), 'items' => $items];
+                $groups[] = ['key' => $group['key'] ?? null, 'label' => __($group['label']), 'items' => $items];
             }
         }
 
         return $groups;
+    }
+
+    /**
+     * The areas of the application the user may open: the workspace items after
+     * the first (home), for the cards of the home page.
+     *
+     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>
+     */
+    public function areas(): array
+    {
+        $workspace = collect($this->groups())->firstWhere('key', 'workspace');
+
+        return array_slice($workspace['items'] ?? [], 1);
     }
 
     /**
@@ -59,7 +76,7 @@ class Menu
 
     /**
      * @param  array<string, mixed>  $item
-     * @return array{label: string, href: string, icon: string, title: ?string, external: bool, active: bool}|null
+     * @return array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}|null
      */
     private function resolve(array $item): ?array
     {
@@ -78,6 +95,7 @@ class Menu
             'href' => $route !== null ? route($route) : $item['url'],
             'icon' => $item['icon'] ?? 'dashboard',
             'title' => $item['title'] ?? null,
+            'description' => isset($item['description']) ? __($item['description']) : null,
             'external' => $route === null,
             'active' => $route !== null && request()->routeIs($route, ...($item['active'] ?? [])),
         ];

@@ -28,7 +28,7 @@ class PublicPagesTest extends TestCase
             ->assertSee('admin.laravel@labs64.com')
             ->assertSee('data-sample-password="demo"', false);
 
-        $this->actingAs($this->createUser())->get('/')->assertOk();
+        $this->actingAs($this->createUser())->get('/')->assertRedirect(route('home'));
     }
 
     public function test_setup_does_not_create_sample_accounts_in_production(): void
@@ -87,10 +87,10 @@ class PublicPagesTest extends TestCase
             ->assertSee('property="og:title"', false);
     }
 
-    public function test_administrators_get_a_link_to_the_admin_area(): void
+    public function test_only_users_who_may_enter_the_admin_area_get_a_link_to_it(): void
     {
-        $this->actingAs($this->createAdmin())->get('/')->assertSee(url('/admin'));
-        $this->actingAs($this->createUser())->get('/')->assertDontSee('href="'.url('/admin').'"', false);
+        $this->actingAs($this->createAdmin())->get(route('home'))->assertSee('href="'.route('admin.dashboard').'"', false);
+        $this->actingAs($this->createUser())->get(route('home'))->assertDontSee('href="'.route('admin.dashboard').'"', false);
     }
 
     public function test_locale_follows_the_browser_when_it_is_allowed(): void

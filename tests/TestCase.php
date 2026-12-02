@@ -4,6 +4,11 @@ namespace Tests;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Mockery;
+use NetLicensing\NetLicensingCurl;
+use NetLicensing\NetLicensingService;
+use ReflectionProperty;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -13,6 +18,23 @@ abstract class TestCase extends BaseTestCase
 
         // Tests do not need a front-end build.
         $this->withoutVite();
+
+        $this->refuseNetLicensingRequests();
+    }
+
+    /**
+     * Tests never call NetLicensing. A page that asks it without a fake (useFakeLicensing(),
+     * cacheValidation() or the transport of NetLicensingTest) gets an error instead, which
+     * the licence checks treat as a refusal.
+     */
+    private function refuseNetLicensingRequests(): void
+    {
+        $curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
+        $curl->shouldReceive('setHeader', 'removeHeader', 'setUserAgent');
+        $curl->shouldReceive('get', 'post', 'put', 'delete')
+            ->andThrow(new RuntimeException('Tests never call NetLicensing: use a fake.'));
+
+        (new ReflectionProperty(NetLicensingService::class, 'curl'))->setValue(NetLicensingService::getInstance(), $curl);
     }
 
     /**

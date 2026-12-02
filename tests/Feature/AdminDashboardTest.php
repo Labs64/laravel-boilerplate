@@ -39,19 +39,41 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($this->createAdmin())->get($page)->assertOk();
     }
 
-    public function test_dashboard_shows_user_counts(): void
+    public function test_dashboard_shows_what_needs_attention(): void
     {
         $admin = $this->createAdmin();
         $this->createUser(['confirmed' => false]);
-        $this->createUser(['active' => false]);
+        $this->createUser(['active' => false])->forceFill(['two_factor_confirmed_at' => now()])->save();
+        $this->createUser()->forceFill(['created_at' => now()->subMonth()])->save();
+        $member = $this->createUser();
+        $this->cacheValidation($member, true);
 
         $this->actingAs($admin)->get('/admin')->assertOk()->assertViewHas('counts', [
-            'users' => 3,
+            'users' => 5,
+            'users_new' => 4,
             'users_unconfirmed' => 1,
             'users_inactive' => 1,
-            // The membership page and the licensed example.
-            'protected_pages' => 2,
+            'two_factor' => 1,
+            'memberships' => 1,
         ]);
+    }
+
+    public function test_the_widgets_follow_the_permissions_of_the_viewer(): void
+    {
+        $newcomer = $this->createUser(['name' => 'Nora Newcomer']);
+
+        $this->actingAs($this->createUserWithPermissions(['admin.access']))->get('/admin')
+            ->assertOk()
+            ->assertDontSee('Nora Newcomer')
+            ->assertDontSee('id="recent_activity"', false)
+            ->assertDontSee('id="log_activity"', false);
+        $this->get(route('admin.dashboard.log.chart', ['start' => '2001-01-01', 'end' => '2001-01-02']))->assertForbidden();
+
+        $this->actingAs($this->createUserWithPermissions(['admin.access', 'users.manage', 'activity.view', 'logs.view']))->get('/admin')
+            ->assertSee('Nora Newcomer')
+            ->assertSee(route('admin.users.show', $newcomer), false)
+            ->assertSee('id="recent_activity"', false)
+            ->assertSee('id="log_activity"', false);
     }
 
     public function test_log_chart_counts_entries_per_level_and_day(): void

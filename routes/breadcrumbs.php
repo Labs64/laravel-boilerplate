@@ -49,3 +49,16 @@ foreach (['create', 'edit'] as $screen) {
         $trail->push(__("views.admin.roles.{$screen}"));
     });
 }
+
+Breadcrumbs::for('admin.announcements.index', function (Trail $trail) {
+    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->push(__('views.admin.announcements.title'));
+});
+
+foreach (['create', 'edit'] as $screen) {
+    Breadcrumbs::for("admin.announcements.{$screen}", function (Trail $trail) use ($screen) {
+        $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+        $trail->push(__('views.admin.announcements.title'), route('admin.announcements.index'));
+        $trail->push(__("views.admin.announcements.{$screen}"));
+    });
+}

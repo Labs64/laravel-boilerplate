@@ -23,7 +23,15 @@ trait CreatesUsers
         ], $attributes));
 
         foreach ($roles as $name) {
-            $user->roles()->attach(Role::firstOrCreate(['name' => $name]));
+            $role = Role::firstOrNew(['name' => $name]);
+
+            // Like a new installation, the default role opens the areas of the application.
+            if (! $role->exists && $name === config('auth.users.default_role')) {
+                $role->forceFill(['permissions' => config('permissions.areas')]);
+            }
+
+            $role->save();
+            $user->roles()->attach($role);
         }
 
         return $user->fresh();

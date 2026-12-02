@@ -14,8 +14,8 @@ class SessionSecurityTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('protection.membership'));
-        $this->get('/')->assertOk();
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('home'));
+        $this->get(route('home'))->assertOk();
 
         // The password changes somewhere else, for example in the admin area.
         $user->password = bcrypt('another-password');

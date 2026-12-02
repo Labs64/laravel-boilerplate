@@ -112,7 +112,9 @@ const confirmPasswordIfAsked = async () => {
 
 const signOutFromAccountPage = async () => {
     await visit('/account');
-    await page.click('.public-nav button[type="submit"]');
+    // Signing out is in the user menu of the application shell.
+    await page.locator('.user-menu summary').click();
+    await page.locator('#logout-form button[type="submit"]').click();
     await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login');
 };
 const roleName = `smoke-${Date.now()}`;
@@ -331,6 +333,21 @@ await check('missing pages use the themed error page', async () => {
     // Debug mode shows Laravel's own page for server errors, not for 404.
     await page.locator('.error-page').waitFor();
     expectedFailure = false;
+});
+
+await check('a user lands on their home page with their areas and no administration', async () => {
+    // The sample user of a development installation (make setup).
+    await signOutFromAccountPage();
+    await visit('/login');
+    await page.fill('#email', process.env.SMOKE_USER_EMAIL || 'demo.laravel@labs64.com');
+    await page.fill('#password', process.env.SMOKE_USER_PASSWORD || 'demo');
+    await page.click('form button[type="submit"]');
+    await page.waitForURL((url) => !url.pathname.endsWith('/login'));
+    expect(new URL(page.url()).pathname === '/home', `landed on ${page.url()}`);
+    await page.locator('#home-areas .area-card').first().waitFor();
+    expect(await page.locator('#sidebar a[href$="/admin"]').count() === 0, 'a user sees the admin dashboard in the sidebar');
+    await signOutFromAccountPage();
+    await signInWithPassword();
 });
 
 await check('sign out ends the session', async () => {

@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('protection.membership'));
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login);

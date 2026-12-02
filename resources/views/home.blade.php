@@ -1,0 +1,99 @@
+@extends('layouts.shell')
+
+@section('title', __('views.home.title'))
+
+@section('page-header')
+    <div class="page-header">
+        <h1 class="page-title">{{ __('views.home.greeting', ['name' => $user->name]) }}</h1>
+        <p class="page-subtitle">{{ __('views.home.intro') }}</p>
+    </div>
+@endsection
+
+@section('content')
+    <div class="row col-8-4">
+        <div class="stack">
+            <section class="card" id="home-areas">
+                <div class="card-header"><h2 class="card-title">{{ __('views.home.areas') }}</h2></div>
+                <div class="card-body">
+                    @if($areas)
+                        <div class="area-grid">
+                            @foreach($areas as $area)
+                                <a class="area-card" href="{{ $area['href'] }}" @if($area['external']) target="_blank" rel="noopener" @endif>
+                                    <span class="stat-icon teal"><x-icon :name="$area['icon']" /></span>
+                                    <strong>{{ $area['label'] }}</strong>
+                                    @if($area['description'])
+                                        <small>{{ $area['description'] }}</small>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="muted">{{ __('views.home.no_areas') }}</p>
+                    @endif
+                </div>
+            </section>
+
+            @can('announcements.view')
+                <section class="card" id="home-announcements">
+                    <div class="card-header">
+                        <h2 class="card-title">{{ __('views.home.announcements') }}</h2>
+                        <a class="btn btn-ghost btn-sm" href="{{ route('announcements') }}">{{ __('views.home.all_announcements') }}</a>
+                    </div>
+                    <div class="card-body">
+                        @forelse($announcements as $announcement)
+                            <article class="announcement">
+                                <h3>{{ $announcement->title }}</h3>
+                                <div class="item-meta">{{ $announcement->created_at->isoFormat('LL') }}</div>
+                                <p>{{ \Illuminate\Support\Str::limit($announcement->body, 220) }}</p>
+                            </article>
+                        @empty
+                            <p class="muted">{{ __('views.announcements.empty') }}</p>
+                        @endforelse
+                    </div>
+                </section>
+            @endcan
+        </div>
+
+        <div class="stack">
+            <section class="card" id="home-membership">
+                <div class="card-header">
+                    <h2 class="card-title">{{ __('views.membership.title') }}</h2>
+                    <a class="btn btn-ghost btn-sm" href="{{ route('protection.membership') }}">{{ __('views.home.membership_details') }}</a>
+                </div>
+                <div class="card-body">
+                    @include('partials.membership-status', ['status' => $membership])
+                    @if($membership['required'] && $membership['valid'] === false)
+                        <p style="margin-top: 12px"><a class="btn btn-primary" href="{{ route('protection.membership') }}">{{ __('views.home.choose_plan') }}</a></p>
+                    @endif
+                </div>
+            </section>
+
+            <section class="card" id="home-security">
+                <div class="card-header">
+                    <h2 class="card-title">{{ __('views.home.security') }}</h2>
+                    <a class="btn btn-ghost btn-sm" href="{{ route('account') }}">{{ __('views.home.manage_account') }}</a>
+                </div>
+                <div class="card-body">
+                    <ul class="item-list">
+                        @foreach(['confirmed', 'two_factor', 'passkeys'] as $check)
+                            <li>
+                                <span class="item-main">{{ __("views.home.security_{$check}") }}</span>
+                                <x-status :on="$security[$check]" :yes="__('views.home.done')" :no="__('views.home.not_yet')" off="yellow" />
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+
+            @can('admin.access')
+                <section class="card" id="home-admin">
+                    <div class="card-header"><h2 class="card-title">{{ __('views.home.administration') }}</h2></div>
+                    <div class="card-body">
+                        <p class="muted">{{ __('views.home.administration_note') }}</p>
+                        <p style="margin-top: 12px"><a class="btn btn-outline" href="{{ route('admin.dashboard') }}">{{ __('views.home.open_dashboard') }}</a></p>
+                    </div>
+                </section>
+            @endcan
+        </div>
+    </div>
+@endsection

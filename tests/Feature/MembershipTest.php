@@ -48,18 +48,34 @@ class MembershipTest extends TestCase
 
     public function test_administrators_always_have_access(): void
     {
-        $this->actingAs($this->createAdmin())->get($this->membershipUrl())->assertOk()->assertSee('confirmed');
+        $this->actingAs($this->createAdmin())->get($this->membershipUrl())
+            ->assertOk()
+            ->assertSee(__('views.membership.state.not_required'))
+            ->assertDontSee('https://shop.example.com/token');
     }
 
-    public function test_user_without_a_valid_license_is_redirected(): void
+    public function test_a_user_without_a_valid_plan_sees_so_and_may_buy_one(): void
     {
         $user = $this->createUser();
         $this->cacheValidation($user, false);
 
-        $response = $this->actingAs($user)->get($this->membershipUrl());
+        $this->actingAs($user)->get($this->membershipUrl())
+            ->assertOk()
+            ->assertSee(__('views.membership.state.inactive'))
+            ->assertSee(__('views.membership.shop.buy'))
+            ->assertSee('https://shop.example.com/token');
+    }
+
+    public function test_an_area_for_members_sends_a_user_without_a_valid_plan_to_the_access_denied_page(): void
+    {
+        $user = $this->createUser();
+        $this->cacheValidation($user, false);
+
+        $response = $this->actingAs($user)->get(route('member.example'));
 
         $response->assertRedirect();
         $this->assertStringStartsWith(route('protection.membership.failed'), $response->headers->get('Location'));
+        $this->get($response->headers->get('Location'))->assertOk()->assertSee(__('views.membership.page.denied'));
     }
 
     public function test_access_denied_page_offers_the_shop(): void
@@ -89,7 +105,7 @@ class MembershipTest extends TestCase
         $this->actingAs($user)->get(route('protection.membership.failed', ['dest' => url('/member/example')]))->assertOk();
 
         $this->assertSame([
-            [route('protection.membership.clear_validation_cache', ['dest' => '/member/example']), url('/')],
+            [route('protection.membership.clear_validation_cache', ['dest' => '/member/example']), url('/member/example')],
         ], $returns);
     }
 

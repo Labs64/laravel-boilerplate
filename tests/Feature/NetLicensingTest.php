@@ -154,7 +154,7 @@ class NetLicensingTest extends TestCase
         $this->expectException(RestException::class);
         $this->expectExceptionMessage('NetLicensing-Connection-Error');
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'));
+        $this->actingAs($this->createUser())->get(route('member.example'));
     }
 
     public function test_access_is_blocked_when_netlicensing_returns_an_error(): void
@@ -162,14 +162,14 @@ class NetLicensingTest extends TestCase
         $this->respond(500, (object) []);
         $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 500]);
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
     public function test_access_is_blocked_when_netlicensing_cannot_be_reached(): void
     {
         $this->curl->shouldReceive('post')->andThrow(new \ErrorException('Could not resolve host'));
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
     public function test_access_is_blocked_when_the_security_mode_is_unknown(): void
@@ -177,7 +177,7 @@ class NetLicensingTest extends TestCase
         config(['protection.connection.security_mode' => 'APIKYE']);
         $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 0]);
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
     /** Answers token requests like NetLicensing does, and records what was sent. */
@@ -256,7 +256,7 @@ class NetLicensingTest extends TestCase
 
         $this->actingAs($user)->get(route('protection.membership.failed'))
             ->assertOk()
-            ->assertSee(__('views.membership.page.not_confirmed'))
+            ->assertSee(__('views.membership.state.inactive'))
             ->assertSee(__('views.membership.page.shop_unavailable'));
 
         Exceptions::assertReported(RestException::class);

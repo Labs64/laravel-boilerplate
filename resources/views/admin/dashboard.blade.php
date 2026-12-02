@@ -16,19 +16,82 @@
 
 @section('content')
     <div class="row col-4" id="summary">
-        <x-stat :label="__('views.admin.dashboard.count_0')" icon="users">{{ $counts['users'] }}</x-stat>
-
-        @foreach([['count_1', 'user-check', 'blue', 'users_unconfirmed'], ['count_2', 'user-off', 'yellow', 'users_inactive']] as [$label, $icon, $tone, $key])
-            <x-stat :label="__('views.admin.dashboard.'.$label)" :icon="$icon" :tone="$tone" class="pair">
-                <span class="text-green">{{ $counts['users'] - $counts[$key] }}</span>
-                <span class="sep">/</span>
-                <span class="text-red">{{ $counts[$key] }}</span>
-            </x-stat>
-        @endforeach
-
-        <x-stat :label="__('views.admin.dashboard.count_3')" icon="lock" tone="purple">{{ $counts['protected_pages'] }}</x-stat>
+        <x-stat :label="__('views.admin.dashboard.users')" icon="users">
+            {{ $counts['users'] }}
+            <small class="page-subtitle">{{ __('views.admin.dashboard.users_new', ['count' => $counts['users_new']]) }}</small>
+        </x-stat>
+        <x-stat :label="__('views.admin.dashboard.attention')" icon="user-off" tone="yellow">
+            {{ $counts['users_unconfirmed'] + $counts['users_inactive'] }}
+            <small class="page-subtitle">{{ __('views.admin.dashboard.attention_detail', ['unconfirmed' => $counts['users_unconfirmed'], 'inactive' => $counts['users_inactive']]) }}</small>
+        </x-stat>
+        <x-stat :label="__('views.admin.dashboard.memberships')" icon="star" tone="purple">
+            {{ $counts['memberships'] }}
+            <small class="page-subtitle">{{ __('views.admin.dashboard.memberships_detail') }}</small>
+        </x-stat>
+        <x-stat :label="__('views.admin.dashboard.two_factor')" icon="shield" tone="blue">
+            {{ $counts['users'] ? round($counts['two_factor'] / $counts['users'] * 100) : 0 }}%
+            <small class="page-subtitle">{{ __('views.admin.dashboard.two_factor_detail', ['count' => $counts['two_factor'], 'total' => $counts['users']]) }}</small>
+        </x-stat>
     </div>
 
+    @if($recentUsers !== null || $recentActivity !== null)
+        <div class="row col-2">
+            @if($recentUsers !== null)
+                <section class="card" id="recent_users">
+                    <div class="card-header">
+                        <h2 class="card-title">{{ __('views.admin.dashboard.recent_users') }}</h2>
+                        <a class="btn btn-ghost btn-sm" href="{{ route('admin.users') }}">{{ __('views.admin.dashboard.all_users') }}</a>
+                    </div>
+                    <div class="card-body">
+                        <ul class="item-list">
+                            @foreach($recentUsers as $recent)
+                                <li>
+                                    <span class="item-main">
+                                        <a href="{{ route('admin.users.show', $recent) }}">{{ $recent->name }}</a>
+                                        <br><small class="muted">{{ $recent->email }}</small>
+                                    </span>
+                                    <span class="item-meta">
+                                        @unless($recent->confirmed)
+                                            <x-status :on="false" yes="" :no="__('views.admin.dashboard.unconfirmed')" off="yellow" />
+                                        @endunless
+                                        {{ $recent->created_at?->diffForHumans() }}
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </section>
+            @endif
+
+            @if($recentActivity !== null)
+                <section class="card" id="recent_activity">
+                    <div class="card-header">
+                        <h2 class="card-title">{{ __('views.admin.dashboard.recent_activity') }}</h2>
+                        <a class="btn btn-ghost btn-sm" href="{{ route('admin.activity') }}">{{ __('views.admin.dashboard.all_activity') }}</a>
+                    </div>
+                    <div class="card-body">
+                        <ul class="item-list">
+                            @forelse($recentActivity as $activity)
+                                <li>
+                                    <span class="item-main">
+                                        {{ __('views.admin.activity.events.'.$activity->description) }}
+                                        @if($activity->properties['subject_label'] ?? null)
+                                            <br><small class="muted">{{ $activity->properties['subject_label'] }}</small>
+                                        @endif
+                                    </span>
+                                    <span class="item-meta">{{ $activity->causer?->name ?? __('views.admin.activity.system') }} · {{ $activity->created_at?->diffForHumans() }}</span>
+                                </li>
+                            @empty
+                                <li class="muted">{{ __('views.admin.activity.empty') }}</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                </section>
+            @endif
+        </div>
+    @endif
+
+    @can('logs.view')
     <div class="row col-8-4">
         <section class="card" id="log_activity" data-url="{{ route('admin.dashboard.log.chart', [], false) }}" data-levels="{{ $levels->toJson() }}">
             <div class="card-header" style="flex-wrap: wrap; gap: 12px">
@@ -72,6 +135,8 @@
         </section>
     </div>
 
+    @endcan
+
     <div class="row col-2">
         <section class="card" id="registration_usage" data-url="{{ route('admin.dashboard.registration.chart', [], false) }}">
             <div class="card-header">
@@ -106,6 +171,7 @@
 
     <x-tour name="dashboard" :steps="[
         ['element' => '#summary', 'title' => __('views.tour.summary.title'), 'description' => __('views.tour.summary.description')],
+        ['element' => '#recent_users', 'title' => __('views.tour.recent_users.title'), 'description' => __('views.tour.recent_users.description')],
         ['element' => '#log_levels', 'title' => __('views.tour.levels.title'), 'description' => __('views.tour.levels.description')],
     ]" />
 @endsection

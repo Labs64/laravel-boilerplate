@@ -7,6 +7,7 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use App\Rules\UniqueEmail;
+use App\Support\Membership;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,11 @@ class AccountController extends Controller
 
     private const CONFIRMATION_MINUTES = 5;
 
-    public function show(Request $request): View
+    public function show(Request $request, Membership $membership): View
     {
         /** @var User $user */
         $user = $request->user();
+        $status = $membership->status($user);
 
         $configured = SocialLoginController::configuredProviders();
 
@@ -40,6 +42,9 @@ class AccountController extends Controller
             'confirmProviders' => $this->confirmationProviders($user),
             'identityConfirmed' => $this->hasConfirmedIdentity($request, $user),
             'grantable' => ApiTokenController::grantable($user),
+            'membership' => $status,
+            // Read-only while signed in as somebody else, so no shop link is made for them.
+            'shopUrl' => $status['required'] && ! session('impersonator_id') ? $membership->shopUrl($user, '/account') : null,
         ]);
     }
 

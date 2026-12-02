@@ -19,8 +19,15 @@
                     @endforeach
                 </tr>
                 </thead>
+                @foreach([
+                    __('views.admin.permissions.areas') => array_intersect_key($permissions, array_flip($areas)),
+                    __('views.admin.permissions.administration') => array_diff_key($permissions, array_flip($areas)),
+                ] as $section => $sectionPermissions)
                 <tbody>
-                @foreach($permissions as $permission => $label)
+                <tr>
+                    <th colspan="{{ $roles->count() + 1 }}" scope="rowgroup">{{ $section }}</th>
+                </tr>
+                @foreach($sectionPermissions as $permission => $label)
                     <tr>
                         <td class="wrap">
                             <strong>{{ __($label) }}</strong><br>
@@ -41,6 +48,7 @@
                     </tr>
                 @endforeach
                 </tbody>
+                @endforeach
             </table>
         </div>
         <div class="card-footer">

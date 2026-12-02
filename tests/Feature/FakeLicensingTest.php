@@ -62,9 +62,8 @@ class FakeLicensingTest extends TestCase
         $this->offline('valid');
         $user = $this->createUser();
 
-        $this->actingAs($user)->get(route('protection.membership'))
-            ->assertOk()
-            ->assertSee(__('views.membership.page.confirmed'));
+        $this->actingAs($user)->get(route('member.example'))->assertOk();
+        $this->get(route('protection.membership'))->assertOk()->assertSee(__('views.membership.state.active'));
 
         $this->assertTrue($user->hasAccess('MODULE-1'));
         $this->assertNotNull($user->fresh()->protectionValidation->getValidationResult('MODULE-1')['expires']);
@@ -75,8 +74,8 @@ class FakeLicensingTest extends TestCase
         $this->offline('invalid');
         $user = $this->createUser();
 
-        $this->actingAs($user)->get(route('protection.membership'))->assertRedirect();
-        $this->get(route('protection.membership.failed'))->assertOk()->assertSee(__('views.membership.page.not_confirmed'));
+        $this->actingAs($user)->get(route('member.example'))->assertRedirect();
+        $this->get(route('protection.membership.failed'))->assertOk()->assertSee(__('views.membership.state.inactive'));
 
         $this->assertFalse($user->hasAccess('MODULE-1'));
     }
@@ -90,7 +89,7 @@ class FakeLicensingTest extends TestCase
 
         $result = $user->fresh()->protectionValidation->getValidationResult('MODULE-1');
         $this->assertTrue(now()->isAfter($result['expires']));
-        $this->actingAs($user)->get(route('protection.membership.failed'))->assertOk()->assertSee(__('views.membership.page.not_confirmed'));
+        $this->actingAs($user)->get(route('protection.membership.failed'))->assertOk()->assertSee(__('views.membership.state.inactive'));
     }
 
     public function test_an_error_answer_blocks_access_like_a_real_error(): void
@@ -107,7 +106,7 @@ class FakeLicensingTest extends TestCase
     {
         $this->offline('error');
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
     public function test_the_answer_can_differ_per_user(): void
@@ -155,7 +154,7 @@ class FakeLicensingTest extends TestCase
         $this->offline();
         $this->app['env'] = 'production';
 
-        $this->actingAs($this->createUser())->get(route('protection.membership'))->assertInternalServerError();
+        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('NETLICENSING_DRIVER');

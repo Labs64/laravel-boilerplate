@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AnnouncementsController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\Auth\ConfirmController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -134,7 +136,7 @@ Route::middleware('auth')->group(function () {
  */
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->name('dashboard.log.chart');
+    Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->middleware('can:logs.view')->name('dashboard.log.chart');
     Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
 
     // Each screen needs its permission (config/permissions.php); the admin group already needs "admin.access".
@@ -169,6 +171,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
  * "admin" middleware group; each controller adds the permission it needs.
  */
 Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
+Route::gentelella('admin/announcements', AnnouncementController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -189,14 +192,21 @@ Route::get('member/example', LicensedExampleController::class)
     ->name('member.example');
 
 /*
- * Membership, protected by Labs64 NetLicensing
+ * The user's home page and the areas of the application. Each area asks for the
+ * permission that opens it; administrators tick it for roles under Permissions.
+ */
+Route::middleware('auth')->group(function () {
+    Route::get('home', [HomeController::class, 'home'])->name('home');
+    Route::get('announcements', AnnouncementsController::class)->middleware('can:announcements.view')->name('announcements');
+});
+
+/*
+ * Membership: the plan as Labs64 NetLicensing validates it, bought or extended in
+ * the NetLicensing Shop. Every signed-in user sees their own.
  */
 Route::name('protection.')->group(function () {
-    Route::get('membership', [MembershipController::class, 'index'])
-        ->name('membership')
-        ->middleware('protection:'.config('protection.membership.product_module_number').',protection.membership.failed');
-
     Route::middleware('auth')->group(function () {
+        Route::get('membership', [MembershipController::class, 'index'])->name('membership');
         Route::get('membership/access-denied', [MembershipController::class, 'failed'])->name('membership.failed');
         Route::post('membership/check', [MembershipController::class, 'check'])->middleware('throttle:6,1')->name('membership.check');
         Route::get('membership/clear-cache', [MembershipController::class, 'clearValidationCache'])->name('membership.clear_validation_cache');

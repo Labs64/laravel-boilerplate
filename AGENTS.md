@@ -39,7 +39,9 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | Middleware, aliases, error handling | `bootstrap/app.php` |
 | Admin pages | `app/Http/Controllers/Admin`, `resources/views/admin` |
 | CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
-| Sidebar and command palette | `config/menu.php`, `app/Support/Menu.php` |
+| Sidebar and command palette | `config/menu.php` (the workspace of every user, then the administration groups), `app/Support/Menu.php` |
+| A user's home page and the areas | `app/Http/Controllers/HomeController.php`, `resources/views/home.blade.php`; an area is a workspace item in `config/menu.php` with a permission listed under `areas` in `config/permissions.php`; `AnnouncementsController` is the example |
+| Membership as users see it | `app/Support/Membership.php` (status, NetLicensing Shop link, plans), `resources/views/partials/membership-status.blade.php`, `app/Http/Controllers/MembershipController.php` |
 | Sign-in, registration, social login | `app/Http/Controllers/Auth`, `config/auth.php` |
 | Two-factor codes and passkeys (Laravel Fortify) | `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the "Two-factor codes and passkeys" block in `routes/web.php`, `resources/views/account/two-factor.blade.php`, `resources/js/passkeys.js` |
 | API (Sanctum tokens) | `routes/api.php`, `config/api.php`, `app/Http/Controllers/Api/V1`, `app/Http/Resources/V1`, `app/Http/Middleware/TokenCan.php`, `app/Http/Controllers/ApiTokenController.php` |
@@ -48,7 +50,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
-| Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell from the JSON in `resources/views/admin/layouts/admin.blade.php` |
+| Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell of every signed-in page from the JSON in `resources/views/layouts/shell.blade.php`; `resources/views/admin/layouts/admin.blade.php` extends it |
 | Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
 | Interface texts | `lang/en.json`, `lang/en` |
 | Tests | `tests/Feature`, `tests/Unit`, helpers in `tests/Concerns` |
@@ -58,7 +60,8 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 
 - Accounts: registration, email confirmation, password reset and social login. Registration is switched by `ENABLE_REGISTRATION`; confirmation and the allowed Socialite providers are set in `config/auth.php`; password reset is always on. A social sign-up from a provider that does not vouch for the address stays unconfirmed and gets the confirmation mail; show only providers that have credentials.
 - The account page: a user changes their name, their password (asking for the current one) and linked providers, turns on two-factor authentication (authenticator app, recovery codes) and adds passkeys (asking for the password again), signs out other devices, and deletes their account. A user with two-factor authentication gives the code after a social login too (`TwoFactorChallenge`). `REQUIRE_TWO_FACTOR_FOR_ADMINISTRATORS` lets only sessions with a second factor into the admin area. An account with a made-up address (`users.email_is_placeholder`) confirms at a linked provider instead of with a password, and keeps at least one usable provider. Changing a password ends other sessions (`AuthenticateSession` on the `web` and `admin` groups plus a cycled `remember_token`).
-- Admin area: dashboard, users (with restore and invitations), roles, permissions, membership, log viewer. Administrators have every permission; other roles have the ones ticked in the matrix. Nobody changes or restores an account, hands out a role, or ticks a permission in the matrix that they lack themselves; only administrators touch administrators (tested). Impersonation is read-only, linking a provider included (tested).
+- Every signed-in user works in the shell: users land on Home (their areas, plan, account security, announcements), administrators on the dashboard. An area appears in the sidebar and on Home only for roles with its permission, and its route asks for it (`can:`).
+- Admin area: dashboard (widgets follow the viewer's permissions), announcements, users (with restore and invitations), roles, permissions, membership, log viewer. Administrators have every permission; other roles have the ones ticked in the matrix. Nobody changes or restores an account, hands out a role, or ticks a permission in the matrix that they lack themselves; only administrators touch administrators (tested). Impersonation is read-only, linking a provider included (tested).
 - The Labs64 NetLicensing and GuideChimp integrations, and the "Supported by" footer line that credits them and the Labs64.IO Ecosystem. Keep that credit in the footers, not in the navigation.
 - Existing installations upgrade in place: add migrations, never edit released ones, and keep table names.
 
