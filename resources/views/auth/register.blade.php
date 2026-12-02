@@ -18,6 +18,17 @@
             </div>
         @endforeach
 
+        @if(config('legal.pages') && config('legal.accept_at_registration'))
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="terms" value="1" class="@error('terms') is-invalid @enderror" required @checked(old('terms'))>
+                    {{ __('views.auth.register.accept_terms') }}
+                    <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener">{{ __('views.legal.terms') }}</a>,
+                    <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">{{ __('views.legal.privacy') }}</a>
+                </label>
+            </div>
+        @endif
+
         @if(config('auth.captcha.registration'))
             <x-recaptcha form="register-form" class="btn btn-primary btn-block">{{ __('views.auth.register.action_1') }}</x-recaptcha>
         @else
@@ -28,5 +39,4 @@
     <div class="auth-footer">
         {{ __('views.auth.register.message') }} <a href="{{ route('login') }}">{{ __('views.auth.register.action_2') }}</a>
     </div>
-    <p class="auth-legal">{{ __('views.auth.register.copyright_1') }}</p>
 @endsection

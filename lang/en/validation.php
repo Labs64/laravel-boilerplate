@@ -104,6 +104,10 @@ return [
             'required' => 'Please complete the captcha.',
         ],
 
+        'terms' => [
+            'accepted' => 'Accept the terms of service and the privacy policy to register.',
+        ],
+
         'attribute-name' => [
             'rule-name' => 'custom-message',
         ],

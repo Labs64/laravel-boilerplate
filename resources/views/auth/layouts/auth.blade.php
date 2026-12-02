@@ -25,7 +25,7 @@
                 @yield('content')
             </div>
 
-            <p class="auth-legal">&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('views.auth.login.copyright') }}</p>
+            <p class="auth-legal">&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('views.auth.login.copyright') }} @include('partials.legal-links')</p>
         </div>
     </main>
 @endsection

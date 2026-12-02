@@ -196,6 +196,11 @@
 .auth-passkey { margin-top: 12px; }
 .auth-passkey .form-error { margin-top: 8px; }
 .account-provider { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.legal-links { margin-inline: 8px; }
+.legal-links a { color: inherit; }
+.legal-page { max-width: 720px; margin: 0 auto; line-height: 1.6; h1 { margin-bottom: 16px; } h2 { margin-top: 24px; } }
+.form-check { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 13px; }
+
 .public-credits { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
 
 // "Supported by" line of the footers: quiet, with links in the text colour.

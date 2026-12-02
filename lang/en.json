@@ -149,7 +149,6 @@
   "views.auth.register.action_2": "Log in",
   "views.auth.register.message": "Already a member?",
   "views.auth.register.copyright_0": "All rights reserved",
-  "views.auth.register.copyright_1": "Terms of Service and Privacy Policy",
   "**************************** Reset Password *****************": "Reset Password Form i18n",
   "views.auth.passwords.reset.header": "Reset password",
   "views.auth.passwords.reset.input_0": "E-Mail address",
@@ -434,5 +433,8 @@
   "views.errors.503.title": "Be right back",
   "views.errors.503.message": "The site is down for maintenance. Please check back shortly.",
   "views.supporters.netlicensing_title": "Online Software License Management",
-  "views.supporters.guidechimp_title": "Interactive Guided Product Tours"
+  "views.supporters.guidechimp_title": "Interactive Guided Product Tours",
+  "views.legal.terms": "Terms of service",
+  "views.legal.privacy": "Privacy policy",
+  "views.auth.register.accept_terms": "I accept the terms of service and the privacy policy:"
 }
