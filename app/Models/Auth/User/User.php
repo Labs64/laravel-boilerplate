@@ -51,7 +51,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read mixed $avatar
  * @property-read mixed $licensee_name
  * @property-read mixed $licensee_number
- * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
+ * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read Collection|ProtectionShopToken[] $protectionShopTokens
  * @property-read ProtectionValidation|null $protectionValidation
  * @property-read Collection|SocialAccount[] $providers
@@ -76,6 +76,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 class User extends Authenticatable implements PasskeyUser
 {
+    /** @use HasFactory<UserFactory> */
     use HasApiTokens,
         HasFactory,
         Notifiable,
@@ -89,6 +90,7 @@ class User extends Authenticatable implements PasskeyUser
         UserRelations,
         UserScopes;
 
+    /** @var list<string> */
     public $sortable = ['name', 'email', 'active', 'confirmed', 'created_at', 'updated_at', 'last_login'];
 
     /**

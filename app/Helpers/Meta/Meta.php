@@ -8,11 +8,11 @@ use App\Helpers\Meta\Factories\MetaTagFactory;
 
 class Meta
 {
-    protected $title;
+    protected MetaTitle $title;
 
-    protected $tagFactory;
+    protected MetaTagFactory $tagFactory;
 
-    protected $propertyFactory;
+    protected MetaPropertyFactory $propertyFactory;
 
     public function __construct()
     {
@@ -21,7 +21,8 @@ class Meta
         $this->propertyFactory = new MetaPropertyFactory;
     }
 
-    public function title($title = null, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function title(mixed $title = null, array $attributes = []): MetaTitle
     {
         if ($title) {
             $this->title->set($title, $attributes);
@@ -30,17 +31,24 @@ class Meta
         return $this->title;
     }
 
-    public function tag($name = null, $content = null, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function tag(?string $name = null, mixed $content = null, array $attributes = []): MetaTagFactory
     {
         return $this->tagFactory->set($name, $content, $attributes);
     }
 
-    public function property($name = null, $content = null, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function property(?string $name = null, mixed $content = null, array $attributes = []): MetaPropertyFactory
     {
         return $this->propertyFactory->set($name, $content, $attributes);
     }
 
-    public function render($keys = [])
+    /**
+     * Everything, or only the listed keys ("title,description" or a list).
+     *
+     * @param  string|array<int, string>  $keys
+     */
+    public function render(string|array $keys = []): string
     {
         $keys = is_string($keys) ? explode(',', str_replace(['(', ')', '[', ']'], '', $keys)) : $keys;
 

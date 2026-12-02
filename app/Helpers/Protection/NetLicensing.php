@@ -15,13 +15,13 @@ use NetLicensing\ValidationParameters;
 
 class NetLicensing implements Licensing
 {
-    public function context($securityMode = null)
+    public function context(?string $securityMode = null): Context
     {
         $context = new Context;
 
         $securityMode = is_null($securityMode) ? config('protection.connection.security_mode') : $securityMode;
 
-        switch (strtoupper($securityMode)) {
+        switch (strtoupper((string) $securityMode)) {
             case Context::APIKEY_IDENTIFICATION:
                 $context->setApiKey(config('protection.connection.api_key'));
                 $context->setSecurityMode(Context::APIKEY_IDENTIFICATION);
@@ -40,7 +40,7 @@ class NetLicensing implements Licensing
      * Whether the user is licensed. A stored answer is used until it expires,
      * unless a fresh one is asked for. It is replaced only when the check succeeds.
      */
-    public function validate(User $user, bool $fresh = false)
+    public function validate(User $user, bool $fresh = false): ProtectionValidation
     {
         $protectionValidation = $user->protectionValidation ?? new ProtectionValidation(['ttl' => Carbon::now()]);
 
@@ -96,13 +96,7 @@ class NetLicensing implements Licensing
             ->all();
     }
 
-    /**
-     * @param  string|null  $successUrl
-     * @param  string|null  $cancelUrl
-     * @param  string|null  $successUrlTitle
-     * @param  string|null  $cancelUrlTitle
-     */
-    public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
+    public function createShopToken(User $user, ?string $successUrl = null, ?string $cancelUrl = null, ?string $successUrlTitle = null, ?string $cancelUrlTitle = null): ProtectionShopToken
     {
         $successUrl = ($successUrl) ? $successUrl : config('protection.defaults.shop.success_url');
         $cancelUrl = ($cancelUrl) ? $cancelUrl : config('protection.defaults.shop.cancel_url');

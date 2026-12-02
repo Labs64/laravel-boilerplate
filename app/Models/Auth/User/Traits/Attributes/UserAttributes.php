@@ -6,13 +6,8 @@ use App\Models\Auth\User\SocialAccount;
 
 trait UserAttributes
 {
-    /**
-     * Get user avatar by gravatar
-     *
-     * @param  int|null  $size
-     * @return string
-     */
-    public function getGravatar($size = null)
+    /** The Gravatar address of the user. */
+    public function getGravatar(?int $size = null): string
     {
         $settings = config('gravatar.default');
         $host = $settings['secure'] ? 'secure.gravatar.com' : 'www.gravatar.com';
@@ -29,10 +24,8 @@ trait UserAttributes
         return "https://{$host}/avatar/".hash('sha256', strtolower(trim($this->email))).$extension.'?'.$query;
     }
 
-    /**
-     * Get user avatar by social
-     */
-    public function getSocialAvatar($provider = null)
+    /** The avatar of the linked provider, by default the one used to sign in. */
+    public function getSocialAvatar(?string $provider = null): ?string
     {
         $provider = ($provider) ? $provider : session(config('auth.socialite.session_name'));
 
@@ -50,30 +43,22 @@ trait UserAttributes
         return $avatar = $socialAccount->avatar;
     }
 
-    /**
-     * Get User avatar
-     */
-    public function getAvatarAttribute()
+    /** The provider's avatar, or else Gravatar. */
+    public function getAvatarAttribute(): string
     {
         $avatar = $this->getSocialAvatar();
 
         return ($avatar) ? $avatar : $this->getGravatar();
     }
 
-    /**
-     * Get User licensee number
-     */
-    public function getLicenseeNumberAttribute()
+    /** The NetLicensing licensee number: the attribute named in protection.defaults.licensee.number. */
+    public function getLicenseeNumberAttribute(): mixed
     {
         return $this->getAttribute(config('protection.defaults.licensee.number'));
     }
 
-    /**
-     * Get User licensee name
-     *
-     * @return mixed
-     */
-    public function getLicenseeNameAttribute()
+    /** The NetLicensing licensee name: the attribute named in protection.defaults.licensee.name. */
+    public function getLicenseeNameAttribute(): mixed
     {
         return $this->getAttribute(config('protection.defaults.licensee.name'));
     }

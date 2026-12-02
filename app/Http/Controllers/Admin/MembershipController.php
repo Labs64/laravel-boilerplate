@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
 use App\Support\Audit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use NetLicensing\RestException;
 
@@ -19,7 +21,7 @@ class MembershipController extends Controller
     }
 
     /** Asks NetLicensing again, even while the stored answer is still current. */
-    public function repeat(User $user, Request $request)
+    public function repeat(User $user, Request $request): Response|RedirectResponse
     {
         try {
             $protectionValidation = protection_validate($user, fresh: true);

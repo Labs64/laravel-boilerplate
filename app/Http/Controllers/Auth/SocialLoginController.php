@@ -13,12 +13,12 @@ use App\Notifications\Auth\ConfirmEmail;
 use App\Support\TwoFactorChallenge;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\One\AbstractProvider as OAuth1Provider;
 use Laravel\Socialite\Two\AbstractProvider;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class SocialLoginController extends Controller
 {
@@ -55,11 +55,11 @@ class SocialLoginController extends Controller
     }
 
     /**
-     * Create a new user instance after a valid registration.
+     * A new account for a provider's user.
      *
-     * @return User
+     * @param  array{name: ?string, email: string, confirmed?: bool, placeholder?: bool}  $data
      */
-    protected function create(array $data)
+    protected function create(array $data): User
     {
         /** @var User $user */
         $user = User::create([
@@ -82,12 +82,8 @@ class SocialLoginController extends Controller
         return $user;
     }
 
-    /**
-     * Redirect user to provider
-     *
-     * @return mixed
-     */
-    public function redirect($provider)
+    /** Sends the user to the provider. */
+    public function redirect(string $provider): SymfonyRedirectResponse
     {
         abort_unless(in_array($provider, self::configuredProviders(), true), 404);
 
@@ -111,10 +107,8 @@ class SocialLoginController extends Controller
         return $socialite->redirect();
     }
 
-    /**
-     * Social login
-     */
-    public function login($provider)
+    /** The provider's answer: signs the user in, links the provider or confirms who they are. */
+    public function login(string $provider): RedirectResponse
     {
         $socialite = Socialite::driver($provider);
 
@@ -240,7 +234,7 @@ class SocialLoginController extends Controller
      *
      * @param  \Laravel\Socialite\One\User|\Laravel\Socialite\Two\User  $socialUser
      */
-    protected function linkCurrentUser(string $provider, $socialUser)
+    protected function linkCurrentUser(string $provider, $socialUser): RedirectResponse
     {
         $user = auth()->user();
 
@@ -281,22 +275,16 @@ class SocialLoginController extends Controller
         return $flag === null || filter_var($socialUser->getRaw()[$flag] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
-    /**
-     * Send the response after the user was social authenticated.
-     *
-     * @return Response
-     */
-    protected function sendLoginResponse()
+    /** Where the user goes after signing in with a provider. */
+    protected function sendLoginResponse(): RedirectResponse
     {
         return $this->socialAuthenticated($this->guard()->user())
             ?: LoginResponse::redirectAfterSignIn($this->guard()->user());
     }
 
-    /**
-     * The user has been authenticated by social.
-     *
-     * @param  mixed  $user
-     * @return mixed
-     */
-    protected function socialAuthenticated($user) {}
+    /** Override to answer differently after a social sign-in; null keeps the usual redirect. */
+    protected function socialAuthenticated(User $user): ?RedirectResponse
+    {
+        return null;
+    }
 }

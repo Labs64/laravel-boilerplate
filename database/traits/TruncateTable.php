@@ -9,10 +9,8 @@ use Illuminate\Support\Facades\DB;
  */
 trait TruncateTable
 {
-    /**
-     * @return bool
-     */
-    protected function truncate($table)
+    /** Empties the table and restarts its ids, on every supported database. */
+    protected function truncate(string $table): bool
     {
         switch (DB::getDriverName()) {
             case 'mysql':
@@ -31,7 +29,8 @@ trait TruncateTable
         return false;
     }
 
-    protected function truncateMultiple(array $tables)
+    /** @param  list<string>  $tables */
+    protected function truncateMultiple(array $tables): void
     {
         foreach ($tables as $table) {
             $this->truncate($table);

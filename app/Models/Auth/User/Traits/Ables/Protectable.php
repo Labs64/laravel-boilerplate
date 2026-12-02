@@ -4,7 +4,8 @@ namespace App\Models\Auth\User\Traits\Ables;
 
 trait Protectable
 {
-    public function hasAccess($productModuleNumber)
+    /** Whether the user is licensed for the module; the except roles always are. */
+    public function hasAccess(?string $productModuleNumber): bool
     {
         // skip if user has except roles
         $exceptRoles = config('protection.except_roles');

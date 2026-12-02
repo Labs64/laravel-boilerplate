@@ -9,10 +9,8 @@ use Illuminate\Support\Facades\DB;
  */
 trait DisableForeignKeys
 {
-    /**
-     * @var array
-     */
-    private $commands = [
+    /** @var array<string, array{enable: string, disable: string}> */
+    private array $commands = [
         'mysql' => [
             'enable' => 'SET FOREIGN_KEY_CHECKS=1;',
             'disable' => 'SET FOREIGN_KEY_CHECKS=0;',
@@ -38,7 +36,7 @@ trait DisableForeignKeys
     /**
      * Disable foreign key checks for current db driver.
      */
-    protected function disableForeignKeys()
+    protected function disableForeignKeys(): void
     {
         DB::statement($this->getDisableStatement());
     }
@@ -46,37 +44,23 @@ trait DisableForeignKeys
     /**
      * Enable foreign key checks for current db driver.
      */
-    protected function enableForeignKeys()
+    protected function enableForeignKeys(): void
     {
         DB::statement($this->getEnableStatement());
     }
 
-    /**
-     * Return current driver enable command.
-     *
-     * @return mixed
-     */
-    private function getEnableStatement()
+    private function getEnableStatement(): string
     {
         return $this->getDriverCommands()['enable'];
     }
 
-    /**
-     * Return current driver disable command.
-     *
-     * @return mixed
-     */
-    private function getDisableStatement()
+    private function getDisableStatement(): string
     {
         return $this->getDriverCommands()['disable'];
     }
 
-    /**
-     * Returns command array for current db driver.
-     *
-     * @return mixed
-     */
-    private function getDriverCommands()
+    /** @return array{enable: string, disable: string} */
+    private function getDriverCommands(): array
     {
         return $this->commands[DB::getDriverName()];
     }

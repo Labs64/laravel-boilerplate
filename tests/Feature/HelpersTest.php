@@ -46,4 +46,9 @@ class HelpersTest extends TestCase
     {
         $this->get('/up')->assertOk();
     }
+
+    public function test_is_admin_answers_for_guests_too(): void
+    {
+        $this->assertFalse(isAdmin());
+    }
 }

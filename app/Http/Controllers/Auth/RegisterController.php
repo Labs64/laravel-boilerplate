@@ -9,6 +9,7 @@ use App\Notifications\Auth\ConfirmEmail;
 use App\Rules\Recaptcha;
 use App\Rules\UniqueEmail;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,40 +20,16 @@ use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
+    /** Where users go after registering, when they may sign in at once. */
+    protected string $redirectTo = '/';
 
-    /**
-     * Where to redirect users after registration.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @return \Illuminate\Contracts\Validation\Validator
-     */
-    protected function validator(array $data)
+    /** @param  array<string, mixed>  $data */
+    protected function validator(array $data): ValidatorContract
     {
         $rules = [
             'name' => 'required|max:255',
@@ -71,12 +48,8 @@ class RegisterController extends Controller
         return Validator::make($data, $rules);
     }
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @return User
-     */
-    protected function create(array $data)
+    /** @param  array<string, mixed>  $data */
+    protected function create(array $data): User
     {
         /** @var User $user */
         $user = User::create([

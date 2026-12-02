@@ -57,7 +57,7 @@ class FakeLicensing extends NetLicensing
         return (array) config('protection.fake.plans');
     }
 
-    public function createShopToken(User $user, $successUrl = null, $cancelUrl = null, $successUrlTitle = null, $cancelUrlTitle = null)
+    public function createShopToken(User $user, ?string $successUrl = null, ?string $cancelUrl = null, ?string $successUrlTitle = null, ?string $cancelUrlTitle = null): ProtectionShopToken
     {
         return new ProtectionShopToken(['shop_url' => config('protection.fake.shop_url') ?: route('protection.membership')]);
     }

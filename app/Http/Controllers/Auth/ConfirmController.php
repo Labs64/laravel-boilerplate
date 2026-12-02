@@ -12,22 +12,13 @@ use Illuminate\Support\Str;
 
 class ConfirmController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
-    /**
-     * Confirm user email, and sign the user in the first time the link is used.
-     *
-     * @return RedirectResponse
-     */
-    public function confirm(User $user)
+    /** Confirms the address, and signs the user in the first time the link is used. */
+    public function confirm(User $user): RedirectResponse
     {
         // A link that was used before must not work as a way to sign in.
         if ($user->confirmed) {
@@ -54,7 +45,7 @@ class ConfirmController extends Controller
      * Send the confirmation mail again. The answer is the same for every
      * address, so that it does not reveal who has an account.
      */
-    public function sendEmail(string $email)
+    public function sendEmail(string $email): RedirectResponse
     {
         $user = User::whereEmailIs($email)->first();
 

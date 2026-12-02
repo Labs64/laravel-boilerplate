@@ -3,21 +3,25 @@
 namespace App\Helpers\Meta\Traits;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\HtmlString;
 
 trait MetaEntity
 {
-    public $name = null;
+    public ?string $name = null;
 
-    public $content = null;
+    public mixed $content = null;
 
-    public $attributes = [];
+    /** @var array<string, mixed> */
+    public array $attributes = [];
 
-    public function __construct($name = null, $content = null, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function __construct(?string $name = null, mixed $content = null, array $attributes = [])
     {
         $this->set($name, $content, $attributes);
     }
 
-    public function set($name, $content = null, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function set(?string $name, mixed $content = null, array $attributes = []): static
     {
         $this->name = $name;
         $this->content = $content;
@@ -26,57 +30,62 @@ trait MetaEntity
         return $this;
     }
 
-    public function setName($name)
+    public function setName(?string $name): static
     {
         $this->name = $name;
 
         return $this;
     }
 
-    public function setContent($content)
+    public function setContent(mixed $content): static
     {
         $this->content = $content;
 
         return $this;
     }
 
-    public function setAttribute($key, $value = null)
+    public function setAttribute(string $key, mixed $value = null): static
     {
         Arr::set($this->attributes, $key, $value);
 
         return $this;
     }
 
-    public function getName($default = null)
+    public function getName(?string $default = null): ?string
     {
         return ($this->name) ? $this->name : $default;
     }
 
-    public function getContent($default = null)
+    public function getContent(mixed $default = null): mixed
     {
         return ($this->content) ? $this->content : $default;
     }
 
-    public function getAttribute($key, $default = null)
+    public function getAttribute(string $key, mixed $default = null): mixed
     {
         return Arr::get($this->attributes, $key, $default);
     }
 
-    public function getAttributes($default = [])
+    /**
+     * @param  array<string, mixed>  $default
+     * @return array<string, mixed>
+     */
+    public function getAttributes(array $default = []): array
     {
         return ($this->attributes) ? $this->attributes : $default;
     }
 
-    public function isEmpty()
+    public function isEmpty(): bool
     {
         return ! $this->name || is_null($this->content);
     }
 
-    abstract public function render();
+    abstract public function render(): HtmlString|string;
 
     /**
      * Builds an escaped HTML attribute string, with a leading space.
      */
+    /** @param  array<int|string, mixed>  $attributes */
     protected function htmlAttributes(array $attributes): string
     {
         $html = '';

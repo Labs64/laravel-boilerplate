@@ -20,13 +20,8 @@ class ConfirmEmail extends Notification
         //
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via($notifiable)
+    /** @return list<string> */
+    public function via(mixed $notifiable): array
     {
         return ['mail'];
     }
@@ -53,16 +48,9 @@ class ConfirmEmail extends Notification
         return $mailMessage;
     }
 
-    /**
-     * Get the array representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function toArray($notifiable)
+    /** @return array<string, mixed> */
+    public function toArray(mixed $notifiable): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 }

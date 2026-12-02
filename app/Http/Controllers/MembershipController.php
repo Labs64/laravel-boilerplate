@@ -8,13 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
 use Throwable;
 
 class MembershipController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         /** @var User $user */
         $user = $request->user();
@@ -30,7 +31,7 @@ class MembershipController extends Controller
         return view('membership', $membership + $this->page($user));
     }
 
-    public function failed(Request $request)
+    public function failed(Request $request): View|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -65,7 +66,7 @@ class MembershipController extends Controller
         return redirect()->route('protection.membership');
     }
 
-    public function clearValidationCache(Request $request)
+    public function clearValidationCache(Request $request): RedirectResponse
     {
         $request->user()->protectionValidation?->delete();
 

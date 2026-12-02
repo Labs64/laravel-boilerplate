@@ -9,7 +9,7 @@ class MetaTag
 {
     use MetaEntity;
 
-    public function render()
+    public function render(): HtmlString|string
     {
         if ($this->isEmpty()) {
             return '';

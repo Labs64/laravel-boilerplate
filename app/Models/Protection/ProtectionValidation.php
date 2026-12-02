@@ -5,6 +5,7 @@ namespace App\Models\Protection;
 use App\Models\Auth\User\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * App\Models\Protection\ProtectionValidation
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $user_id
  * @property Carbon $ttl
- * @property array $validation_result
+ * @property list<array<string, mixed>> $validation_result
  * @property-read User $user
  *
  * @method static \Illuminate\Database\Query\Builder|\App\Models\Protection\ProtectionValidation whereId($value)
@@ -52,12 +53,13 @@ class ProtectionValidation extends Model
      */
     protected $casts = ['validation_result' => 'array', 'ttl' => 'datetime'];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function isValid($productModuleNumber)
+    public function isValid(?string $productModuleNumber): bool
     {
         return collect($this->validation_result)
             ->where('productModuleNumber', $productModuleNumber)
@@ -65,12 +67,13 @@ class ProtectionValidation extends Model
             ->isNotEmpty();
     }
 
-    public function isExpired()
+    public function isExpired(): bool
     {
         return $this->ttl <= Carbon::now();
     }
 
-    public function getValidationResult($productModuleNumber)
+    /** @return array<string, mixed>|null */
+    public function getValidationResult(?string $productModuleNumber): ?array
     {
         return collect($this->validation_result)
             ->where('productModuleNumber', $productModuleNumber)

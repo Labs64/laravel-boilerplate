@@ -9,12 +9,14 @@ class MetaTitle
 {
     use MetaEntity;
 
-    public function __construct($title = null, array $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function __construct(mixed $title = null, array $attributes = [])
     {
         $this->set($title, $attributes);
     }
 
-    public function set($title, $attributes = [])
+    /** @param  array<string, mixed>  $attributes */
+    public function set(mixed $title, array $attributes = []): static
     {
         $this->name = 'title';
         $this->content = $title;
@@ -23,7 +25,7 @@ class MetaTitle
         return $this;
     }
 
-    public function render()
+    public function render(): HtmlString|string
     {
         if ($this->isEmpty()) {
             return '';

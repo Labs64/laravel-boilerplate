@@ -9,7 +9,8 @@ class BackendPolicy
 {
     use HandlesAuthorization;
 
-    public function before(User $user, $ability)
+    /** Administrators may do everything; inactive users nothing; the rest is up to the abilities. */
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->hasRole('administrator')) {
             return true;
@@ -21,12 +22,8 @@ class BackendPolicy
         return null;
     }
 
-    /**
-     * User has access to backend part
-     *
-     * @return bool|int
-     */
-    public function view(User $user)
+    /** Whether the user may enter the admin area. */
+    public function view(User $user): bool
     {
         return $user->hasPermission('admin.access');
     }

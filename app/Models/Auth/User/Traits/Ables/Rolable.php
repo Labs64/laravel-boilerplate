@@ -8,12 +8,8 @@ use Illuminate\Support\Collection;
 
 trait Rolable
 {
-    /**
-     * Checks if the user has a role.
-     *
-     * @return bool
-     */
-    public function hasRole($role)
+    /** Whether the user has the role: a model, an id or a name. */
+    public function hasRole(Model|int|string $role): bool
     {
         if ($role instanceof Model) {
             $role = $role->getKey();
@@ -27,12 +23,11 @@ trait Rolable
     }
 
     /**
-     * Checks if the user has a roles.
+     * How many of the roles the user has, or with $all whether they have every one.
      *
-     * @param  bool  $all
-     * @return bool|int
+     * @param  Model|Collection<array-key, mixed>|array<int, int|string>|int|string|null  $roles
      */
-    public function hasRoles($roles, $all = false)
+    public function hasRoles(Model|Collection|array|int|string|null $roles, bool $all = false): bool|int
     {
         if ($roles instanceof Model) {
             $roles = $roles->getKey();
@@ -47,7 +42,8 @@ trait Rolable
         $hasRoles = 0;
 
         foreach ($roles as $role) {
-            if ($this->hasRole($role)) {
+            // An empty setting names no role, which nobody has.
+            if ($role !== null && $this->hasRole($role)) {
                 $hasRoles++;
             }
         }

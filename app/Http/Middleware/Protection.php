@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use NetLicensing\Context;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
+use Symfony\Component\HttpFoundation\Response;
 
 class Protection
 {
@@ -16,13 +17,8 @@ class Protection
     /**
      * Lets the request through only when the user is licensed. A check that fails
      * with an error blocks the request: the exception is reported and not caught.
-     *
-     * @param  Request  $request
-     * @param  string  $productModuleNumber
-     * @param  string  $failedRouteName
-     * @return mixed
      */
-    public function handle($request, Closure $next, $productModuleNumber, $failedRouteName)
+    public function handle(Request $request, Closure $next, string $productModuleNumber, string $failedRouteName): Response
     {
         // check if user authenticate
         if (! Auth::guard()->check()) {

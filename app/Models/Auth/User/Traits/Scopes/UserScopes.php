@@ -8,21 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 trait UserScopes
 {
     /**
-     * Fetch users by a given role id or role name value.
+     * Users with the role: a model, an id or a name.
      *
-     * @param  $query  \Illuminate\Database\Eloquent\Builder
-     * @return mixed
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
-    public function scopeWhereRole($query, $role)
+    public function scopeWhereRole(Builder $query, Model|int|string $role): Builder
     {
         if ($role instanceof Model) {
             $role = $role->getKey();
         }
 
-        $query->whereHas('roles', function ($query) use ($role) {
-            /** @var Builder $query */
-            $query->orWhere('id', $role)->orWhere('name', $role);
-        });
+        $query->whereHas('roles', fn (Builder $query) => $query->where(fn (Builder $query) => $query->where('id', $role)->orWhere('name', $role)));
 
         return $query;
     }
@@ -48,6 +45,9 @@ trait UserScopes
     /**
      * Users whose name or e-mail contains the term. Wildcards in the term are
      * taken literally; the explicit escape character works on every database.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {

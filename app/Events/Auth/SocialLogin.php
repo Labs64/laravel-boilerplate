@@ -13,30 +13,16 @@ class SocialLogin
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $user;
-
-    public $provider;
-
-    public $socialite;
-
     /**
-     * Create a new event instance.
+     * A user signed in with a provider. Listen to it in app/Listeners: a class
+     * whose handle() takes this event is discovered automatically.
      *
-     * @param  $providerUser
+     * @param  string  $provider  One of SocialLoginController::PROVIDERS
+     * @param  mixed  $socialite  The Socialite driver that answered
      */
-    public function __construct(User $user, $provider, $socialite)
-    {
-        $this->user = $user;
-        $this->provider = $provider;
-        $this->socialite = $socialite;
-    }
+    public function __construct(public User $user, public string $provider, public mixed $socialite) {}
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return Channel|array
-     */
-    public function broadcastOn()
+    public function broadcastOn(): Channel
     {
         return new PrivateChannel('social-login.'.$this->user->id);
     }

@@ -216,6 +216,8 @@ class AccountController extends Controller
 
     /**
      * The user's devices. Only the database session driver can list them.
+     *
+     * @return Collection<int, \stdClass>
      */
     private function sessions(Request $request): Collection
     {
