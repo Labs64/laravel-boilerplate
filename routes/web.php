@@ -135,7 +135,7 @@ Route::middleware('auth')->group(function () {
  * Administration
  */
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->middleware('can:admin.access')->name('dashboard');
     Route::get('dashboard/log-chart', [DashboardController::class, 'getLogChartData'])->middleware('can:logs.view')->name('dashboard.log.chart');
     Route::get('dashboard/registration-chart', [DashboardController::class, 'getRegistrationChartData'])->name('dashboard.registration.chart');
 

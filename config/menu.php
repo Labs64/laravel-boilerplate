@@ -17,7 +17,8 @@
  *
  * A group may have a 'can' too, which hides all its items. Every signed-in user
  * sees this sidebar: the workspace lists the areas of the application, and the
- * administration groups need "admin.access". An area of your own is an item in
+ * administration groups appear with any administration permission (the
+ * "admin-area" gate), each item with its own. An area of your own is an item in
  * the workspace with the permission that opens it; tick that permission for the
  * roles that may use it under Permissions.
  */
@@ -33,9 +34,9 @@ return [
     ],
     [
         'label' => 'views.backend.section.navigation.sub_header_1',
-        'can' => 'admin.access',
+        'can' => 'admin-area',
         'items' => [
-            ['label' => 'views.backend.section.navigation.menu_0_1', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
+            ['label' => 'views.backend.section.navigation.menu_0_1', 'route' => 'admin.dashboard', 'icon' => 'dashboard', 'can' => 'admin.access'],
             ['label' => 'views.admin.announcements.title', 'route' => 'admin.announcements.index', 'icon' => 'megaphone', 'can' => 'announcements.manage', 'active' => ['admin.announcements.*']],
             ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'can' => 'users.manage', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
             ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore', 'can' => 'users.manage'],
@@ -46,7 +47,7 @@ return [
     ],
     [
         'label' => 'views.backend.section.navigation.sub_header_2',
-        'can' => 'admin.access',
+        'can' => 'admin-area',
         'items' => [
             ['label' => 'views.backend.section.navigation.menu_2_2', 'route' => 'admin.activity', 'icon' => 'restore', 'can' => 'activity.view'],
             ['label' => 'views.backend.section.navigation.menu_2_1', 'route' => 'log-viewer.index', 'icon' => 'logs', 'can' => 'viewLogViewer'],

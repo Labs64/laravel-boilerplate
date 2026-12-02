@@ -45,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }
 
+        // The administration groups of the sidebar and the card on Home.
+        Gate::define('admin-area', fn (User $user) => $user->active && $user->mayEnterAdminArea());
         Gate::define('viewLogViewer', fn (User $user) => $user->hasPermission('logs.view'));
 
         Route::bind('user_by_code', fn (string $code) => User::where('confirmation_code', $code)->firstOrFail());

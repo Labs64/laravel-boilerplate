@@ -1,12 +1,12 @@
 
 Breadcrumbs::for('{{ route }}.index', function (Trail $trail) {
-    $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+    $trail->parent('admin');
     $trail->push(__('views.admin.{{ key }}.title'));
 });
 
 foreach (['create', 'edit'] as $screen) {
     Breadcrumbs::for("{{ route }}.{$screen}", function (Trail $trail) use ($screen) {
-        $trail->push(__('views.admin.dashboard.title'), route('admin.dashboard'));
+        $trail->parent('admin');
         $trail->push(__('views.admin.{{ key }}.title'), route('{{ route }}.index'));
         $trail->push(__("views.admin.{{ key }}.{$screen}"));
     });

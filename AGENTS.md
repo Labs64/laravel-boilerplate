@@ -47,7 +47,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | API (Sanctum tokens) | `routes/api.php`, `config/api.php`, `app/Http/Controllers/Api/V1`, `app/Http/Resources/V1`, `app/Http/Middleware/TokenCan.php`, `app/Http/Controllers/ApiTokenController.php` |
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | The audit trail | `app/Support/Audit.php` (`Audit::log()`), `app/Observers/RoleObserver.php`, `app/Http/Controllers/Admin/ActivityController.php`, `config/activitylog.php` |
-| What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` asks for `admin.access` |
+| What a role may do | `config/permissions.php` (the list), `app/Http/Controllers/Admin/PermissionController.php` (the matrix), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` lets in anyone with an administration permission (`User::mayEnterAdminArea()`); `admin.access` opens the dashboard |
 | Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` |
 | Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell of every signed-in page from the JSON in `resources/views/layouts/shell.blade.php`; `resources/views/admin/layouts/admin.blade.php` extends it |
@@ -69,7 +69,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 
 Tests marked (tested) fail when the rule is broken. The others are on you.
 
-- Admin routes go in the `admin` middleware group (tested), and each screen asks for its permission with `can:` (tested). Keep both, or a role with only `admin.access` could open everything. Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
+- Admin routes go in the `admin` middleware group (tested), and each screen asks for its permission with `can:` (tested). Keep both: any administration permission opens the admin area, so without `can:` a role with any of them could open every screen. Keep `admin` in `config/gentelella.php`, or every CRUD screen becomes public.
 - Anything that changes data uses POST, PUT, PATCH or DELETE in the `web` group, with `@csrf` (tested for routes). Ask for confirmation of destructive actions with `data-confirm`.
 - Validate request input. List writable attributes in `$fillable`; never unguard models (tested).
 - Every way of signing in asks `User::signInRefusal()` before it signs anyone in: the password form and the step after it (`EnsureChallengedUserMaySignIn`), passkeys (`Passkeys::authorizeLoginUsing`), social login, confirmation and reset links (tested in `SignInRulesTest`, `TwoFactorTest` and `PasskeyTest`).

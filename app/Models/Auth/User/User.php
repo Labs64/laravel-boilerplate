@@ -178,6 +178,20 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Whether the user may enter the admin area: with any permission of it, which
+     * is every permission except those that open an area of the application
+     * (config/permissions.php). Each screen still asks for its own permission;
+     * "admin.access" opens the dashboard.
+     */
+    public function mayEnterAdminArea(): bool
+    {
+        $administration = array_diff(array_keys((array) config('permissions.list')), (array) config('permissions.areas', []));
+
+        return $this->hasRole('administrator')
+            || $this->roles->contains(fn (Role $role) => array_intersect($administration, $role->permissions ?? []) !== []);
+    }
+
+    /**
      * Where mail goes: nowhere for a made-up address. A provider that sends no
      * address gets one at its own domain, whose mailbox belongs to somebody else,
      * who could otherwise reset the password.

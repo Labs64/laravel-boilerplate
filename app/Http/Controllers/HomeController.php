@@ -39,6 +39,7 @@ class HomeController extends Controller
         return view('home', [
             'user' => $user,
             'areas' => $menu->areas(),
+            'administration' => $menu->administration(),
             'membership' => $membership->status($user),
             'security' => [
                 'confirmed' => (bool) $user->confirmed,

@@ -52,6 +52,21 @@ class Menu
     }
 
     /**
+     * The screens of the admin area the user may open, for the card on Home.
+     *
+     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>
+     */
+    public function administration(): array
+    {
+        return collect($this->groups())
+            ->reject(fn (array $group) => $group['key'] === 'workspace')
+            ->flatMap(fn (array $group) => $group['items'])
+            ->reject(fn (array $item) => $item['external'])
+            ->values()
+            ->all();
+    }
+
+    /**
      * The same entries as a flat list, for the command palette.
      *
      * @return list<array{label: string, section: string, href: string, external: bool}>

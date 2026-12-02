@@ -48,22 +48,6 @@ class PermissionController extends Controller
             $role->forceFill(['permissions' => array_values(array_intersect(array_keys(config('permissions.list')), [...$ticked, ...$kept]))])->save();
         });
 
-        $redirect = redirect()->route('admin.permissions')->withFlashSuccess(__('views.admin.permissions.saved'));
-
-        // Every admin screen also needs "admin.access": without it, these permissions open nothing.
-        $areas = (array) config('permissions.areas', []);
-        $withoutAccess = Role::query()->where('name', '!=', 'administrator')->orderBy('name')->get()
-            ->filter(fn (Role $role) => ! in_array('admin.access', $role->permissions ?? [], true)
-                && array_diff($role->permissions ?? [], $areas) !== [])
-            ->pluck('name');
-
-        if ($withoutAccess->isNotEmpty()) {
-            $redirect->withFlashWarning(__('views.admin.permissions.needs_admin_access', [
-                'roles' => $withoutAccess->implode(', '),
-                'permission' => __('permissions.admin.access'),
-            ]));
-        }
-
-        return $redirect;
+        return redirect()->route('admin.permissions')->withFlashSuccess(__('views.admin.permissions.saved'));
     }
 }

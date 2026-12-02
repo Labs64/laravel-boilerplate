@@ -304,7 +304,7 @@
   "views.admin.permissions.permission": "Permission",
   "views.admin.permissions.save": "Save",
   "views.admin.permissions.saved": "The permissions are saved.",
-  "permissions.admin.access": "Enter the admin area",
+  "permissions.admin.access": "See the admin dashboard",
   "permissions.users.manage": "Manage users",
   "permissions.roles.manage": "Manage roles and permissions",
   "permissions.membership.manage": "See and check memberships",
@@ -454,7 +454,7 @@
   "views.admin.announcements.title": "Announcements",
   "views.admin.announcements.singular": "announcement",
   "views.admin.announcements.plural": "announcements",
-  "views.admin.announcements.name": "Name",
+  "views.admin.announcements.name": "Title",
   "views.admin.announcements.create": "New announcement",
   "views.admin.announcements.edit": "Edit announcement",
   "permissions.announcements.manage": "Manage announcements",
@@ -482,8 +482,7 @@
   "views.home.done": "Done",
   "views.home.not_yet": "Not yet",
   "views.home.administration": "Administration",
-  "views.home.administration_note": "Your role lets you manage parts of this application.",
-  "views.home.open_dashboard": "Open the dashboard",
+  "views.home.administration_note": "Your role lets you manage these parts of the application.",
   "views.announcements.title": "Announcements",
   "views.announcements.empty": "No announcements yet.",
   "views.admin.announcements.published": "Published",
@@ -520,7 +519,5 @@
   "views.tour.recent_users.title": "Newest users",
   "views.tour.recent_users.description": "Who joined lately, and who hasn't confirmed their address yet.",
   "permissions.announcements.view": "Read announcements",
-  "views.home.choose_plan": "Choose a plan",
-  "views.admin.permissions.administration_note": "These work only together with \":permission\", because every screen of the admin area needs it.",
-  "views.admin.permissions.needs_admin_access": "Saved, but :roles can't use their administration permissions yet: tick \":permission\" for them too."
+  "views.home.choose_plan": "Choose a plan"
 }

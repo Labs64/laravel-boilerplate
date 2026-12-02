@@ -44,38 +44,31 @@ class PermissionsTest extends TestCase
             ]);
     }
 
-    public function test_an_administration_permission_without_admin_access_is_saved_with_a_warning(): void
+    public function test_one_administration_permission_opens_its_screen_and_nothing_else(): void
     {
-        $role = Role::create(['name' => 'editors']);
+        // As an administrator ticks it: "Manage announcements" for the role, and nothing more.
+        $editor = $this->createUserWithPermissions(['announcements.manage']);
 
-        $this->actingAs($this->createAdmin())
-            ->put(route('admin.permissions.update'), ['permissions' => [$role->id => ['announcements.manage']]])
-            ->assertRedirect(route('admin.permissions'))
-            ->assertSessionHas('flash_warning', __('views.admin.permissions.needs_admin_access', ['roles' => 'editors', 'permission' => __('permissions.admin.access')]));
-
-        // Saved as ticked, but it opens nothing until the role may enter the admin area.
-        $this->assertSame(['announcements.manage'], $role->fresh()->permissions);
-        $editor = $this->createUser([], ['editors']);
-        $this->actingAs($editor)->get('/admin/announcements')->assertForbidden();
-
-        $this->actingAs($this->createAdmin())
-            ->put(route('admin.permissions.update'), ['permissions' => [$role->id => ['admin.access', 'announcements.manage']]])
-            ->assertSessionMissing('flash_warning');
-        $this->actingAs($editor->fresh())->get('/admin/announcements')->assertOk();
-    }
-
-    public function test_the_matrix_says_that_administration_needs_admin_access(): void
-    {
-        $this->actingAs($this->createAdmin())->get(route('admin.permissions'))
-            ->assertSee(__('views.admin.permissions.administration_note', ['permission' => __('permissions.admin.access')]));
-    }
-
-    public function test_the_admin_area_needs_its_own_permission(): void
-    {
-        $this->actingAs($this->createUserWithPermissions(['users.manage']))->get('/admin/users')->assertForbidden();
+        $this->actingAs($editor)->get('/admin/announcements')
+            ->assertOk()
+            ->assertSee('href="'.route('admin.announcements.index').'"', false)
+            ->assertDontSee('href="'.route('admin.dashboard').'"', false)
+            ->assertDontSee('href="'.route('admin.users').'"', false);
         $this->get('/admin')->assertForbidden();
+        $this->get('/admin/users')->assertForbidden();
+        $this->get(route('home'))->assertSee('href="'.route('admin.announcements.index').'"', false);
+    }
 
+    public function test_the_dashboard_needs_admin_access(): void
+    {
         $this->actingAs($this->createUserWithPermissions(['admin.access']))->get('/admin')->assertOk();
+        $this->get('/admin/users')->assertForbidden();
+    }
+
+    public function test_the_areas_of_the_application_do_not_open_the_admin_area(): void
+    {
+        $this->actingAs($this->createUser())->get('/admin/announcements')->assertForbidden();
+        $this->get(route('home'))->assertDontSee(__('views.home.administration'));
     }
 
     public function test_each_screen_needs_its_permission(): void

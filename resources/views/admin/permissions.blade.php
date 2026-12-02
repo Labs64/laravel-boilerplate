@@ -27,9 +27,6 @@
                 <tr>
                     <th colspan="{{ $roles->count() + 1 }}" scope="rowgroup">
                         {{ $section }}
-                        @unless($loop->first)
-                            <br><small class="muted" style="font-weight: 400; text-transform: none; letter-spacing: normal">{{ __('views.admin.permissions.administration_note', ['permission' => __('permissions.admin.access')]) }}</small>
-                        @endunless
                     </th>
                 </tr>
                 @foreach($sectionPermissions as $permission => $label)

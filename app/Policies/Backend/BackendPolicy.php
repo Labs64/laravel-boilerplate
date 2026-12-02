@@ -22,9 +22,9 @@ class BackendPolicy
         return null;
     }
 
-    /** Whether the user may enter the admin area. */
+    /** Whether the user may enter the admin area; each screen then asks for its own permission. */
     public function view(User $user): bool
     {
-        return $user->hasPermission('admin.access');
+        return $user->mayEnterAdminArea();
     }
 }
