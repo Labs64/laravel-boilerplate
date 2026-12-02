@@ -1,5 +1,5 @@
 <div class="card public-panel" id="account-passkeys">
-    <h2>{{ __('views.account.passkeys.header') }}</h2>
+    <h3>{{ __('views.account.passkeys.header') }}</h3>
     <p>{{ __('views.account.passkeys.intro') }}</p>
 
     @foreach($user->passkeys as $passkey)

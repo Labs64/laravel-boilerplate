@@ -17,4 +17,9 @@ document.querySelectorAll('[data-sample-email]').forEach((button) => {
 
         password.focus();
     });
+
+    // From the sample accounts of the start page (?sample=address).
+    if (new URLSearchParams(window.location.search).get('sample') === button.dataset.sampleEmail) {
+        button.click();
+    }
 });

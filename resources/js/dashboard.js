@@ -112,7 +112,15 @@ function logActivity(card) {
         try {
             data = await getJson(url);
             error.hidden = true;
-            draw();
+
+            // An empty period gets a sentence instead of a flat line.
+            const empty = Object.values(data).every((days) => Object.values(days ?? {}).every((count) => !count));
+            card.querySelector('[data-note]').hidden = !empty;
+            card.querySelector('[data-chart]').hidden = empty;
+
+            if (!empty) {
+                draw();
+            }
             showLevels();
         } catch (exception) {
             console.error(exception);
@@ -163,6 +171,14 @@ async function registrationUsage(card) {
 
             row.querySelector('[data-count]').textContent = count;
             row.querySelector('[data-share]').textContent = `${total ? Math.round((100 / total) * count) : 0}%`;
+        }
+
+        // One source holds every account: a full ring says nothing, the table says it all.
+        if (Object.values(counts).filter((count) => count > 0).length < 2) {
+            card.querySelector('[data-note]').hidden = false;
+            element.hidden = true;
+
+            return;
         }
 
         createChart(element, () => ({

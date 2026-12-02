@@ -7,7 +7,7 @@
         <div class="alert alert-warning" role="status">{{ __('views.membership.page.denied') }}</div>
     @endif
 
-    <div class="row col-2">
+    <div class="row {{ ($plans || $plansNote) ? 'col-2' : 'single' }}">
         <section class="card" id="membership-plan">
             <div class="card-header"><h2 class="card-title">{{ __('views.membership.page.your_plan') }}</h2></div>
             <div class="card-body">

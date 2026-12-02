@@ -10,7 +10,7 @@ web
 
 Primary: PHP/Laravel developers who clone the boilerplate as a starting point and customize it into their own application. Design and product decisions serve them first.
 
-Secondary surfaces in the shipped app are used by administrators (admin area) and by end users of the built application (welcome page, authentication, member area).
+Secondary surfaces in the shipped app are used by end users of the built application (welcome page, authentication, Home and the areas their roles open, account, membership) and by administrators and staff roles (admin area).
 
 ## Product Purpose
 
@@ -23,18 +23,21 @@ A Laravel starter for the applications you build and their portal. It combines:
 - a ready portal: authentication (social login, email confirmation, reCAPTCHA), an account page and an admin area (users with invitations and restore, roles), with guided tours through GuideChimp as part of the interface;
 - a structure that is easy to extend (Meta helper, CRUD screens, i18n, Docker local development).
 
-Optional extra: membership plans and license-based access control through Labs64 NetLicensing.
+Users, roles and permissions come first: administrators decide which areas of the application each role may use. Membership plans and license-based access control through Labs64 NetLicensing are a secondary, optional extra.
 
 ## Operating Context
 
 - Developers install it with Composer and npm, configure `.env`, run migrations and seeders, then serve it with `php artisan serve` or the Docker Compose environment.
 - Seeded sample admin and demo accounts are listed on the welcome page.
-- Surfaces: welcome page, authentication (login, registration, password reset, verification), account page, admin area (dashboard, users, user restore, roles, membership, log viewer), and the membership page protected by NetLicensing.
+- Surfaces: welcome page, authentication (login, registration, password reset, verification), Home, the areas of the application (announcements is the example), account page with the user's plan, membership page, and the admin area (dashboard, announcements, users, user restore, roles, permissions, membership, activity, log viewer).
+- Every signed-in user lands on Home: their areas, their plan, the security of their account and the latest announcements. Administrators land on the dashboard, whose widgets follow the viewer's permissions.
 - Contributions arrive as GitHub pull requests; bugs and questions go to GitHub Issues.
 
 ## Capabilities and Constraints
 
 - Accounts: users change their name, password and linked providers, turn on two-factor authentication and passkeys, sign out other devices and delete their account; administrators invite new users.
+- Areas: an area is a workspace entry opened by a permission; administrators tick it for roles in the permissions matrix. Any administration permission lets a role into the admin area, where it sees only the screens its permissions open; `admin.access` opens the dashboard.
+- Licensing terms: users buy or extend a plan in the NetLicensing Shop; NetLicensing validates it. Use these words in the interface and docs.
 - Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.
 - The front-end stack and admin theme are not binding: they may be changed or replaced.

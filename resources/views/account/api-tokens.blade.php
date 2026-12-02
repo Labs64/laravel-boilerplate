@@ -1,5 +1,5 @@
 <div class="card public-panel" id="account-api-tokens">
-    <h2>{{ __('views.account.api_tokens.header') }}</h2>
+    <h3>{{ __('views.account.api_tokens.header') }}</h3>
     <p>{{ __('views.account.api_tokens.intro', ['url' => url('/api/v1')]) }}</p>
 
     @if(session('api_token'))

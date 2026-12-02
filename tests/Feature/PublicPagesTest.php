@@ -18,11 +18,14 @@ class PublicPagesTest extends TestCase
         $this->get('/login')->assertOk()->assertDontSee('admin.laravel@labs64.com');
     }
 
-    public function test_visitors_go_to_the_login_page_with_the_sample_accounts_when_switched_on(): void
+    public function test_the_landing_page_offers_the_sample_accounts_when_switched_on(): void
     {
         config(['app.show_sample_users' => true]);
 
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(__('views.welcome.feature.areas.title'))
+            ->assertSee('href="'.e(route('login', ['sample' => 'demo.laravel@labs64.com'])).'"', false);
         $this->get('/login')
             ->assertOk()
             ->assertSee('admin.laravel@labs64.com')

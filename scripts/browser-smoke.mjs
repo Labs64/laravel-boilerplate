@@ -128,10 +128,12 @@ await check('sign in', async () => {
     await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 });
 
-await check('dashboard draws both charts', async () => {
+await check('dashboard draws its charts or says why not', async () => {
     await visit('/admin');
-    await page.locator('#log_activity [data-chart] canvas').waitFor();
-    await page.locator('#registration_usage [data-chart] canvas').waitFor();
+    // A chart, or the sentence that replaces an empty or one-value chart.
+    for (const card of ['#log_activity', '#registration_usage']) {
+        await page.locator(`${card} [data-chart] canvas, ${card} [data-note]:visible`).first().waitFor();
+    }
     expect(!(await page.locator('[data-error]:visible').count()), 'a statistics error is shown');
 });
 

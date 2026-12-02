@@ -54,3 +54,4 @@ docker-compose.override.yml
 .claude/*.lock
 .superpowers/
 graphify-out/
+.impeccable/

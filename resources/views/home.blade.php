@@ -44,7 +44,7 @@
                             <article class="announcement">
                                 <h3>{{ $announcement->title }}</h3>
                                 <div class="item-meta">{{ $announcement->created_at->isoFormat('LL') }}</div>
-                                <p>{{ \Illuminate\Support\Str::limit($announcement->body, 220) }}</p>
+                                <p>{{ \Illuminate\Support\Str::words($announcement->body, 32) }}</p>
                             </article>
                         @empty
                             <p class="muted">{{ __('views.announcements.empty') }}</p>

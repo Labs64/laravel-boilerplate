@@ -14,11 +14,11 @@
         @meta
 
         <link rel="icon" href="{{ asset('favicon.ico') }}">
-        <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-        <meta name="theme-color" content="#1a2332" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0c1513" media="(prefers-color-scheme: dark)">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Fraunces:opsz,wght@9..144,400..600&display=swap">
 
         {{--Apply the stored or system colour theme before the page is painted--}}
         <script>

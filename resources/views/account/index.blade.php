@@ -3,15 +3,22 @@
 @section('title', __('views.account.header'))
 
 @section('content')
-    <div class="account">
-        <div class="card public-panel" id="account-membership">
-            <h2>{{ __('views.membership.title') }}</h2>
-            @include('partials.membership-status', ['status' => $membership, 'shopUrl' => $shopUrl, 'shop' => ! session('impersonator_id')])
-            <p style="margin-top: 10px"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
-        </div>
+    @php($hasConnections = $providers->isNotEmpty() || config('api.enabled'))
+    <div class="account-layout">
+        <nav class="account-nav" aria-label="{{ __('views.account.sections') }}">
+            <a href="#group-profile">{{ __('views.account.group.profile') }}</a>
+            <a href="#group-plan">{{ __('views.account.group.plan') }}</a>
+            <a href="#group-security">{{ __('views.account.group.security') }}</a>
+            @if($hasConnections)
+                <a href="#group-connections">{{ __('views.account.group.connections') }}</a>
+            @endif
+            <a href="#group-danger">{{ __('views.account.group.danger') }}</a>
+        </nav>
 
+        <div class="account">
+        <section class="account-group" id="group-profile" aria-labelledby="group-profile-title">
+            <h2 class="account-group-title" id="group-profile-title">{{ __('views.account.group.profile') }}</h2>
         <div class="card public-panel" id="account-profile">
-            <h2>{{ __('views.account.profile.header') }}</h2>
             <form method="POST" action="{{ route('account.update') }}">
                 @csrf
                 @method('PUT')
@@ -27,9 +34,21 @@
                 <button class="btn btn-primary" type="submit">{{ __('views.account.profile.save') }}</button>
             </form>
         </div>
+        </section>
 
+        <section class="account-group" id="group-plan" aria-labelledby="group-plan-title">
+            <h2 class="account-group-title" id="group-plan-title">{{ __('views.account.group.plan') }}</h2>
+        <div class="card public-panel" id="account-membership">
+            <h3>{{ __('views.membership.title') }}</h3>
+            @include('partials.membership-status', ['status' => $membership, 'shopUrl' => $shopUrl, 'shop' => ! session('impersonator_id')])
+            <p style="margin-top: 10px"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
+        </div>
+        </section>
+
+        <section class="account-group" id="group-security" aria-labelledby="group-security-title">
+            <h2 class="account-group-title" id="group-security-title">{{ __('views.account.group.security') }}</h2>
         <div class="card public-panel" id="account-password">
-            <h2>{{ __('views.account.password.header') }}</h2>
+            <h3>{{ __('views.account.password.header') }}</h3>
             <form method="POST" action="{{ route('account.password') }}">
                 @csrf
                 @method('PUT')
@@ -54,12 +73,33 @@
             @include('account.passkeys')
         @endunless
 
-        @if(config('api.enabled'))
-            @include('account.api-tokens')
+        @if($sessions->isNotEmpty())
+            <div class="card public-panel">
+                <h3>{{ __('views.account.sessions.header') }}</h3>
+                @foreach($sessions as $session)
+                    <div class="account-provider">
+                        <span>
+                            {{ __('views.account.sessions.device', ['address' => $session->ip_address, 'time' => \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity)->diffForHumans()]) }}
+                        </span>
+                        @if($session->id !== request()->session()->getId())
+                            <form method="POST" action="{{ route('account.sessions.destroy', [$session->id]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-ghost" type="submit">{{ __('views.account.sessions.sign_out') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
         @endif
+        </section>
 
-        <div class="card public-panel">
-            <h2>{{ __('views.account.social.header') }}</h2>
+        @if($hasConnections)
+        <section class="account-group" id="group-connections" aria-labelledby="group-connections-title">
+            <h2 class="account-group-title" id="group-connections-title">{{ __('views.account.group.connections') }}</h2>
+        @if($providers->isNotEmpty())
+        <div class="card public-panel" id="account-social">
+            <h3>{{ __('views.account.social.header') }}</h3>
             @forelse($providers as $provider)
                 <div class="account-provider">
                     <span>{{ __("views.auth.social.{$provider}") }}</span>
@@ -77,29 +117,16 @@
                 <p>{{ __('views.account.social.none') }}</p>
             @endforelse
         </div>
-
-        @if($sessions->isNotEmpty())
-            <div class="card public-panel">
-                <h2>{{ __('views.account.sessions.header') }}</h2>
-                @foreach($sessions as $session)
-                    <div class="account-provider">
-                        <span>
-                            {{ __('views.account.sessions.device', ['address' => $session->ip_address, 'time' => \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity)->diffForHumans()]) }}
-                        </span>
-                        @if($session->id !== request()->session()->getId())
-                            <form method="POST" action="{{ route('account.sessions.destroy', [$session->id]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-ghost" type="submit">{{ __('views.account.sessions.sign_out') }}</button>
-                            </form>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
+        @endif
+        @if(config('api.enabled'))
+            @include('account.api-tokens')
+        @endif
+        </section>
         @endif
 
+        <section class="account-group account-danger" id="group-danger" aria-labelledby="group-danger-title">
+            <h2 class="account-group-title" id="group-danger-title">{{ __('views.account.group.danger') }}</h2>
         <div class="card public-panel" id="account-delete">
-            <h2>{{ __('views.account.delete.header') }}</h2>
             <p>{{ __('views.account.delete.warning') }}</p>
             @if($confirmProviders && ! $identityConfirmed)
                 <p>{{ __('views.account.delete.confirm_identity') }}</p>
@@ -126,6 +153,9 @@
                     <button class="btn btn-danger" type="submit">{{ __('views.account.delete.action') }}</button>
                 </form>
             @endif
+        </div>
+        </section>
+
         </div>
     </div>
 

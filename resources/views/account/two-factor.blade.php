@@ -1,5 +1,5 @@
 <div class="card public-panel" id="account-two-factor">
-    <h2>{{ __('views.account.two_factor.header') }}</h2>
+    <h3>{{ __('views.account.two_factor.header') }}</h3>
 
     @if($user->hasEnabledTwoFactorAuthentication())
         <p><x-status :on="true" :yes="__('views.account.two_factor.enabled')" /></p>

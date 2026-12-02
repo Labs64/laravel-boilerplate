@@ -19,11 +19,6 @@ class HomeController extends Controller
             return redirect()->route('home');
         }
 
-        // Testers go straight to the sign-in page, which lists the sample accounts.
-        if (config('app.show_sample_users')) {
-            return redirect()->route('login');
-        }
-
         return view('welcome');
     }
 

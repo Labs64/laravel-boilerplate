@@ -20,15 +20,16 @@
             {{ $counts['users'] }}
             <small class="page-subtitle">{{ __('views.admin.dashboard.users_new', ['count' => $counts['users_new']]) }}</small>
         </x-stat>
-        <x-stat :label="__('views.admin.dashboard.attention')" icon="user-off" tone="yellow">
-            {{ $counts['users_unconfirmed'] + $counts['users_inactive'] }}
-            <small class="page-subtitle">{{ __('views.admin.dashboard.attention_detail', ['unconfirmed' => $counts['users_unconfirmed'], 'inactive' => $counts['users_inactive']]) }}</small>
+        @php($attention = $counts['users_unconfirmed'] + $counts['users_inactive'])
+        <x-stat :label="__('views.admin.dashboard.attention')" icon="user-off" :tone="$attention ? 'yellow' : 'green'">
+            {{ $attention }}
+            <small class="page-subtitle">{{ $attention ? __('views.admin.dashboard.attention_detail', ['unconfirmed' => $counts['users_unconfirmed'], 'inactive' => $counts['users_inactive']]) : __('views.admin.dashboard.attention_none') }}</small>
         </x-stat>
         <x-stat :label="__('views.admin.dashboard.memberships')" icon="star" tone="purple">
             {{ $counts['memberships'] }}
             <small class="page-subtitle">{{ __('views.admin.dashboard.memberships_detail') }}</small>
         </x-stat>
-        <x-stat :label="__('views.admin.dashboard.two_factor')" icon="shield" tone="blue">
+        <x-stat :label="__('views.admin.dashboard.two_factor_short')" icon="shield" tone="blue">
             {{ $counts['users'] ? round($counts['two_factor'] / $counts['users'] * 100) : 0 }}%
             <small class="page-subtitle">{{ __('views.admin.dashboard.two_factor_detail', ['count' => $counts['two_factor'], 'total' => $counts['users']]) }}</small>
         </x-stat>
@@ -114,10 +115,12 @@
             </div>
             <div class="card-body">
                 <div class="alert alert-error" data-error role="alert" hidden>{{ __('views.admin.dashboard.load_error') }}</div>
+                <p class="chart-note muted" data-note hidden>{{ __('views.admin.dashboard.no_log_entries') }}</p>
                 <div class="chart-box" data-chart role="img" aria-label="{{ __('views.admin.dashboard.sub_title_0') }}"></div>
             </div>
         </section>
 
+        <div class="stack">
         <section class="card" id="log_levels">
             <div class="card-header">
                 <h2 class="card-title">{{ __('views.admin.dashboard.sub_title_1') }}</h2>
@@ -133,10 +136,40 @@
                 </ul>
             </div>
         </section>
+
+        <section class="card" id="registration_usage" data-url="{{ route('admin.dashboard.registration.chart', [], false) }}">
+            <div class="card-header">
+                <h2 class="card-title">{{ __('views.admin.dashboard.sub_title_2') }}</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-error" data-error role="alert" hidden>{{ __('views.admin.dashboard.load_error') }}</div>
+                <p class="chart-note muted" data-note hidden>{{ __('views.admin.dashboard.one_source') }}</p>
+                <div class="chart-box-small" data-chart role="img" aria-label="{{ __('views.admin.dashboard.sub_title_2') }}"></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>{{ __('views.admin.dashboard.sub_title_3') }}</th>
+                        <th>{{ __('views.admin.dashboard.sub_title_4') }}</th>
+                        <th>{{ __('views.admin.dashboard.share') }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach($sources as $source => [$name, $color])
+                        <tr data-source="{{ $source }}" data-label="{{ $name }}" data-color="{{ $color }}">
+                            <td><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 8px; background: {{ $color }}"></span>{{ $name }}</td>
+                            <td data-count>–</td>
+                            <td data-share>–</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </div>
     </div>
-
-    @endcan
-
+    @else
     <div class="row col-2">
         <section class="card" id="registration_usage" data-url="{{ route('admin.dashboard.registration.chart', [], false) }}">
             <div class="card-header">
@@ -144,6 +177,7 @@
             </div>
             <div class="card-body">
                 <div class="alert alert-error" data-error role="alert" hidden>{{ __('views.admin.dashboard.load_error') }}</div>
+                <p class="chart-note muted" data-note hidden>{{ __('views.admin.dashboard.one_source') }}</p>
                 <div class="chart-box-small" data-chart role="img" aria-label="{{ __('views.admin.dashboard.sub_title_2') }}"></div>
             </div>
             <div class="table-responsive">
@@ -168,6 +202,7 @@
             </div>
         </section>
     </div>
+    @endcan
 
     <x-tour name="dashboard" :steps="[
         ['element' => '#summary', 'title' => __('views.tour.summary.title'), 'description' => __('views.tour.summary.description')],

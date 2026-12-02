@@ -2,12 +2,17 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
+use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
 
 class ErrorPagesTest extends TestCase
 {
+    use CreatesUsers;
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -26,6 +31,23 @@ class ErrorPagesTest extends TestCase
         Route::get('/_forbidden', fn () => abort(403, 'Only owners may do that.'));
 
         $this->get('/_forbidden')->assertForbidden()->assertSee('Only owners may do that.');
+    }
+
+    public function test_a_signed_in_user_is_refused_inside_the_application_with_the_permission_named(): void
+    {
+        $this->actingAs($this->createUser())->get('/admin/users')
+            ->assertForbidden()
+            ->assertSee('id="content"', false)
+            ->assertSee(__('views.errors.403.needs', ['permission' => __('permissions.users.manage')]))
+            ->assertSee('href="'.route('home').'"', false)
+            ->assertDontSee('This action is unauthorized.');
+    }
+
+    public function test_a_guest_refusal_keeps_the_plain_error_page(): void
+    {
+        Route::get('/_forbidden_guest', fn () => abort(403));
+
+        $this->get('/_forbidden_guest')->assertForbidden()->assertSee('error-page', false);
     }
 
     public function test_server_errors_never_show_the_exception(): void
