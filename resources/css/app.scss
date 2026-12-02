@@ -35,6 +35,8 @@
 
 // ── Shell ──
 .sidebar-brand a { display: contents; color: inherit; text-decoration: none; }
+// The theme's group labels are too faint to read (2.2:1); use the sidebar's text colour.
+.nav-label { color: var(--sidebar-text); }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sidebar-user img.avatar,
@@ -109,6 +111,10 @@
 @media (max-width: 640px) {
     .details-table th { width: auto; }
 }
+
+// The theme's green text is too faint on white (2.7:1), as its yellow was.
+.status-green { color: #15803d; }
+[data-theme='dark'] .status-green { color: var(--green); }
 
 .empty-row td { text-align: center; color: var(--text-muted); padding: 32px 16px; }
 

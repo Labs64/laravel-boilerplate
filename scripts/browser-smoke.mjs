@@ -8,6 +8,7 @@
 // Needs a development installation with the sample data (make setup, or
 // composer setup) and Google Chrome. It creates and removes one role.
 import { createHmac } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright-core';
 
 const base = (process.env.APP_URL || 'http://localhost').replace(/\/$/, '');
@@ -21,7 +22,8 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname) && !pr
 }
 
 const browser = await chromium.launch({ channel: process.env.SMOKE_BROWSER_CHANNEL || 'chrome' });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
 page.setDefaultTimeout(10000);
 
 const errors = [];
@@ -51,6 +53,22 @@ const expect = (condition, message) => {
     if (!condition) {
         throw new Error(message);
     }
+};
+
+// Accessibility: axe-core checks the page as rendered (contrast, labels, names,
+// landmarks) and the check fails on serious and critical findings.
+const expectAccessible = async (paths) => {
+    const findings = [];
+    for (const path of paths) {
+        await page.goto(base + path, { waitUntil: 'networkidle' });
+        // Laravel Debugbar shows in development only and is not part of the application.
+        const { violations } = await new AxeBuilder({ page }).exclude('.phpdebugbar').analyze();
+        for (const violation of violations.filter((v) => ['serious', 'critical'].includes(v.impact))) {
+            const targets = violation.nodes.slice(0, 3).map((node) => node.target.join(' ')).join(', ');
+            findings.push(`${path}: ${violation.id} (${violation.impact}) at ${targets}`);
+        }
+    }
+    expect(findings.length === 0, findings.join('\n        '));
 };
 
 const visit = (path) => page.goto(base + path, { waitUntil: 'load' });
@@ -302,6 +320,10 @@ await check('every admin page fits a phone screen', async () => {
     await page.setViewportSize({ width: 1440, height: 900 });
 });
 
+await check('admin pages have no serious accessibility findings', async () => {
+    await expectAccessible(['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', '/admin/membership', '/admin/activity']);
+});
+
 await check('missing pages use the themed error page', async () => {
     expectedFailure = true;
     const response = await visit('/does-not-exist');
@@ -318,6 +340,10 @@ await check('sign out ends the session', async () => {
     await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login');
     await visit('/admin');
     expect(page.url().endsWith('/login'), 'still signed in');
+});
+
+await check('public pages have no serious accessibility findings', async () => {
+    await expectAccessible(['/', '/login', '/register', '/password/reset']);
 });
 
 await check('the sign-in page offers a passkey', async () => {
