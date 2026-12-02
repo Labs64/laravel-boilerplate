@@ -18,7 +18,7 @@
             </summary>
             <div class="card-body">
                 <p class="muted">{{ __('views.admin.dashboard.doctor.intro') }}</p>
-                <ul class="item-list">
+                <ul class="item-list mt-3">
                     @foreach($doctorFailures as $row)
                         <li>
                             <span class="item-main">

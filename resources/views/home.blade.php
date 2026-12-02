@@ -94,9 +94,9 @@
                     <div class="card-header"><h2 class="card-title">{{ __('views.home.administration') }}</h2></div>
                     <div class="card-body">
                         <p class="muted">{{ __('views.home.administration_note') }}</p>
-                        <ul class="item-list mt-2">
+                        <ul class="item-list mt-3">
                             @foreach($administration as $screen)
-                                <li><a href="{{ $screen['href'] }}"><x-icon :name="$screen['icon']" width="14" height="14" /> {{ $screen['label'] }}</a></li>
+                                <li><a class="icon-link" href="{{ $screen['href'] }}"><x-icon :name="$screen['icon']" width="14" height="14" /> {{ $screen['label'] }}</a></li>
                             @endforeach
                         </ul>
                     </div>

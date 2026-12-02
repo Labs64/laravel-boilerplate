@@ -255,7 +255,7 @@
 .sample-users { margin-top: 20px; display: grid; gap: 8px; font-size: 13px; }
 .sample-users-title { font-weight: 600; }
 .sample-users-hint { color: var(--text-muted); font-size: 11.5px; }
-.sample-user { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; span { font-weight: 600; } &:hover, &:focus-visible { background: var(--surface-2, rgba(127, 127, 127, .12)); } }
+.sample-user { display: grid; gap: 4px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; > span:first-child { font-weight: 600; } &:hover, &:focus-visible { background: var(--surface-2, rgba(127, 127, 127, .12)); } }
 
 .public-page { min-height: 100vh; display: flex; flex-direction: column; }
 .public-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
@@ -431,6 +431,8 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 // ── Small utilities, in place of inline styles ──
 .mt-2 { margin-top: var(--space-2); }
 .mt-3 { margin-top: var(--space-3); }
+#doctor { margin-bottom: var(--space-4, 16px); }
+.icon-link { display: inline-flex; align-items: center; gap: 6px; }
 .mt-4 { margin-top: var(--space-4); }
 .mt-5 { margin-top: 20px; }
 .mb-4 { margin-bottom: var(--space-4); }

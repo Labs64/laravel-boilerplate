@@ -58,7 +58,7 @@
             @foreach(config('app.sample_users') as $sample)
                 <button type="button" class="sample-user" data-sample-email="{{ $sample['email'] }}" data-sample-password="{{ $sample['password'] }}" data-copied="{{ __('views.welcome.sample_copied') }}">
                     <span>{{ __($sample['label']) }}</span>
-                    <code>{{ $sample['email'] }}</code> / <code>{{ $sample['password'] }}</code>
+                    <span class="sample-user-credentials"><code>{{ $sample['email'] }}</code> / <code>{{ $sample['password'] }}</code></span>
                 </button>
             @endforeach
             <p class="sample-users-hint">{{ __('views.welcome.sample_hint') }}</p>
