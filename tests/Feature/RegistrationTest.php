@@ -67,7 +67,7 @@ class RegistrationTest extends TestCase
     {
         $user = $this->createUser(['confirmed' => false]);
 
-        $this->get('/confirm/'.$user->confirmation_code)->assertRedirect('/');
+        $this->get('/confirm/'.$user->confirmation_code)->assertRedirect(route('protection.membership'));
 
         $this->assertTrue((bool) $user->fresh()->confirmed);
         $this->assertAuthenticatedAs($user);

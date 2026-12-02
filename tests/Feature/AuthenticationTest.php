@@ -15,11 +15,19 @@ class AuthenticationTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('name="password"', false)->assertSee('name="_token"', false);
     }
 
+    public function test_administrator_lands_on_the_dashboard_whatever_page_was_asked_for(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->get('/admin/users')->assertRedirect(route('login'));
+        $this->post('/login', ['email' => $admin->email, 'password' => 'secret-password'])->assertRedirect(route('admin.dashboard'));
+    }
+
     public function test_user_can_log_in_and_the_login_time_is_stored(): void
     {
         $user = $this->createUser();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect('/');
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('protection.membership'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login);

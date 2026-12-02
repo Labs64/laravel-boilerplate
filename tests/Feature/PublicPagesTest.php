@@ -14,7 +14,21 @@ class PublicPagesTest extends TestCase
     {
         config(['app.show_sample_users' => false]);
 
-        $this->get('/')->assertOk()->assertDontSee('admin.laravel@labs64.com');
+        $this->get('/')->assertOk();
+        $this->get('/login')->assertOk()->assertDontSee('admin.laravel@labs64.com');
+    }
+
+    public function test_visitors_go_to_the_login_page_with_the_sample_accounts_when_switched_on(): void
+    {
+        config(['app.show_sample_users' => true]);
+
+        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('admin.laravel@labs64.com')
+            ->assertSee('data-sample-password="demo"', false);
+
+        $this->actingAs($this->createUser())->get('/')->assertOk();
     }
 
     public function test_setup_does_not_create_sample_accounts_in_production(): void
@@ -26,15 +40,13 @@ class PublicPagesTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_welcome_page_shows_the_application_name_sample_users_and_guest_links(): void
+    public function test_welcome_page_shows_the_application_name_and_guest_links(): void
     {
-        config(['app.show_sample_users' => true]);
+        config(['app.show_sample_users' => false]);
 
         $this->get('/')
             ->assertOk()
             ->assertSee(config('app.name'))
-            ->assertSee('admin.laravel@labs64.com')
-            ->assertSee('demo.laravel@labs64.com')
             ->assertSee(url('/login'))
             ->assertSee(url('/register'));
     }

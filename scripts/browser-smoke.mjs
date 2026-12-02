@@ -95,7 +95,7 @@ const confirmPasswordIfAsked = async () => {
 const signOutFromAccountPage = async () => {
     await visit('/account');
     await page.click('.public-nav button[type="submit"]');
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login');
 };
 const roleName = `smoke-${Date.now()}`;
 const row = () => page.locator('table[data-datatable] tbody tr', { hasText: roleName });
@@ -315,7 +315,7 @@ await check('sign out ends the session', async () => {
     await visit('/admin');
     await page.click('.user-menu summary');
     await page.click('.user-menu button[type="submit"]');
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login');
     await visit('/admin');
     expect(page.url().endsWith('/login'), 'still signed in');
 });

@@ -111,6 +111,15 @@ return [
     'show_sample_users' => (bool) env('SHOW_SAMPLE_USERS', env('APP_ENV', 'production') === 'local'),
 
     /*
+     * The accounts listed when sample users are shown (see UsersSeeder).
+     * @var array<int, array{label: string, email: string, password: string}>
+     */
+    'sample_users' => [
+        ['label' => 'views.welcome.admin_label', 'email' => 'admin.laravel@labs64.com', 'password' => 'admin'],
+        ['label' => 'views.welcome.demo_label', 'email' => 'demo.laravel@labs64.com', 'password' => 'demo'],
+    ],
+
+    /*
      * Reported exceptions are mailed to these addresses (comma separated).
      */
     'debug_emails' => env('APP_DEBUG_EMAILS'),

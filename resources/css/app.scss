@@ -170,6 +170,11 @@
 .social-buttons .btn { justify-content: center; }
 .auth-legal { margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--text-muted); }
 
+.sample-users { margin-top: 20px; display: grid; gap: 8px; font-size: 13px; }
+.sample-users-title { font-weight: 600; }
+.sample-users-hint { color: var(--text-muted); font-size: 11.5px; }
+.sample-user { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 8px 12px; border: 1px dashed var(--border, currentColor); border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; span { font-weight: 600; } &:hover, &:focus-visible { background: var(--surface-2, rgba(127, 127, 127, .12)); } }
+
 .public-page { min-height: 100vh; display: flex; flex-direction: column; }
 .public-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px; }
 .public-main { flex: 1; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; text-align: center; }

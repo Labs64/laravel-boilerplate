@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Events\Auth\SocialLogin;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Controller;
+use App\Http\Responses\LoginResponse;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
@@ -288,7 +289,7 @@ class SocialLoginController extends Controller
     protected function sendLoginResponse()
     {
         return $this->socialAuthenticated($this->guard()->user())
-            ?: redirect()->intended('/');
+            ?: LoginResponse::redirectAfterSignIn($this->guard()->user());
     }
 
     /**

@@ -14,7 +14,7 @@ class SessionSecurityTest extends TestCase
     {
         $user = $this->createUser();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect('/');
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password'])->assertRedirect(route('protection.membership'));
         $this->get('/')->assertOk();
 
         // The password changes somewhere else, for example in the admin area.
@@ -33,7 +33,7 @@ class SessionSecurityTest extends TestCase
         $admin = $this->createAdmin();
         $headers = ['Referer' => config('app.url')];
 
-        $this->post('/login', ['email' => $admin->email, 'password' => 'secret-password'])->assertRedirect('/');
+        $this->post('/login', ['email' => $admin->email, 'password' => 'secret-password'])->assertRedirect(route('admin.dashboard'));
         $this->getJson('/admin/log-viewer/api/folders', $headers)->assertOk();
 
         $admin->password = bcrypt('another-password');
@@ -47,7 +47,7 @@ class SessionSecurityTest extends TestCase
     {
         $admin = $this->createAdmin();
 
-        $this->post('/login', ['email' => $admin->email, 'password' => 'secret-password'])->assertRedirect('/');
+        $this->post('/login', ['email' => $admin->email, 'password' => 'secret-password'])->assertRedirect(route('admin.dashboard'));
 
         $this->put("/admin/users/{$admin->id}", [
             'name' => $admin->name,

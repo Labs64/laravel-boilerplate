@@ -4,6 +4,9 @@
 
 @push('head')
     @vite('resources/js/passkeys.js')
+    @if(config('app.show_sample_users'))
+        @vite('resources/js/sample-users.js')
+    @endif
 @endpush
 
 @section('content')
@@ -46,6 +49,19 @@
     @if(config('auth.users.registration'))
         <div class="auth-footer">
             {{ __('views.auth.login.message_1') }} <a href="{{ route('register') }}">{{ __('views.auth.login.action_2') }}</a>
+        </div>
+    @endif
+
+    @if(config('app.show_sample_users'))
+        <div class="sample-users">
+            <p class="sample-users-title">{{ __('views.welcome.sample_users') }}</p>
+            @foreach(config('app.sample_users') as $sample)
+                <button type="button" class="sample-user" data-sample-email="{{ $sample['email'] }}" data-sample-password="{{ $sample['password'] }}" data-copied="{{ __('views.welcome.sample_copied') }}">
+                    <span>{{ __($sample['label']) }}</span>
+                    <code>{{ $sample['email'] }}</code> / <code>{{ $sample['password'] }}</code>
+                </button>
+            @endforeach
+            <p class="sample-users-hint">{{ __('views.welcome.sample_hint') }}</p>
         </div>
     @endif
 @endsection

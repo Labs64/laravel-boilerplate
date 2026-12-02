@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/js/admin.js',
                 'resources/js/dashboard.js',
                 'resources/js/passkeys.js',
+                'resources/js/sample-users.js',
             ],
             refresh: true,
         }),

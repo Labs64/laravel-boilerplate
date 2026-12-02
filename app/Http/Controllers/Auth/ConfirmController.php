@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\LoginResponse;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\ConfirmEmail;
 use App\Support\TwoFactorChallenge;
@@ -46,7 +47,7 @@ class ConfirmController extends Controller
 
         auth()->login($user);
 
-        return redirect()->intended('/');
+        return LoginResponse::redirectAfterSignIn($user);
     }
 
     /**
