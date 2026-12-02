@@ -13,7 +13,7 @@ const showError = (container, message) => {
 // Closing the browser's own prompt is not an error.
 const isCancelled = (error) => error?.name === 'UserCancelledError' || error?.name === 'NotAllowedError';
 
-export async function initPasskeys() {
+async function start() {
     const login = document.querySelector('[data-passkey-login]');
     const register = document.querySelector('[data-passkey-register]');
 
@@ -69,6 +69,16 @@ export async function initPasskeys() {
             }
         });
     }
+}
+
+// Once per page: a second set of handlers would ask for two passkeys on one
+// submit, and the second request would replace the challenge of the first.
+let started = null;
+
+export function initPasskeys() {
+    started ??= start();
+
+    return started;
 }
 
 initPasskeys();

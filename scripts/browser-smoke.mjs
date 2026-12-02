@@ -376,9 +376,16 @@ await check('a passkey can be added, used to sign in and removed', async () => {
         // The first attempt sends the user to confirm the password, and back.
         await page.waitForURL((url) => url.pathname.endsWith('/user/confirm-password'));
         await confirmPasswordIfAsked();
+        // One submit asks for one passkey: a second request would replace the
+        // challenge in the session, and the first answer would fail.
+        let optionRequests = 0;
+        const countOptions = (request) => request.url().includes('/user/passkeys/options') && optionRequests++;
+        page.on('request', countOptions);
         await page.fill('#passkey_name', name);
         await page.click('[data-passkey-register] button[type="submit"]');
         await entry.waitFor();
+        page.off('request', countOptions);
+        expect(optionRequests === 1, `one submit asked for ${optionRequests} passkeys`);
 
         await signOutFromAccountPage();
         await visit('/login');
