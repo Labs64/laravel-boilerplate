@@ -12,6 +12,8 @@
  * Optional:
  *   'active'      => more route name patterns that highlight the item
  *   'can'         => a gate ability; the item is hidden from users who lack it
+ *   'unless'      => a gate ability; the item is hidden from users who have it,
+ *                    when another entry already leads there
  *   'title'       => a tooltip
  *   'description' => a sentence for the card of the item on the home page
  *
@@ -28,7 +30,7 @@ return [
         'label' => 'views.navigation.workspace',
         'items' => [
             ['label' => 'views.navigation.home', 'route' => 'home', 'icon' => 'home'],
-            ['label' => 'views.navigation.announcements', 'route' => 'announcements', 'icon' => 'megaphone', 'can' => 'announcements.view', 'description' => 'views.navigation.announcements_description'],
+            ['label' => 'views.navigation.announcements', 'route' => 'announcements', 'icon' => 'megaphone', 'can' => 'announcements.view', 'active' => ['admin.announcements.*'], 'description' => 'views.navigation.announcements_description'],
             ['label' => 'views.navigation.example', 'route' => 'member.example', 'icon' => 'star', 'can' => 'members.view', 'description' => 'views.navigation.example_description'],
         ],
     ],
@@ -37,7 +39,7 @@ return [
         'can' => 'admin-area',
         'items' => [
             ['label' => 'views.backend.section.navigation.menu_0_1', 'route' => 'admin.dashboard', 'icon' => 'dashboard', 'can' => 'admin.access'],
-            ['label' => 'views.navigation.manage_announcements', 'route' => 'admin.announcements.index', 'icon' => 'megaphone', 'can' => 'announcements.manage', 'active' => ['admin.announcements.*']],
+            ['label' => 'views.navigation.manage_announcements', 'route' => 'admin.announcements.index', 'icon' => 'megaphone', 'can' => 'announcements.manage', 'unless' => 'announcements.view', 'active' => ['admin.announcements.*']],
             ['label' => 'views.backend.section.navigation.menu_1_1', 'route' => 'admin.users', 'icon' => 'users', 'can' => 'users.manage', 'active' => ['admin.users.create', 'admin.users.show', 'admin.users.edit']],
             ['label' => 'views.backend.section.navigation.menu_1_3', 'route' => 'admin.users.restore', 'icon' => 'restore', 'can' => 'users.manage'],
             ['label' => 'views.backend.section.navigation.menu_1_4', 'route' => 'admin.roles.index', 'icon' => 'shield', 'can' => 'roles.manage', 'active' => ['admin.roles.*']],

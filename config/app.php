@@ -19,6 +19,12 @@ return [
     'name' => env('APP_NAME', 'Laravel Boilerplate'),
 
     /*
+     * The source of this starter, linked from the start page. Clear it (and
+     * rewrite resources/views/welcome.blade.php) when the page becomes your own.
+     */
+    'repository' => 'https://github.com/Labs64/laravel-boilerplate',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

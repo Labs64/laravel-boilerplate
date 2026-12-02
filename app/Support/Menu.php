@@ -99,6 +99,11 @@ class Menu
             return null;
         }
 
+        // Reached another way: the area's page links to its management screen.
+        if (isset($item['unless']) && Gate::allows($item['unless'])) {
+            return null;
+        }
+
         // Licensing off: the membership screens and the areas that need a plan are gone.
         if (! config('protection.enabled') && (($item['licensing'] ?? false)
             || array_key_exists((string) ($item['can'] ?? ''), (array) config('permissions.entitlements')))) {

@@ -4,6 +4,11 @@
 
 @section('content')
     <section class="card">
+        @can('announcements.manage')
+            <div class="card-header table-tools">
+                <a class="btn btn-outline btn-sm" href="{{ route('admin.announcements.index') }}">{{ __('views.navigation.manage_announcements') }}</a>
+            </div>
+        @endcan
         <div class="card-body">
             @forelse($announcements as $announcement)
                 <article class="announcement">

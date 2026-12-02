@@ -7,6 +7,7 @@
 
     <div class="card">
         <div class="card-header table-tools">
+            <span class="muted text-small table-count">{{ __('views.admin.users.index.count', ['count' => $users->total()]) }}</span>
             <x-search :label="__('views.admin.users.index.search')" />
             <a class="btn btn-primary btn-sm" href="{{ route('admin.users.create') }}">{{ __('views.admin.users.index.create') }}</a>
         </div>
@@ -14,28 +15,49 @@
             <table class="table">
                 <thead>
                 <tr>
-                    <th>@sortablelink('email', __('views.admin.users.index.table_header_0'), ['page' => $users->currentPage()])</th>
-                    <th>@sortablelink('name', __('views.admin.users.index.table_header_1'), ['page' => $users->currentPage()])</th>
+                    <th>@sortablelink('name', __('views.admin.users.index.user'), ['page' => $users->currentPage()])</th>
                     <th>{{ __('views.admin.users.index.table_header_2') }}</th>
                     <th>@sortablelink('active', __('views.admin.users.index.table_header_3'), ['page' => $users->currentPage()])</th>
-                    <th>@sortablelink('confirmed', __('views.admin.users.index.table_header_4'), ['page' => $users->currentPage()])</th>
-                    <th>@sortablelink('created_at', __('views.admin.users.index.table_header_5'), ['page' => $users->currentPage()])</th>
-                    <th>@sortablelink('updated_at', __('views.admin.users.index.table_header_6'), ['page' => $users->currentPage()])</th>
                     <th>@sortablelink('last_login', __('views.admin.users.index.table_header_7'), ['page' => $users->currentPage()])</th>
+                    <th>@sortablelink('created_at', __('views.admin.users.index.table_header_5'), ['page' => $users->currentPage()])</th>
                     <th><span class="visually-hidden">{{ __('views.admin.users.index.actions') }}</span></th>
                 </tr>
                 </thead>
                 <tbody>
                 @forelse($users as $user)
                     <tr>
-                        <td>{{ $user->email }}</td>
-                        <td>{{ $user->name }}</td>
-                        <td>{{ $user->roles->pluck('name')->implode(', ') }}</td>
-                        <td><x-status :on="$user->active" :yes="__('views.admin.users.index.active')" :no="__('views.admin.users.index.inactive')" /></td>
-                        <td><x-status :on="$user->confirmed" :yes="__('views.admin.users.index.confirmed')" :no="__('views.admin.users.index.not_confirmed')" off="yellow" /></td>
-                        <td>{{ $user->created_at }}</td>
-                        <td>{{ $user->updated_at }}</td>
-                        <td>{{ $user->last_login ?? __('views.admin.users.show.never') }}</td>
+                        <td>
+                            <span class="cell-person">
+                                <a href="{{ route('admin.users.show', [$user->id]) }}">{{ $user->name }}</a>
+                                <small class="muted">{{ $user->email }}</small>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="chips chips-inline">
+                                @foreach($user->roles as $role)
+                                    <span class="chip">{{ $role->name }}</span>
+                                @endforeach
+                            </span>
+                        </td>
+                        <td>
+                            @if(! $user->active)
+                                <x-status :on="false" yes="" :no="__('views.admin.users.index.inactive')" />
+                            @elseif(! $user->confirmed)
+                                <x-status :on="false" yes="" :no="__('views.admin.users.index.not_confirmed')" off="yellow" />
+                            @else
+                                <x-status :on="true" :yes="__('views.admin.users.index.active')" no="" />
+                            @endif
+                        </td>
+                        <td class="cell-date">
+                            @if($user->last_login)
+                                <time datetime="{{ $user->last_login->toIso8601String() }}" title="{{ $user->last_login->isoFormat('LLL') }}">{{ $user->last_login->diffForHumans() }}</time>
+                            @else
+                                <span class="muted">{{ __('views.admin.users.show.never') }}</span>
+                            @endif
+                        </td>
+                        <td class="cell-date">
+                            <time datetime="{{ $user->created_at?->toIso8601String() }}" title="{{ $user->created_at?->isoFormat('LLL') }}">{{ $user->created_at?->isoFormat('ll') }}</time>
+                        </td>
                         <td>
                             <div class="row-actions">
                                 <a class="btn btn-outline btn-sm" href="{{ route('admin.users.show', [$user->id]) }}" title="{{ __('views.admin.users.index.show') }}" aria-label="{{ __('views.admin.users.index.show') }} {{ $user->email }}">
@@ -68,7 +90,7 @@
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="9">{{ __('views.admin.users.index.empty_search') }}</td>
+                        <td colspan="6">{{ __('views.admin.users.index.empty_search') }}</td>
                     </tr>
                 @endforelse
                 </tbody>

@@ -11,6 +11,7 @@
     }
 @endphp
 
+{{-- This page introduces the starter to developers who try it. Replace it with your own product's front page. --}}
 @section('content')
     <div class="landing">
         <div class="landing-intro">
@@ -18,14 +19,17 @@
             <p class="landing-tagline">{{ __('views.welcome.tagline') }}</p>
             <div class="actions">
                 <a class="btn btn-primary btn-lg" href="{{ route('login') }}">{{ __('views.welcome.login') }}</a>
-                @if(config('auth.users.registration'))
+                @if(config('app.repository'))
+                    <a class="btn btn-outline btn-lg" href="{{ config('app.repository') }}" rel="noopener">{{ __('views.welcome.source') }}</a>
+                @elseif(config('auth.users.registration'))
                     <a class="btn btn-outline btn-lg" href="{{ route('register') }}">{{ __('views.welcome.register') }}</a>
                 @endif
             </div>
+            <p class="landing-stack">{{ __('views.welcome.stack') }}</p>
         </div>
 
         <ul class="landing-features">
-            @foreach(['areas', 'security', 'plans'] as $feature)
+            @foreach(['areas', 'security', 'admin'] as $feature)
                 <li>
                     <h2>{{ __("views.welcome.feature.{$feature}.title") }}</h2>
                     <p>{{ __("views.welcome.feature.{$feature}.text") }}</p>

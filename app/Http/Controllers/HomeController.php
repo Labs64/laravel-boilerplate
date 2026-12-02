@@ -40,6 +40,10 @@ class HomeController extends Controller
                     && ! $access->decide($user, $area['can'])['allowed'],
             ], $menu->areas()),
             'administration' => $menu->administration(),
+            // What waits for this user in the administration, when their role manages users.
+            'attention' => $user->hasPermission('users.manage')
+                ? User::where('confirmed', false)->orWhere('active', false)->count()
+                : null,
             'membership' => $membership->status($user),
             'security' => [
                 'confirmed' => (bool) $user->confirmed,

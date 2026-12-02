@@ -39,13 +39,25 @@ class PermissionsTest extends TestCase
 
         $this->actingAs($editor)->get('/admin/announcements')
             ->assertOk()
-            ->assertSee('href="'.route('admin.announcements.index').'"', false)
+            ->assertSee('href="'.route('announcements').'"', false)
             ->assertDontSee('href="'.route('admin.dashboard').'"', false)
             ->assertDontSee('href="'.route('admin.users').'"', false);
         $this->get('/admin')->assertForbidden();
         $this->get(route('admin.dashboard.registration.chart'))->assertForbidden();
         $this->get('/admin/users')->assertForbidden();
-        $this->get(route('home'))->assertSee('href="'.route('admin.announcements.index').'"', false);
+        $this->get(route('announcements'))->assertSee('href="'.route('admin.announcements.index').'"', false);
+    }
+
+    public function test_a_role_that_reads_and_manages_announcements_has_one_entry_for_them(): void
+    {
+        $editor = $this->createUserWithPermissions(['announcements.view', 'announcements.manage']);
+
+        $this->actingAs($editor)->get(route('announcements'))
+            ->assertOk()
+            ->assertSee('href="'.route('admin.announcements.index').'"', false);
+        $this->get(route('home'))
+            ->assertSee('href="'.route('announcements').'"', false)
+            ->assertDontSee('href="'.route('admin.announcements.index').'"', false);
     }
 
     public function test_the_dashboard_needs_admin_access(): void

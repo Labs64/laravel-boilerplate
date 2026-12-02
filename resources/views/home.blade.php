@@ -94,11 +94,10 @@
                     <div class="card-header"><h2 class="card-title">{{ __('views.home.administration') }}</h2></div>
                     <div class="card-body">
                         <p class="muted">{{ __('views.home.administration_note') }}</p>
-                        <ul class="item-list mt-3">
-                            @foreach($administration as $screen)
-                                <li><a class="icon-link" href="{{ $screen['href'] }}"><x-icon :name="$screen['icon']" width="14" height="14" /> {{ $screen['label'] }}</a></li>
-                            @endforeach
-                        </ul>
+                        @if($attention)
+                            <p class="mt-3"><a class="icon-link" href="{{ route('admin.users') }}"><x-status :on="false" yes="" :no="__('views.home.attention', ['count' => $attention])" off="yellow" /></a></p>
+                        @endif
+                        <a class="btn btn-outline btn-sm mt-3" href="{{ $administration[0]['href'] }}">{{ __('views.home.open_administration') }}</a>
                     </div>
                 </section>
             @endif
