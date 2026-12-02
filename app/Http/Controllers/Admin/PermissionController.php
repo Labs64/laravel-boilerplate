@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use Illuminate\Http\RedirectResponse;
@@ -15,11 +16,12 @@ use Illuminate\View\View;
  */
 class PermissionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         return view('admin.permissions', [
             'roles' => Role::orderBy('name')->get(),
             'permissions' => config('permissions.list'),
+            'grantable' => ApiTokenController::grantable($request->user()),
         ]);
     }
 
@@ -31,13 +33,18 @@ class PermissionController extends Controller
             'permissions.*.*' => ['string', Rule::in(array_keys(config('permissions.list')))],
         ]);
 
+        // Nobody hands out a permission they lack, not even to their own role:
+        // those keep what is stored, and the rest follows the ticked boxes.
+        $grantable = ApiTokenController::grantable($request->user());
+
         // A role without a ticked box loses its permissions. The administrator
         // role is never changed here: the application relies on it.
-        Role::query()->where('name', '!=', 'administrator')->get()->each(function (Role $role) use ($request) {
-            $ticked = (array) $request->input("permissions.{$role->id}", []);
+        Role::query()->where('name', '!=', 'administrator')->get()->each(function (Role $role) use ($request, $grantable) {
+            $ticked = array_intersect((array) $request->input("permissions.{$role->id}", []), $grantable);
+            $kept = array_diff($role->permissions ?? [], $grantable);
 
             // The order of the list, without repeats.
-            $role->forceFill(['permissions' => array_values(array_intersect(array_keys(config('permissions.list')), $ticked))])->save();
+            $role->forceFill(['permissions' => array_values(array_intersect(array_keys(config('permissions.list')), [...$ticked, ...$kept]))])->save();
         });
 
         return redirect()->route('admin.permissions')->withFlashSuccess(__('views.admin.permissions.saved'));

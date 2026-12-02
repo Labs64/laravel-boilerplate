@@ -276,4 +276,46 @@ class PermissionsTest extends TestCase
 
         $this->get('/admin')->assertOk();
     }
+
+    public function test_someone_who_manages_roles_grants_only_permissions_they_have(): void
+    {
+        $manager = $this->createUserWithPermissions(['admin.access', 'roles.manage']);
+        $own = $manager->roles->firstWhere('name', '!=', 'authenticated');
+        $other = $this->roleWith(['logs.view'], 'other');
+
+        $this->actingAs($manager)
+            ->put('/admin/permissions', ['permissions' => [
+                $own->id => ['admin.access', 'users.manage', 'roles.manage'],
+                $other->id => ['admin.access'],
+            ]])
+            ->assertRedirect(route('admin.permissions'));
+
+        // Not even to their own role.
+        $this->assertSame(['admin.access', 'roles.manage'], $own->fresh()->permissions);
+        // What the manager lacks stays as it was, ticked or not; the rest is theirs to change.
+        $this->assertSame(['admin.access', 'logs.view'], $other->fresh()->permissions);
+        $this->assertFalse($manager->fresh()->hasPermission('users.manage'));
+    }
+
+    public function test_the_matrix_locks_the_permissions_a_role_manager_lacks(): void
+    {
+        $manager = $this->createUserWithPermissions(['admin.access', 'roles.manage']);
+        $html = $this->actingAs($manager)->get('/admin/permissions')->assertOk()->getContent();
+        $box = fn (string $permission) => preg_match('/<input[^>]*value="'.preg_quote($permission).'"[^>]*>/', $html, $match) ? $match[0] : '';
+
+        $this->assertStringContainsString('disabled', $box('users.manage'));
+        $this->assertStringNotContainsString('disabled', $box('roles.manage'));
+    }
+
+    public function test_a_user_manager_cannot_restore_someone_with_more_permissions(): void
+    {
+        $admin = $this->createAdmin();
+        $admin->delete();
+
+        $this->actingAs($this->createUserWithPermissions(['admin.access', 'users.manage']))
+            ->post("/admin/users/{$admin->id}/restore")
+            ->assertForbidden();
+
+        $this->assertTrue($admin->fresh()->trashed());
+    }
 }

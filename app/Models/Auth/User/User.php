@@ -147,6 +147,16 @@ class User extends Authenticatable implements PasskeyUser
             || $this->roles->contains(fn (Role $role) => in_array($permission, $role->permissions ?? [], true));
     }
 
+    /**
+     * Where mail goes: nowhere for a made-up address. A provider that sends no
+     * address gets one at its own domain, whose mailbox belongs to somebody else,
+     * who could otherwise reset the password.
+     */
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->email_is_placeholder ? null : $this->email;
+    }
+
     /** The most guided tours remembered for one user. */
     public const MAX_TOURS = 50;
 

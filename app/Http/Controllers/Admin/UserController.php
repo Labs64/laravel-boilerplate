@@ -66,13 +66,15 @@ class UserController extends Controller
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.create.created', ['email' => $user->email]));
     }
 
-    public function restoreUser(int $id): RedirectResponse
+    public function restoreUser(Request $request, int $id): RedirectResponse
     {
         $user = User::withTrashed()->find($id);
 
         if (! $user) {
             return redirect()->route('admin.users')->withFlashDanger(__('exceptions.backend.access.users.restore_error'));
         }
+
+        $this->mayChange($request, $user);
 
         $user->restore();
 

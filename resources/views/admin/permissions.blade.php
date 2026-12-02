@@ -33,6 +33,7 @@
                                 @else
                                     <input type="checkbox" name="permissions[{{ $role->id }}][]" value="{{ $permission }}"
                                            @checked(in_array($permission, $role->permissions ?? [], true))
+                                           @disabled(! in_array($permission, $grantable, true))
                                            aria-label="{{ $role->name }}: {{ __($label) }}">
                                 @endif
                             </td>

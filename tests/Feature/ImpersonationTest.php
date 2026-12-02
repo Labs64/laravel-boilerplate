@@ -169,4 +169,14 @@ class ImpersonationTest extends TestCase
             ->assertSee(route('admin.users.impersonate', $user), false)
             ->assertDontSee(route('admin.users.impersonate', $other), false);
     }
+
+    public function test_a_provider_cannot_be_linked_while_signed_in_as_a_user(): void
+    {
+        // The link would let the administrator sign in as the user later, without anybody seeing it.
+        config(['services.github.client_id' => 'id', 'services.github.client_secret' => 'secret']);
+        $this->start($this->createUser());
+
+        $this->get(route('account.social.link', 'github'))->assertForbidden();
+        $this->assertNull(session('social_link'));
+    }
 }
