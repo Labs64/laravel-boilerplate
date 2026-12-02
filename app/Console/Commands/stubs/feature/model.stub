@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Database\Factories\{{ model }}Factory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
+class {{ model }} extends Model
+{
+    /** @use HasFactory<{{ model }}Factory> */
+    use HasFactory;
+
+    protected $fillable = ['name'];
+}

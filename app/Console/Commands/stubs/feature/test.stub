@@ -1,0 +1,66 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\{{ model }};
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesUsers;
+use Tests\TestCase;
+
+class {{ model }}ScreenTest extends TestCase
+{
+    use CreatesUsers, RefreshDatabase;
+
+    public function test_the_screens_need_the_permission(): void
+    {
+        foreach (['/{{ uri }}', '/{{ uri }}/data', '/{{ uri }}/create', '/{{ uri }}/export'] as $page) {
+            auth()->logout();
+            $this->get($page)->assertRedirect(route('login'));
+            $this->actingAs($this->createUser())->get($page)->assertForbidden();
+        }
+
+        $this->post('/{{ uri }}', ['name' => 'intruder'])->assertForbidden();
+        $this->assertDatabaseMissing('{{ table }}', ['name' => 'intruder']);
+    }
+
+    public function test_a_role_with_the_permission_gets_in(): void
+    {
+        $this->actingAs($this->createUserWithPermissions(['admin.access', '{{ permission }}']))
+            ->get('/{{ uri }}')
+            ->assertOk()
+            ->assertSee(__('views.admin.{{ key }}.title'));
+    }
+
+    public function test_rows_are_listed_and_searched(): void
+    {
+        {{ model }}::factory()->create(['name' => 'first']);
+        {{ model }}::factory()->create(['name' => 'second']);
+
+        $this->actingAs($this->createAdmin())
+            ->getJson('/{{ uri }}/data?search[value]=seco')
+            ->assertOk()
+            ->assertJsonPath('recordsTotal', 2)
+            ->assertJsonPath('recordsFiltered', 1);
+    }
+
+    public function test_a_record_can_be_created_changed_and_deleted(): void
+    {
+        $this->actingAs($this->createAdmin());
+
+        $this->post('/{{ uri }}', ['name' => 'first'])->assertRedirect(route('{{ route }}.index'));
+        $record = {{ model }}::where('name', 'first')->firstOrFail();
+
+        $this->put("/{{ uri }}/{$record->id}", ['name' => 'changed'])->assertSessionHasNoErrors();
+        $this->assertSame('changed', $record->fresh()?->name);
+
+        $this->delete("/{{ uri }}/{$record->id}")->assertRedirect(route('{{ route }}.index'));
+        $this->assertNull({{ model }}::find($record->id));
+    }
+
+    public function test_the_name_is_required(): void
+    {
+        $this->actingAs($this->createAdmin())
+            ->post('/{{ uri }}', ['name' => ''])
+            ->assertSessionHasErrors('name');
+    }
+}

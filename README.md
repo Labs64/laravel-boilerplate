@@ -124,19 +124,11 @@ Then open <http://localhost:8080>.
 ### Add a CRUD screen
 
 ```bash
-php artisan make:model Product --migration
-# add your columns to the new migration, then:
+php artisan app:make-feature Product
 php artisan migrate
-php artisan gentelella:crud Product --route=admin/products
 ```
 
-Register the screen in `routes/web.php`:
-
-```php
-Route::gentelella('admin/products', \App\Http\Controllers\Admin\ProductController::class);
-```
-
-It is available to administrators only. Adjust columns, fields and validation in the generated controller, then add it to `config/menu.php`. [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
+This writes the model, migration, factory, controller and tests, and adds the route, the menu entry, the `products.manage` permission, the breadcrumbs and the texts in `lang/en.json`. The screen has one column, `name`: add yours to the migration, the model, the factory and the controller. Administrators see it at once; give other roles the permission under "Permissions". [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example, and the [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type.
 
 One limit of that package: CSV exports don't neutralize spreadsheet formulas, so be careful opening exports of user-entered text. The texts of the tables come from `lang/` too (`views.table.*`), so a new language translates them with the rest.
 

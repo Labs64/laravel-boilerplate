@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\{{ model }};
+use ColorlibHQ\Gentelella\Crud\ResourceController;
+
+/**
+ * {{ title }}, built on the CRUD engine: this class is the whole screen.
+ * See RoleController for more options.
+ */
+class {{ model }}Controller extends ResourceController
+{
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->middleware('can:{{ permission }}');
+    }
+
+    protected function setup(): void
+    {
+        $this->panel
+            ->model({{ model }}::class)
+            ->route('{{ uri }}')
+            ->entity(__('views.admin.{{ key }}.singular'), __('views.admin.{{ key }}.plural'))
+            ->columns([
+                ['name' => 'name', 'label' => __('views.admin.{{ key }}.name'), 'searchable' => true, 'strong' => true],
+            ])
+            ->fields([
+                ['name' => 'name', 'label' => __('views.admin.{{ key }}.name'), 'rules' => ['required', 'string', 'max:191']],
+            ]);
+    }
+}
