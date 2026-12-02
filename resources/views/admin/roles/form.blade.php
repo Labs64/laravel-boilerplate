@@ -2,7 +2,6 @@
 
 @php
     $isAdministrator = $role->name === 'administrator';
-    $ticked = $isAdministrator ? array_keys(config('permissions.list')) : old('permissions', $role->permissions ?? []);
 @endphp
 
 @section('title', $role->exists ? $role->name : __('views.admin.roles.create'))
@@ -26,7 +25,7 @@
 
 @section('content')
     <div class="role-layout">
-        <form class="stack" method="POST" action="{{ $role->exists ? route('admin.roles.update', $role) : route('admin.roles.store') }}">
+        <form class="stack" method="POST" data-role-form action="{{ $role->exists ? route('admin.roles.update', $role) : route('admin.roles.store') }}">
             @csrf
             @if($role->exists) @method('PUT') @endif
 
@@ -49,45 +48,101 @@
                 </div>
             </section>
 
-            <section class="card" id="permissions">
-                <div class="card-header"><h2 class="card-title">{{ __('views.admin.roles.permissions') }}</h2></div>
-                <div class="card-body">
-                    @if($isAdministrator)
-                        <p class="role-note">{{ __('views.admin.roles.administrator_note') }}</p>
-                    @else
-                        <p class="muted">{{ __('views.admin.roles.permissions_intro') }}</p>
-                    @endif
-
-                    @foreach($groups as $group => $permissions)
-                        <fieldset class="permission-group" @disabled($isAdministrator)>
-                            <legend>{{ __("views.admin.permissions.{$group}") }}</legend>
-                            @if($group === 'administration')
-                                <p class="muted text-small">{{ __('views.admin.roles.administration_hint') }}</p>
-                            @endif
-                            @foreach($permissions as $permission)
-                                <label class="permission-row @unless($permission['grantable']) is-locked @endunless">
-                                    <input type="checkbox" name="permissions[]" value="{{ $permission['key'] }}"
-                                           @checked(in_array($permission['key'], $ticked, true))
-                                           @disabled(! $permission['grantable'])>
-                                    <span class="permission-text">
-                                        <strong>{{ $permission['label'] }}</strong>
-                                        <code>{{ $permission['key'] }}</code>
-                                        @if($permission['needs_plan'])
-                                            <span class="chip chip-plan" title="{{ __('views.admin.roles.needs_plan_hint') }}">{{ __('views.admin.roles.needs_plan') }}</span>
-                                        @endif
-                                        @unless($permission['grantable'])
-                                            <small class="muted">{{ __('views.admin.roles.not_yours') }}</small>
-                                        @endunless
-                                    </span>
-                                </label>
-                            @endforeach
-                        </fieldset>
-                    @endforeach
+            <section class="card" id="permissions" data-role-editor
+                     data-count-template="{{ __('views.admin.roles.granted_of', ['granted' => ':granted', 'total' => ':total']) }}"
+                     data-group-template="{{ __('views.admin.roles.of', ['granted' => ':granted', 'total' => ':total']) }}"
+                     data-no-changes="{{ __('views.admin.roles.diff.none') }}"
+                     data-added-template="{{ __('views.admin.roles.diff.added', ['count' => ':count']) }}"
+                     data-removed-template="{{ __('views.admin.roles.diff.removed', ['count' => ':count']) }}"
+                     data-sensitive-template="{{ __('views.admin.roles.diff.sensitive', ['count' => ':count']) }}"
+                     data-confirm-template="{{ __('views.admin.roles.diff.confirm', ['permissions' => ':permissions']) }}"
+                     data-confirm-title-text="{{ __('views.admin.roles.diff.confirm_title') }}"
+                     data-confirm-action-text="{{ __('views.admin.roles.diff.confirm_action') }}">
+                <div class="card-header perm-header">
+                    <div>
+                        <h2 class="card-title">{{ __('views.admin.roles.permissions') }}</h2>
+                        <p class="muted text-small" data-granted-count aria-live="polite">{{ __('views.admin.roles.granted_of', ['granted' => $grantedCount, 'total' => $total]) }}</p>
+                    </div>
+                    @unless($isAdministrator)
+                        <div class="perm-tools" data-js-only hidden>
+                            <label class="perm-search">
+                                <x-icon name="search" width="15" height="15" />
+                                <span class="visually-hidden">{{ __('views.admin.roles.find_permission') }}</span>
+                                <input class="form-control form-control-sm" type="search" placeholder="{{ __('views.admin.roles.find_permission') }}" data-perm-search autocomplete="off">
+                            </label>
+                            <label class="form-check perm-only">
+                                <input type="checkbox" data-perm-only-granted> {{ __('views.admin.roles.only_granted') }}
+                            </label>
+                            <button class="btn btn-ghost btn-sm" type="button" data-perm-toggle-all data-expand="{{ __('views.admin.roles.expand_all') }}" data-collapse="{{ __('views.admin.roles.collapse_all') }}">{{ __('views.admin.roles.collapse_all') }}</button>
+                        </div>
+                    @endunless
                 </div>
-                <div class="card-footer">
+
+                @if($isAdministrator)
+                    <div class="card-body pb-0"><p class="role-note">{{ __('views.admin.roles.administrator_note') }}</p></div>
+                @endif
+
+                <div class="perm-groups">
+                    @foreach($groups as $group)
+                        @php $bodyId = 'perm-group-'.$group['key']; @endphp
+                        <section class="perm-group @if($group['granted']) has-grants @endif" data-perm-group="{{ $group['key'] }}" @if(! $group['open']) data-collapsed @endif>
+                            <div class="perm-group-head">
+                                <button class="perm-group-toggle" type="button" aria-expanded="true" aria-controls="{{ $bodyId }}" data-perm-group-toggle>
+                                    <x-icon name="chevron" width="16" height="16" class="icon perm-chevron" />
+                                    <span class="perm-group-name">{{ $group['label'] }}</span>
+                                    <span class="perm-group-count" data-group-count>{{ __('views.admin.roles.of', ['granted' => $group['granted'], 'total' => count($group['permissions'])]) }}</span>
+                                    @if($group['needs_plan'])<span class="chip chip-plan">{{ __('views.admin.roles.needs_plan') }}</span>@endif
+                                    @if($group['sensitive'])<span class="chip chip-sensitive"><x-icon name="alert" width="12" height="12" /> {{ __('views.admin.permissions.sensitive') }}</span>@endif
+                                </button>
+                                @unless($isAdministrator)
+                                    <div class="level-picker" role="group" aria-label="{{ __('views.admin.roles.level_for', ['group' => $group['label']]) }}" data-js-only hidden>
+                                        <button type="button" class="level" data-level="none" aria-pressed="{{ $group['level'] === 'none' ? 'true' : 'false' }}">{{ __('permissions.levels.none') }}</button>
+                                        @foreach($group['levels'] as $level)
+                                            <button type="button" class="level" data-level="{{ $level }}" aria-pressed="{{ $group['level'] === $level ? 'true' : 'false' }}">{{ count($group['levels']) === 1 ? __('permissions.levels.all') : __('permissions.levels.'.$level) }}</button>
+                                        @endforeach
+                                        <span class="level level-custom" data-level-custom @if($group['level'] !== 'custom') hidden @endif>{{ __('permissions.levels.custom') }}</span>
+                                    </div>
+                                @endunless
+                            </div>
+                            <div class="perm-group-body" id="{{ $bodyId }}">
+                                @foreach($group['permissions'] as $permission)
+                                    <label class="permission-row @unless($permission['grantable']) is-locked @endunless"
+                                           data-perm-row data-search="{{ Str::lower($permission['label'].' '.$permission['key'].' '.$group['label']) }}">
+                                        <input type="checkbox" name="permissions[]" value="{{ $permission['key'] }}"
+                                               data-level="{{ $permission['level'] }}" data-label="{{ $permission['label'] }}"
+                                               @if($permission['sensitive']) data-sensitive @endif
+                                               @checked($permission['granted'])
+                                               @disabled($isAdministrator || ! $permission['grantable'])>
+                                        <span class="permission-text">
+                                            <span class="permission-title">
+                                                <strong>{{ $permission['label'] }}</strong>
+                                                <span class="level-tag">{{ __('permissions.levels.'.$permission['level']) }}</span>
+                                                @if($permission['area'])<span class="chip">{{ __('views.admin.permissions.area') }}</span>@endif
+                                                @if($permission['sensitive'])<span class="chip chip-sensitive"><x-icon name="alert" width="12" height="12" /> {{ __('views.admin.permissions.sensitive') }}</span>@endif
+                                                @if($permission['needs_plan'])<span class="chip chip-plan" title="{{ __('views.admin.roles.needs_plan_hint') }}">{{ __('views.admin.roles.needs_plan') }}</span>@endif
+                                            </span>
+                                            <code>{{ $permission['key'] }}</code>
+                                            @unless($permission['grantable'] || $isAdministrator)
+                                                <small class="muted">{{ __('views.admin.roles.not_yours') }}</small>
+                                            @endunless
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endforeach
+                    <p class="card-body muted" data-perm-none hidden>{{ __('views.admin.roles.no_permission_matches') }}</p>
+                </div>
+
+                <div class="save-bar">
+                    <div class="save-diff" aria-live="polite">
+                        <span data-diff-summary>{{ __('views.admin.roles.diff.none') }}</span>
+                        <ul class="save-diff-list" data-diff-list hidden></ul>
+                    </div>
                     <div class="form-actions">
-                        <button class="btn btn-primary" type="submit">{{ $role->exists ? __('views.admin.roles.save') : __('views.admin.roles.create') }}</button>
+                        <button class="btn btn-ghost" type="button" data-diff-reset hidden>{{ __('views.admin.roles.diff.reset') }}</button>
                         <a class="btn btn-ghost" href="{{ route('admin.roles.index') }}">{{ __('views.admin.users.edit.cancel') }}</a>
+                        <button class="btn btn-primary" type="submit">{{ $role->exists ? __('views.admin.roles.save') : __('views.admin.roles.create') }}</button>
                     </div>
                 </div>
             </section>

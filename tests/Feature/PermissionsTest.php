@@ -32,18 +32,6 @@ class PermissionsTest extends TestCase
         }
     }
 
-    public function test_the_matrix_lists_the_areas_of_the_application_before_the_administration(): void
-    {
-        $this->actingAs($this->createAdmin())->get(route('admin.permissions'))
-            ->assertOk()
-            ->assertSeeInOrder([
-                __('views.admin.permissions.areas'),
-                __('permissions.announcements.view'),
-                __('views.admin.permissions.administration'),
-                __('permissions.admin.access'),
-            ]);
-    }
-
     public function test_one_administration_permission_opens_its_screen_and_nothing_else(): void
     {
         // As an administrator ticks it: "Manage announcements" for the role, and nothing more.
@@ -76,7 +64,7 @@ class PermissionsTest extends TestCase
     {
         $screens = [
             'users.manage' => ['/admin/users', '/admin/users/create', '/admin/users/restore'],
-            'roles.manage' => ['/admin/roles', '/admin/permissions'],
+            'roles.manage' => ['/admin/roles', '/admin/permissions', '/admin/permissions/compare', '/admin/permissions/review', '/admin/permissions/export'],
             'membership.manage' => ['/admin/membership'],
         ];
 
@@ -111,67 +99,6 @@ class PermissionsTest extends TestCase
             ->assertDontSee(route('admin.roles.index'), false)
             ->assertDontSee(route('admin.membership'), false)
             ->assertDontSee(route('admin.permissions'), false);
-    }
-
-    public function test_the_matrix_lists_roles_and_permissions(): void
-    {
-        Role::create(['name' => 'editor']);
-
-        $this->actingAs($this->createAdmin())->get('/admin/permissions')
-            ->assertOk()
-            ->assertSee('editor')
-            ->assertSee(__('permissions.admin.access'))
-            ->assertSee(__('permissions.users.manage'));
-    }
-
-    public function test_the_matrix_saves_the_permissions_of_roles(): void
-    {
-        $editor = Role::create(['name' => 'editor']);
-        $other = Role::create(['name' => 'support']);
-        $other->forceFill(['permissions' => ['logs.view']])->save();
-
-        $this->actingAs($this->createAdmin())
-            ->put('/admin/permissions', ['permissions' => [$editor->id => ['admin.access', 'users.manage']]])
-            ->assertRedirect(route('admin.permissions'));
-
-        $this->assertSame(['admin.access', 'users.manage'], $editor->fresh()->permissions);
-        // A role with no box ticked loses its permissions.
-        $this->assertSame([], $other->fresh()->permissions);
-    }
-
-    public function test_the_administrator_role_cannot_be_changed(): void
-    {
-        $administrator = Role::firstOrCreate(['name' => 'administrator']);
-
-        $this->actingAs($this->createAdmin())
-            ->put('/admin/permissions', ['permissions' => [$administrator->id => ['logs.view']]])
-            ->assertRedirect();
-
-        $this->assertNull($administrator->fresh()->permissions);
-    }
-
-    public function test_the_matrix_accepts_only_known_permissions(): void
-    {
-        $editor = Role::create(['name' => 'editor']);
-
-        $this->actingAs($this->createAdmin())
-            ->from('/admin/permissions')
-            ->put('/admin/permissions', ['permissions' => [$editor->id => ['everything']]])
-            ->assertRedirect('/admin/permissions')
-            ->assertSessionHasErrors();
-
-        $this->assertNull($editor->fresh()->permissions);
-    }
-
-    public function test_only_those_who_manage_roles_change_permissions(): void
-    {
-        $editor = Role::create(['name' => 'editor']);
-
-        $this->actingAs($this->createUserWithPermissions(['admin.access', 'users.manage']))
-            ->put('/admin/permissions', ['permissions' => [$editor->id => ['roles.manage']]])
-            ->assertForbidden();
-
-        $this->assertNull($editor->fresh()->permissions);
     }
 
     public function test_someone_who_manages_users_cannot_take_over_an_administrator(): void
@@ -307,36 +234,6 @@ class PermissionsTest extends TestCase
         $this->enableTwoFactor($delegate);
 
         $this->get('/admin')->assertOk();
-    }
-
-    public function test_someone_who_manages_roles_grants_only_permissions_they_have(): void
-    {
-        $manager = $this->createUserWithPermissions(['admin.access', 'roles.manage']);
-        $own = $manager->roles->firstWhere('name', '!=', 'authenticated');
-        $other = $this->roleWith(['logs.view'], 'other');
-
-        $this->actingAs($manager)
-            ->put('/admin/permissions', ['permissions' => [
-                $own->id => ['admin.access', 'users.manage', 'roles.manage'],
-                $other->id => ['admin.access'],
-            ]])
-            ->assertRedirect(route('admin.permissions'));
-
-        // Not even to their own role.
-        $this->assertSame(['admin.access', 'roles.manage'], $own->fresh()->permissions);
-        // What the manager lacks stays as it was, ticked or not; the rest is theirs to change.
-        $this->assertSame(['admin.access', 'logs.view'], $other->fresh()->permissions);
-        $this->assertFalse($manager->fresh()->hasPermission('users.manage'));
-    }
-
-    public function test_the_matrix_locks_the_permissions_a_role_manager_lacks(): void
-    {
-        $manager = $this->createUserWithPermissions(['admin.access', 'roles.manage']);
-        $html = $this->actingAs($manager)->get('/admin/permissions')->assertOk()->getContent();
-        $box = fn (string $permission) => preg_match('/<input[^>]*value="'.preg_quote($permission).'"[^>]*>/', $html, $match) ? $match[0] : '';
-
-        $this->assertStringContainsString('disabled', $box('users.manage'));
-        $this->assertStringNotContainsString('disabled', $box('roles.manage'));
     }
 
     public function test_a_user_manager_cannot_restore_someone_with_more_permissions(): void

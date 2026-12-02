@@ -96,7 +96,7 @@ class ActivityLogTest extends TestCase
         $role->update(['name' => 'writer']);
         $this->assertEquals(['old' => 'editor', 'new' => 'writer'], $this->last()->properties['changes']['name']);
 
-        $this->put('/admin/permissions', ['permissions' => [$role->id => ['users.manage']]]);
+        $this->put(route('admin.roles.update', $role), ['name' => 'writer', 'permissions' => ['users.manage']]);
         $this->assertSame('roles.updated', $this->last()->description);
         $this->assertEquals(['old' => null, 'new' => ['users.manage']], $this->last()->properties['changes']['permissions']);
 

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * The permission that refused a signed-in user, for the 403 page: the first
- * "can:" check of the route they lack, named as in the permissions matrix.
+ * "can:" check of the route they lack, named as on the role page.
  */
 class MissingPermission
 {

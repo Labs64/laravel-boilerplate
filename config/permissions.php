@@ -7,7 +7,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | What a role may do. The administrator role has all of them; for the other
-    | roles tick the permissions in the admin area ("Permissions"). The key is
+    | roles tick them on the role's page (Roles in the admin area). The key is
     | the name used in routes ("can:users.manage"), menu entries ("can" in
     | config/menu.php), Blade (@can) and code ($user->hasPermission()). The
     | value is the key of its description in lang/en.json. Add your own here.
@@ -28,12 +28,46 @@ return [
 
     /*
      * The permissions that open an area of the application to its users, rather
-     * than a part of the admin area. The matrix lists them first, so that an
-     * administrator decides there which roles see which areas.
+     * than a part of the admin area. The screens mark them "Opens an area", and
+     * Home and the sidebar show an area only to roles that have it.
      */
     'areas' => [
         'announcements.view',
         'members.view',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Groups and levels
+    |--------------------------------------------------------------------------
+    |
+    | How the screens arrange the permissions once there are many: by the part
+    | of the application they belong to (the label is "permissions.groups.KEY"
+    | in lang/en.json), each with its level: view, edit or manage. Picking a
+    | level for a group grants every permission of that level and below. A
+    | permission left out of every group is shown under "Other".
+    |
+    */
+
+    'groups' => [
+        'announcements' => ['permissions' => ['announcements.view' => 'view', 'announcements.manage' => 'manage']],
+        'members' => ['permissions' => ['members.view' => 'view']],
+        'dashboard' => ['permissions' => ['admin.access' => 'view']],
+        'users' => ['permissions' => ['users.manage' => 'manage']],
+        'access' => ['permissions' => ['roles.manage' => 'manage']],
+        'membership' => ['permissions' => ['membership.manage' => 'manage']],
+        'monitoring' => ['permissions' => ['activity.view' => 'view', 'logs.view' => 'view']],
+    ],
+
+    /*
+     * Permissions that reach other people's accounts, hand out access or show
+     * what may hold secrets. Granting one asks first, and the review lists who
+     * holds them.
+     */
+    'sensitive' => [
+        'users.manage',
+        'roles.manage',
+        'logs.view',
     ],
 
     /*

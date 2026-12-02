@@ -18,7 +18,14 @@
     <div class="card">
         <div class="card-header table-tools">
             <x-search :label="__('views.admin.roles.search')" />
+            <span class="muted text-small">{{ trans_choice('views.admin.roles.count', $roles->count()) }}</span>
         </div>
+        @if($permission)
+            <div class="filter-banner">
+                <span>{{ __('views.admin.roles.filtered', ['permission' => $permission]) }}</span>
+                <a class="btn btn-ghost btn-sm" href="{{ route('admin.roles.index') }}">{{ __('views.admin.roles.clear_filter') }}</a>
+            </div>
+        @endif
 
         <ul class="role-list">
             @forelse($roles as $role)
@@ -35,11 +42,14 @@
                             @if($role->name === 'administrator')
                                 <span class="chip chip-strong">{{ __('views.admin.roles.everything') }}</span>
                             @else
-                                @forelse($role->permissions ?? [] as $permission)
-                                    <span class="chip">{{ __((config('permissions.list')[$permission] ?? $permission)) }}</span>
+                                @forelse(array_slice($role->summary, 0, 6) as $group)
+                                    <span class="chip">{{ $group['label'] }} <span class="chip-detail">{{ $group['level'] ? __('permissions.levels.'.$group['level']) : __('views.admin.roles.of', ['granted' => $group['granted'], 'total' => $group['total']]) }}</span></span>
                                 @empty
                                     <span class="muted text-small">{{ __('views.admin.roles.no_permissions') }}</span>
                                 @endforelse
+                                @if(count($role->summary) > 6)
+                                    <a class="chip chip-more" href="{{ route('admin.roles.edit', $role) }}#permissions">{{ __('views.admin.roles.more_groups', ['count' => count($role->summary) - 6]) }}</a>
+                                @endif
                             @endif
                         </div>
                     </div>

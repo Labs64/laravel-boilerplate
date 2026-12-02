@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
-use App\Support\Access;
 use App\Support\Audit;
+use App\Support\Permissions;
 use App\Support\RoleAssignment;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,9 +23,13 @@ use Illuminate\View\View;
  */
 class RoleController extends Controller
 {
+    public function __construct(private Permissions $permissions) {}
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->string('q'));
+        $permission = $request->string('permission')->toString();
+        abort_if($permission !== '' && ! $this->permissions->exists($permission), 404);
 
         $roles = Role::query()
             ->withCount('users')
@@ -34,9 +38,16 @@ class RoleController extends Controller
                 ->orWhere('description', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->orderByRaw("CASE WHEN name = 'administrator' THEN 0 ELSE 1 END")
             ->orderBy('name')
-            ->get();
+            ->get()
+            // Permissions are stored as JSON, which each database queries differently.
+            ->when($permission !== '', fn ($roles) => $roles->filter(fn (Role $role) => $role->name === 'administrator' || in_array($permission, $role->permissions ?? [], true)))
+            ->each(fn (Role $role) => $role->setAttribute('summary', $role->name === 'administrator' ? [] : $this->permissions->summarize($role->permissions ?? [])));
 
-        return view('admin.roles.index', ['roles' => $roles, 'search' => $search]);
+        return view('admin.roles.index', [
+            'roles' => $roles,
+            'search' => $search,
+            'permission' => $permission !== '' ? $this->permissions->label($permission) : null,
+        ]);
     }
 
     public function create(Request $request): View
@@ -150,28 +161,31 @@ class RoleController extends Controller
     private function form(Request $request, Role $role): View
     {
         $actor = $request->user();
-        $access = app(Access::class);
-        $areas = (array) config('permissions.areas', []);
         $grantable = RoleAssignment::grantable($actor);
+        $granted = $role->name === 'administrator' ? array_keys($this->permissions->list()) : (array) old('permissions', $role->permissions ?? []);
+        $groups = $this->permissions->groups();
 
-        /** @var array<string, string> $list */
-        $list = config('permissions.list');
-        $permissions = collect($list)
-            ->map(fn (string $label, string $permission) => [
-                'key' => $permission,
-                'label' => __($label),
-                'area' => in_array($permission, $areas, true),
-                'needs_plan' => $access->needsEntitlement($permission),
-                'grantable' => in_array($permission, $grantable, true),
-            ])
-            ->values();
+        // With few permissions every group is open; with many, those the role uses.
+        $openAll = array_sum(array_map(fn (array $group) => count($group['permissions']), $groups)) <= 24;
+
+        foreach ($groups as &$group) {
+            foreach ($group['permissions'] as &$permission) {
+                $permission['grantable'] = in_array($permission['key'], $grantable, true);
+                $permission['granted'] = in_array($permission['key'], $granted, true);
+            }
+            unset($permission);
+            $held = array_column(array_filter($group['permissions'], fn (array $permission) => $permission['granted']), 'key');
+            $group['granted'] = count($held);
+            $group['level'] = $held === [] ? 'none' : ($this->permissions->levelOf($group, $held) ?? 'custom');
+            $group['open'] = $openAll || $held !== [];
+        }
+        unset($group);
 
         return view('admin.roles.form', [
             'role' => $role,
-            'groups' => [
-                'areas' => $permissions->where('area', true)->values(),
-                'administration' => $permissions->where('area', false)->values(),
-            ],
+            'groups' => $groups,
+            'total' => count($this->permissions->list()),
+            'grantedCount' => count(array_intersect($granted, array_keys($this->permissions->list()))),
             'members' => $role->exists ? $role->users()->orderBy('name')->get() : new Collection,
             'mayHandOut' => $role->exists && RoleAssignment::mayHandOut($actor, $role),
             'actor' => $actor,

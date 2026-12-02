@@ -36,7 +36,7 @@ Users, roles and permissions come first: administrators decide which areas of th
 ## Capabilities and Constraints
 
 - Accounts: users change their name, password and linked providers, turn on two-factor authentication and passkeys, sign out other devices and delete their account; administrators invite new users.
-- Areas: an area is a workspace entry opened by a permission; administrators tick it for roles in the permissions matrix. Any administration permission lets a role into the admin area, where it sees only the screens its permissions open; `admin.access` opens the dashboard.
+- Areas: an area is a workspace entry opened by a permission; administrators tick it on the role's page, where permissions are grouped with levels; the Permissions screen answers who can do what, compares roles and reviews access. Any administration permission lets a role into the admin area, where it sees only the screens its permissions open; `admin.access` opens the dashboard.
 - Licensing terms: users buy or extend a plan in the NetLicensing Shop; NetLicensing validates it. Use these words in the interface and docs.
 - Admin screens: users, roles (built on the CRUD engine of `colorlibhq/gentelella-laravel`), membership, logs. The sidebar and command palette come from `config/menu.php`.
 - Stack: Laravel 13, PHP >= 8.4, Blade, Vite, Gentelella 4 (vanilla JavaScript and SCSS, no Bootstrap or jQuery), Apache ECharts; MariaDB, MySQL, PostgreSQL and SQLite support.

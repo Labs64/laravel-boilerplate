@@ -239,6 +239,25 @@ await check('a role is created with a permission and a person', async () => {
     await page.locator('.members-list', { hasText: process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@labs64.com' }).waitFor();
 });
 
+await check('a level grants a group, and a sensitive grant asks before saving', async () => {
+    await page.click('[data-perm-group="monitoring"] .level[data-level="view"]');
+    expect(await page.isChecked('input[value="logs.view"]'), 'the level did not tick the group');
+    expect((await page.textContent('[data-diff-summary]')).includes('sensitive'), 'the change is not summed up');
+    await page.click('#permissions button[type="submit"]');
+    await page.locator('.modal-dialog').waitFor();
+    await page.locator('.modal-footer .btn-ghost').click();
+    await page.locator('.modal-dialog').waitFor({ state: 'detached' });
+    await page.click('[data-diff-reset]');
+    expect(!(await page.isChecked('input[value="logs.view"]')), 'undo did not restore the permissions');
+});
+
+await check('the permissions overview answers who can do what', async () => {
+    await visit('/admin/permissions?permission=announcements.view');
+    await page.locator('.who-roles', { hasText: roleName }).waitFor();
+    await page.fill('#who-filter', 'logs');
+    expect(await page.locator('[data-filter-item*="announcements.view"]').isHidden(), 'the filter did not narrow the list');
+});
+
 await check('the role list finds the role by its description', async () => {
     await visit('/admin/roles?q=browser+test');
     await roleRow().waitFor();

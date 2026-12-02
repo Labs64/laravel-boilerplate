@@ -21,6 +21,11 @@
         'tour' => '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5 5-2z"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
         'shield' => '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+        'check' => '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+        'chevron' => '<path d="M9 6l6 6-6 6"/>',
+        'alert' => '<path d="M12 4l9 16H3l9-16zM12 10v4M12 17h.01"/>',
+        'download' => '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+        'compare' => '<path d="M8 4v16M16 4v16M4 8h4M16 8h4M4 16h4M16 16h4"/>',
         'logout' => '<path d="M14 4H6a2 2 0 00-2 2v12a2 2 0 002 2h8M17 8l4 4-4 4M21 12H10"/>',
     ];
 @endphp

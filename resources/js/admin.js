@@ -1,6 +1,7 @@
 // Behaviour shared by every admin page.
 import { mountShell } from 'gentelella/v4/shell';
 import { initTables } from 'gentelella/v4/tables';
+import { initAccess } from './access';
 import { confirmForms } from './confirm';
 import { initPalette } from './palette';
 import { translateTables } from './tables';
@@ -79,6 +80,9 @@ document.addEventListener('keydown', (event) => {
 
 // Forms with data-confirm="question" ask before they are submitted.
 confirmForms(shell.labels.confirm);
+
+// Roles and permissions: the permission editor, list filters, the comparison.
+initAccess();
 
 // Guided tour of the page, when it has one.
 initTour();

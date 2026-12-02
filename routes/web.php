@@ -161,8 +161,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('activity', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activity');
 
     Route::middleware('can:roles.manage')->group(function () {
+        // Who may do what: by permission, a few roles side by side, a review, and a CSV.
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
-        Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
+        Route::get('permissions/compare', [PermissionController::class, 'compare'])->name('permissions.compare');
+        Route::get('permissions/review', [PermissionController::class, 'review'])->name('permissions.review');
+        Route::post('permissions/review', [PermissionController::class, 'reviewed'])->name('permissions.reviewed');
+        Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
 
         // Roles: what each grants and who has it (a user may have several).
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');

@@ -45,8 +45,15 @@ Breadcrumbs::for('admin.roles.index', function (Trail $trail) {
 
 Breadcrumbs::for('admin.permissions', function (Trail $trail) {
     $trail->parent('admin');
-    $trail->push(__('views.admin.permissions.title'));
+    $trail->push(__('views.admin.permissions.title'), route('admin.permissions'));
 });
+
+foreach (['compare', 'review'] as $tab) {
+    Breadcrumbs::for("admin.permissions.{$tab}", function (Trail $trail) use ($tab) {
+        $trail->parent('admin.permissions');
+        $trail->push(__("views.admin.permissions.tabs.{$tab}"));
+    });
+}
 
 Breadcrumbs::for('admin.activity', function (Trail $trail) {
     $trail->parent('admin');
