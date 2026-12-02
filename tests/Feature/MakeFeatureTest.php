@@ -65,10 +65,10 @@ class MakeFeatureTest extends TestCase
 
     public function test_it_refuses_a_feature_that_exists(): void
     {
-        $this->artisan('app:make-feature', ['name' => 'Product'])->assertSuccessful();
+        $this->artisan('app:make-feature', ['name' => 'GeneratorSample'])->assertSuccessful();
         $permissions = File::get("{$this->copy}/config/permissions.php");
 
-        $this->artisan('app:make-feature', ['name' => 'Product'])->assertFailed();
+        $this->artisan('app:make-feature', ['name' => 'GeneratorSample'])->assertFailed();
 
         $this->assertSame($permissions, File::get("{$this->copy}/config/permissions.php"));
     }
@@ -78,10 +78,10 @@ class MakeFeatureTest extends TestCase
         File::put("{$this->copy}/config/menu.php", "<?php\n\nreturn [];\n");
         $routes = File::get("{$this->copy}/routes/web.php");
 
-        $this->artisan('app:make-feature', ['name' => 'Product'])->assertFailed();
+        $this->artisan('app:make-feature', ['name' => 'GeneratorSample'])->assertFailed();
 
         $this->assertSame($routes, File::get("{$this->copy}/routes/web.php"));
-        $this->assertFileDoesNotExist("{$this->copy}/app/Models/Product.php");
+        $this->assertFileDoesNotExist("{$this->copy}/app/Models/GeneratorSample.php");
     }
 
     public function test_it_refuses_a_name_that_is_not_a_class_name(): void

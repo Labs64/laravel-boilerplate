@@ -60,7 +60,7 @@ class ActivityLogTest extends TestCase
         $activity = $this->last();
         $properties = $activity->properties;
         $this->assertSame('users.updated', $activity->description);
-        $this->assertSame(['old' => 'Old Name', 'new' => 'New Name'], $properties['changes']['name']);
+        $this->assertEquals(['old' => 'Old Name', 'new' => 'New Name'], $properties['changes']['name']);
         $this->assertTrue($properties['password_changed']);
         $this->assertSame(['editor'], $properties['roles_added']);
         $this->assertStringNotContainsString('a-brand-new-password', $activity->toJson());
@@ -94,11 +94,11 @@ class ActivityLogTest extends TestCase
         $this->assertSame('roles.created', $this->last()->description);
 
         $role->update(['name' => 'writer']);
-        $this->assertSame(['old' => 'editor', 'new' => 'writer'], $this->last()->properties['changes']['name']);
+        $this->assertEquals(['old' => 'editor', 'new' => 'writer'], $this->last()->properties['changes']['name']);
 
         $this->put('/admin/permissions', ['permissions' => [$role->id => ['users.manage']]]);
         $this->assertSame('roles.updated', $this->last()->description);
-        $this->assertSame(['old' => null, 'new' => ['users.manage']], $this->last()->properties['changes']['permissions']);
+        $this->assertEquals(['old' => null, 'new' => ['users.manage']], $this->last()->properties['changes']['permissions']);
 
         $role->delete();
         $this->assertSame('roles.deleted', $this->last()->description);

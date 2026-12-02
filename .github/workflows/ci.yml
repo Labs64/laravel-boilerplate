@@ -233,9 +233,9 @@ jobs:
           grep -q '^APP_KEY=base64:' .env
           touch "$DB_DATABASE"
           php artisan app:setup
-          php artisan app:doctor
           npm ci
           npm run build
+          php artisan app:doctor
       - name: Request the public pages
         working-directory: ${{ runner.temp }}/fresh
         env:
