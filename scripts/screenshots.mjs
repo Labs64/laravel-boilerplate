@@ -39,7 +39,8 @@ await page.fill('#password', 'admin');
 await page.click('form button[type="submit"]');
 await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 
-await shoot('dashboard', '/admin', () => page.locator('canvas').first().waitFor());
+// The charts animate in for about a second.
+await shoot('dashboard', '/admin', async () => { await page.locator('canvas').first().waitFor(); await page.waitForTimeout(1500); });
 await shoot('users', '/admin/users');
 await shoot('account', '/account');
 
