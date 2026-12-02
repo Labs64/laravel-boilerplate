@@ -40,6 +40,8 @@ Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gent
 
 You need [Docker](https://www.docker.com) with Compose v2, and `make`.
 
+To start your own project, press **Use this template** on [GitHub](https://github.com/Labs64/laravel-boilerplate) and clone the copy instead. Without Docker, `composer create-project labs64/laravel-boilerplate` also works once the package is published; CI tests that install on every change.
+
 ```bash
 git clone https://github.com/Labs64/laravel-boilerplate.git
 cd laravel-boilerplate
@@ -254,7 +256,7 @@ Pull requests are welcome. AI coding agents get their instructions from [AGENTS.
 ---
 
 <p align="center">
-  <a href="https://labs64.io"><img alt="Labs64.IO" src="https://labs64.io/docs/assets/images/labs64-logo.png" width="110"></a><br>
-  <sub>Made by the <a href="https://labs64.io">Labs64</a> team and community.</sub><br>
-  <sub>Supported by <a href="https://netlicensing.io">NetLicensing</a> · <a href="https://www.labs64.com/guidechimp/">GuideChimp</a> · <a href="https://labs64.io">Labs64.IO Ecosystem</a></sub>
+  <a href="https://labs64.com"><img alt="Labs64.IO" src="https://labs64.io/docs/assets/images/labs64-logo.png" width="110"></a><br>
+  <sub>Made by the <a href="https://labs64.com">Labs64</a> team and community.</sub><br>
+  <sub>Supported by <a href="https://labs64.io">Labs64.IO Ecosystem</a> · <a href="https://netlicensing.io">NetLicensing</a> · <a href="https://www.labs64.com/guidechimp/">GuideChimp</a></sub>
 </p>

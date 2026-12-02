@@ -186,6 +186,60 @@ jobs:
         if: failure()
         run: cat storage/logs/*.log serve.log || true
 
+  install:
+    name: Fresh project from composer create-project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      DB_CONNECTION: sqlite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: bcmath, intl, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      # Only committed files, as a template or a package download carries them
+      - name: Export the committed files
+        run: |
+          mkdir "$RUNNER_TEMP/source"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
+      - name: Create the project as a new user would
+        run: |
+          composer create-project labs64/laravel-boilerplate "$RUNNER_TEMP/fresh" \
+            --stability=dev --no-interaction --no-progress \
+            --repository="{\"type\":\"path\",\"url\":\"$RUNNER_TEMP/source\",\"options\":{\"symlink\":false}}"
+      - name: Install and check
+        working-directory: ${{ runner.temp }}/fresh
+        env:
+          DB_DATABASE: ${{ runner.temp }}/fresh/database/database.sqlite
+        run: |
+          grep -q '^APP_KEY=base64:' .env
+          touch "$DB_DATABASE"
+          php artisan app:setup
+          php artisan app:doctor
+          npm ci
+          npm run build
+      - name: Request the public pages
+        working-directory: ${{ runner.temp }}/fresh
+        env:
+          DB_DATABASE: ${{ runner.temp }}/fresh/database/database.sqlite
+        run: |
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          for path in /up / /login /register /password/reset; do
+            curl --fail --silent --show-error --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:8000$path"
+            echo "ok $path"
+          done
+      - name: Show the application log
+        if: failure()
+        working-directory: ${{ runner.temp }}/fresh
+        run: cat storage/logs/*.log serve.log || true
+
   docker:
     name: Docker environment and browser test
     runs-on: ubuntu-latest
@@ -216,7 +270,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [quality, security, tests, assets, production, docker]
+    needs: [quality, security, tests, assets, production, install, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

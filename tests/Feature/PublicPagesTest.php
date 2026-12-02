@@ -57,9 +57,9 @@ class PublicPagesTest extends TestCase
             $response->assertOk()->assertSeeInOrder([
                 '<footer',
                 'Supported by',
+                'https://labs64.io', 'Labs64.IO Ecosystem',
                 'https://l64.cc/nlaff/VXZPYHCTC', 'NetLicensing',
                 'https://www.labs64.com/guidechimp/', 'GuideChimp',
-                'https://labs64.io', 'Labs64.IO Ecosystem',
                 '</footer>',
             ], false);
         }
