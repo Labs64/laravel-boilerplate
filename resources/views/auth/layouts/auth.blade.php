@@ -29,8 +29,7 @@
                 @yield('content')
             </div>
 
-            <p class="auth-legal">&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('views.auth.login.copyright') }} @include('partials.legal-links')</p>
-            @include('partials.locale-switcher')
         </div>
+        @include('partials.footer', ['class' => 'auth-footer-line'])
     </main>
 @endsection

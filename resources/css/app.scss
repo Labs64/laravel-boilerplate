@@ -3,11 +3,11 @@
 @use 'fonts';
 
 // ── Identity: ink-green and warm paper around the Labs64 teal ──
-// Instrument Sans carries the interface; Fraunces gives page titles a voice of their own.
+// Instrument Sans carries the interface and the titles, which are set heavier and tighter.
 // Muted text and the teal are darker than the theme's, which are too light on white.
 :root {
     --font: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-display: var(--font);
 
     --primary: #0f7d68;
     --primary-dk: #0b6655;
@@ -250,7 +250,6 @@
 .auth-brand a { display: contents; color: inherit; text-decoration: none; }
 .social-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .social-buttons .btn { justify-content: center; }
-.auth-legal { margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--text-muted); }
 
 .sample-users { margin-top: 20px; display: grid; gap: 8px; font-size: 13px; }
 .sample-users-title { font-weight: 600; }
@@ -279,7 +278,15 @@
 .legal-page { max-width: 720px; margin: 0 auto; line-height: 1.6; h1 { margin-bottom: 16px; } h2 { margin-top: 24px; } }
 .form-check { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 13px; }
 
-.public-credits { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
+.footer-end { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.public-footer { max-width: 1008px; width: 100%; margin: 0 auto; padding-inline: 24px; }
+.auth-page { flex-direction: column; gap: 16px; }
+.auth-page > .auth-card { margin-block: auto; }
+// The footer sits at the bottom of the window when a page is short.
+.main { display: flex; flex-direction: column; }
+.main > .page-wrapper { width: 100%; }
+.main > .footer { margin-top: auto; }
+.auth-footer-line { width: 100%; max-width: 960px; border-top: 0; padding: 0; }
 
 // "Supported by" line of the footers: quiet, with links in the text colour.
 .supporters a { color: inherit; text-decoration: none; }
@@ -348,9 +355,8 @@ body { font-size: var(--fs-body); }
 .refusal h1,
 .account-group-title {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    font-variation-settings: 'opsz' 72;
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 .page-header .page-title { font-size: var(--fs-page); line-height: 1.2; }
 .page-subtitle { font-size: var(--fs-body); max-width: 68ch; }
@@ -388,7 +394,7 @@ body { font-size: var(--fs-body); }
 // ── Start page ──
 .landing { max-width: 960px; gap: 48px; justify-items: stretch; text-align: start; }
 .landing-intro { display: grid; gap: 16px; justify-items: start; }
-.public-main .landing h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.025em; }
+.public-main .landing h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 650; line-height: 1.05; letter-spacing: -0.035em; }
 .landing .landing-tagline { font-size: 1.125rem; max-width: 52ch; color: var(--text-secondary); text-wrap: pretty; }
 .landing .actions { justify-content: flex-start; }
 .landing-stack { color: var(--text-muted); font-size: var(--fs-small); max-width: 60ch; }
@@ -396,7 +402,7 @@ body { font-size: var(--fs-body); }
 .landing-features h2 { font-size: var(--fs-card); font-weight: 600; margin-bottom: 6px; }
 .landing-features p { color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55; }
 .landing-try { display: grid; gap: 8px; }
-.landing-try h2 { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-section); }
+.landing-try h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-section); }
 .landing-samples { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .landing-sample { display: grid; gap: 2px; padding: 12px 16px; min-width: 240px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-surface); color: inherit; text-decoration: none; transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), background 150ms cubic-bezier(0.16, 1, 0.3, 1); }
 .landing-sample span { color: var(--text-muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
@@ -439,6 +445,7 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 .chips-inline { margin-top: 0; }
 .table-count { margin-inline-end: auto; }
 .card-header .btn-ghost { color: var(--primary); }
+.steps-list { margin: 8px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; max-width: 68ch; }
 .icon-link { display: inline-flex; align-items: center; gap: 6px; }
 .mt-4 { margin-top: var(--space-4); }
 .mt-5 { margin-top: 20px; }
@@ -554,7 +561,7 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
 .who-index-group a[aria-current] .who-index-count { background: var(--bg-surface); color: var(--primary); }
 .who-index-none { padding: 12px 8px; }
 .who-head .chips { margin: 0 0 8px; }
-.who-title { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-section); line-height: 1.25; margin: 0; }
+.who-title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-section); line-height: 1.25; margin: 0; }
 .who-sentence { margin: 14px 0 0; font-size: var(--fs-card); max-width: 62ch; }
 .who-plan { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--radius); background: var(--yellow-lt); max-width: 62ch; }
 .who-roles li { align-items: center; }

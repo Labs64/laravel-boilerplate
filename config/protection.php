@@ -3,11 +3,12 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Labs64 NetLicensing Connection Settings
+    | Labs64 NetLicensing
     |--------------------------------------------------------------------------
     |
-    | Your username and password for connecting with Labs64 NetLicensing RESTFul
-    | If you don`t have account sign up in https://ui.netlicensing.io/#/register
+    | Plans that users buy in the NetLicensing Shop, and areas that open only
+    | while NetLicensing validates the plan. .env.example explains the three ways
+    | to run it (off, test mode, real) and the shared demo product.
     |
     */
 
@@ -57,8 +58,9 @@ return [
     ],
 
     'connection' => [
-        'username' => env('NETLICENSING_USERNAME', 'laravel'),
-        'password' => env('NETLICENSING_PASSWORD', 'laravel'),
+        // Only for BASIC_AUTH: the login of your NetLicensing account.
+        'username' => env('NETLICENSING_USERNAME'),
+        'password' => env('NETLICENSING_PASSWORD'),
         'api_key' => env('NETLICENSING_APIKEY'),
         'security_mode' => env('NETLICENSING_SECURITY_MODE', 'APIKEY'), // Allowed values: BASIC_AUTH|APIKEY
     ],
@@ -68,8 +70,8 @@ return [
     | App product number
     |--------------------------------------------------------------------------
     |
-    | Your app product number
-    | If you don`t have product, create a new product at https://ui.netlicensing.io/#/products
+    | The number of your product in NetLicensing (LB-DEMO is the shared demo).
+    | Create one at https://ui.netlicensing.io/#/products
     |
     */
 

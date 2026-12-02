@@ -104,4 +104,10 @@
             </table>
         </div>
     </div>
+
+    <x-tour name="roles" :steps="[
+        ['element' => '.role-table', 'title' => __('views.tour.roles.list.title'), 'description' => __('views.tour.roles.list.description')],
+        ['element' => '.filter-chips', 'title' => __('views.tour.roles.filters.title'), 'description' => __('views.tour.roles.filters.description')],
+        ['element' => '.page-header .btn-primary', 'title' => __('views.tour.roles.create.title'), 'description' => __('views.tour.roles.create.description')],
+    ]" />
 @endsection

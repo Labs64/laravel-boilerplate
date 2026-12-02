@@ -103,4 +103,13 @@
             @endif
         </div>
     </div>
+
+    <x-tour name="home" :steps="[
+        ['element' => '#home-areas', 'title' => __('views.tour.home.areas.title'), 'description' => __('views.tour.home.areas.description')],
+        ['element' => '#home-membership', 'title' => __('views.tour.home.membership.title'), 'description' => __('views.tour.home.membership.description')],
+        ['element' => '#home-security', 'title' => __('views.tour.home.security.title'), 'description' => __('views.tour.home.security.description')],
+        ...($administration ? [['element' => '#home-admin', 'title' => __('views.tour.home.admin.title'), 'description' => __('views.tour.home.admin.description')]] : []),
+        ['element' => '#home-announcements', 'title' => __('views.tour.home.announcements.title'), 'description' => __('views.tour.home.announcements.description')],
+        ['element' => '.palette-button', 'title' => __('views.tour.home.palette.title'), 'description' => __('views.tour.home.palette.description')],
+    ]" :beacons="array_values(array_filter([$security['two_factor'] ? null : ['element' => '#home-security', 'title' => __('views.tour.tip.two_factor.title'), 'description' => __('views.tour.tip.two_factor.description')], $attention ? ['element' => '#home-admin', 'title' => __('views.tour.tip.attention.title'), 'description' => __('views.tour.tip.attention.description')] : null]))" />
 @endsection

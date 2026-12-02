@@ -103,5 +103,6 @@
         ['element' => '.list-search', 'title' => __('views.tour.users.search.title'), 'description' => __('views.tour.users.search.description')],
         ['element' => '.table-tools .btn-primary', 'title' => __('views.tour.users.add.title'), 'description' => __('views.tour.users.add.description')],
         ['element' => '.table-responsive', 'title' => __('views.tour.users.list.title'), 'description' => __('views.tour.users.list.description')],
+        ['element' => '.row-actions', 'title' => __('views.tour.users.actions.title'), 'description' => __('views.tour.users.actions.description')],
     ]" />
 @endsection

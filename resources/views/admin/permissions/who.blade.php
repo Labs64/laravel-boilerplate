@@ -126,4 +126,10 @@
             @endif
         </div>
     </div>
+
+    <x-tour name="permissions" :steps="[
+        ['element' => '.overview-tabs', 'title' => __('views.tour.permissions.tabs.title'), 'description' => __('views.tour.permissions.tabs.description')],
+        ['element' => '.who-index', 'title' => __('views.tour.permissions.pick.title'), 'description' => __('views.tour.permissions.pick.description')],
+        ['element' => '.page-header .btn-outline', 'title' => __('views.tour.permissions.export.title'), 'description' => __('views.tour.permissions.export.description')],
+    ]" />
 @endsection

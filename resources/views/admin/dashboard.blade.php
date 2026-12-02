@@ -228,10 +228,13 @@
     @endcan
 
     <x-tour name="dashboard" :steps="[
-        ['element' => '#summary', 'title' => __('views.tour.summary.title'), 'description' => __('views.tour.summary.description')],
-        ['element' => '#recent_users', 'title' => __('views.tour.recent_users.title'), 'description' => __('views.tour.recent_users.description')],
-        ['element' => '#log_levels', 'title' => __('views.tour.levels.title'), 'description' => __('views.tour.levels.description')],
-    ]" />
+        ['element' => '#doctor', 'title' => __('views.tour.dashboard.doctor.title'), 'description' => __('views.tour.dashboard.doctor.description')],
+        ['element' => '#summary', 'title' => __('views.tour.dashboard.summary.title'), 'description' => __('views.tour.dashboard.summary.description')],
+        ['element' => '#recent_users', 'title' => __('views.tour.dashboard.recent_users.title'), 'description' => __('views.tour.dashboard.recent_users.description')],
+        ['element' => '#recent_activity', 'title' => __('views.tour.dashboard.activity.title'), 'description' => __('views.tour.dashboard.activity.description')],
+        ['element' => '#log_activity', 'title' => __('views.tour.dashboard.logs.title'), 'description' => __('views.tour.dashboard.logs.description')],
+        ['element' => '#registration_usage', 'title' => __('views.tour.dashboard.signins.title'), 'description' => __('views.tour.dashboard.signins.description')],
+    ]" :beacons="$doctorFailures->isNotEmpty() ? [['element' => '#doctor', 'title' => __('views.tour.tip.doctor.title'), 'description' => __('views.tour.tip.doctor.description')]] : []" />
 @endsection
 
 @push('head')

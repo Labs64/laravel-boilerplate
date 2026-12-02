@@ -22,7 +22,7 @@ class NavigationTest extends TestCase
         $this->actingAs($this->createAdmin())->get('/admin')
             ->assertSee('Everyone sees this')
             ->assertSee('https://example.com/docs')
-            ->assertDontSee('Restore Users');
+            ->assertDontSee('Restore users');
     }
 
     public function test_items_the_user_may_not_use_and_unknown_routes_are_left_out(): void

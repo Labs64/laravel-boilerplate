@@ -165,9 +165,12 @@
 
     <x-tour name="account" :steps="[
         ['element' => '#account-profile', 'title' => __('views.tour.account.profile.title'), 'description' => __('views.tour.account.profile.description')],
+        ['element' => '#account-membership', 'title' => __('views.tour.account.plan.title'), 'description' => __('views.tour.account.plan.description')],
         ['element' => '#account-password', 'title' => __('views.tour.account.password.title'), 'description' => __('views.tour.account.password.description')],
+        ['element' => '#account-two-factor', 'title' => __('views.tour.account.two_factor.title'), 'description' => __('views.tour.account.two_factor.description')],
+        ['element' => '#account-passkeys', 'title' => __('views.tour.account.passkeys.title'), 'description' => __('views.tour.account.passkeys.description')],
         ['element' => '#account-delete', 'title' => __('views.tour.account.delete.title'), 'description' => __('views.tour.account.delete.description')],
-    ]" />
+    ]" :beacons="$user->hasEnabledTwoFactorAuthentication() ? [] : [['element' => '#account-two-factor', 'title' => __('views.tour.tip.two_factor.title'), 'description' => __('views.tour.tip.two_factor.description')]]" />
 @endsection
 
 @push('head')

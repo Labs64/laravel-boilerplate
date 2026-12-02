@@ -28,11 +28,7 @@
             @yield('content')
         </main>
 
-        <footer class="public-credits">
-            @include('partials.locale-switcher')
-            @include('partials.legal-links')
-            @include('partials.supporters')
-        </footer>
+        @include('partials.footer', ['class' => 'public-footer'])
 
         @stack('tour')
     </div>

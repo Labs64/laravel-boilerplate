@@ -22,7 +22,7 @@ class TourTest extends TestCase
     {
         $this->actingAs($this->createAdmin());
 
-        foreach (['/admin' => 'dashboard', '/admin/users' => 'users', '/account' => 'account'] as $path => $tour) {
+        foreach (['/home' => 'home', '/admin' => 'dashboard', '/admin/users' => 'users', '/admin/roles' => 'roles', '/admin/permissions' => 'permissions', '/account' => 'account'] as $path => $tour) {
             $this->get($path)->assertOk()
                 ->assertSee('guided-tour')
                 ->assertSee('data-tour="'.$tour.'"', false);
@@ -43,17 +43,26 @@ class TourTest extends TestCase
             ->assertSee('data-tour="account"', false);
     }
 
-    public function test_every_tour_starts_at_the_button_and_ends_with_the_credit_for_guidechimp(): void
+    public function test_every_tour_ends_with_the_credit_for_guidechimp(): void
     {
         $this->actingAs($this->createAdmin());
 
-        foreach (['/admin', '/admin/users', '/account'] as $path) {
+        foreach (['/home', '/admin', '/admin/users', '/admin/roles', '/admin/permissions', '/account'] as $path) {
             $steps = $this->stepsOf($path);
 
             $this->assertGreaterThan(3, count($steps), $path);
-            $this->assertSame('.guided-tour', $steps[0]['element'], $path);
             $this->assertSame(__('views.tour.about.title'), end($steps)['title'], $path);
         }
+    }
+
+    public function test_a_beacon_points_at_two_factor_authentication_while_it_is_off(): void
+    {
+        $this->actingAs($this->createUser());
+
+        preg_match('/data-beacons="([^"]*)"/', $this->get('/home')->assertOk()->getContent(), $found);
+        $beacons = json_decode(html_entity_decode($found[1]), true);
+
+        $this->assertSame(['#home-security'], array_column($beacons, 'element'));
     }
 
     public function test_each_page_has_its_own_steps(): void
@@ -62,8 +71,8 @@ class TourTest extends TestCase
 
         $titles = fn (string $path) => array_column($this->stepsOf($path), 'title');
 
-        $this->assertContains(__('views.tour.summary.title'), $titles('/admin'));
-        $this->assertNotContains(__('views.tour.summary.title'), $titles('/admin/users'));
+        $this->assertContains(__('views.tour.dashboard.summary.title'), $titles('/admin'));
+        $this->assertNotContains(__('views.tour.dashboard.summary.title'), $titles('/admin/users'));
         $this->assertContains(__('views.tour.users.search.title'), $titles('/admin/users'));
         $this->assertContains(__('views.tour.account.password.title'), $titles('/account'));
     }

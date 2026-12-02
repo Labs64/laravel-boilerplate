@@ -210,13 +210,24 @@ await check('guided tour opens, and finishing it is remembered', async () => {
 await check('each page has its own tour', async () => {
     await visit('/admin/users');
     await page.click('.guided-tour');
-    await page.locator('.gc-tooltip').first().waitFor();
-    await page.keyboard.press('ArrowRight');
     await page.locator('.gc-tooltip', { hasText: 'Find users' }).waitFor();
     await page.keyboard.press('Escape');
 
     await visit('/admin/activity');
     expect(await page.locator('.guided-tour').count() === 0, 'a page without a tour offers one');
+});
+
+await check('a beacon opens a tip about what needs the user', async () => {
+    await visit('/account');
+    if (await page.locator('#account-two-factor form[action*="two-factor"] button', { hasText: 'Turn on' }).count() === 0) {
+        return; // Two-factor authentication is already on: no beacon is due.
+    }
+    if (await page.locator('#guided-tour-steps[data-completed]').count()) {
+        return; // Beacons stop once the page's tour is finished.
+    }
+    await page.locator('.gc-beacon').first().click();
+    await page.locator('.gc-tooltip', { hasText: 'Turn on two-factor authentication' }).waitFor();
+    await page.keyboard.press('Escape');
 });
 
 await check('command palette finds a page and opens it', async () => {
