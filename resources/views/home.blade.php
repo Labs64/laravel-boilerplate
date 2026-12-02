@@ -20,7 +20,7 @@
                             @foreach($areas as $area)
                                 <a class="area-card" href="{{ $area['href'] }}" @if($area['external']) target="_blank" rel="noopener" @endif>
                                     <span class="stat-icon teal"><x-icon :name="$area['icon']" /></span>
-                                    <strong>{{ $area['label'] }}</strong>
+                                    <strong>{{ $area['label'] }} @if($area['needs_plan'])<span class="chip chip-plan">{{ __('views.home.needs_plan') }}</span>@endif</strong>
                                     @if($area['description'])
                                         <small>{{ $area['description'] }}</small>
                                     @endif

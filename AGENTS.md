@@ -37,8 +37,9 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | --- | --- |
 | Routes | `routes/web.php`, breadcrumbs in `routes/breadcrumbs.php` |
 | Middleware, aliases, error handling | `bootstrap/app.php` |
+| Roles, their people and entitlements | `app/Http/Controllers/Admin/RoleController.php`, `resources/views/admin/roles`, `app/Support/Access.php` (role AND licence, with the reason), `app/Support/RoleAssignment.php` (who may hand out what), `entitlements` in `config/permissions.php` |
 | Admin pages | `app/Http/Controllers/Admin`, `resources/views/admin` |
-| CRUD screens | `RoleController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
+| CRUD screens | `AnnouncementController` is the example; settings in `config/gentelella.php`; the package screens extend `resources/views/vendor/gentelella/page.blade.php` |
 | Sidebar and command palette | `config/menu.php` (the workspace of every user, then the administration groups), `app/Support/Menu.php` |
 | A user's home page and the areas | `app/Http/Controllers/HomeController.php`, `resources/views/home.blade.php`; an area is a workspace item in `config/menu.php` with a permission listed under `areas` in `config/permissions.php`; `AnnouncementsController` is the example |
 | Membership as users see it | `app/Support/Membership.php` (status, NetLicensing Shop link, plans), `resources/views/partials/membership-status.blade.php`, `app/Http/Controllers/MembershipController.php` |

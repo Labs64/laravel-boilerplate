@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\Auth\User\User;
+use App\Support\Access;
 use App\Support\Membership;
 use App\Support\Menu;
 use Illuminate\Http\RedirectResponse;
@@ -26,14 +27,18 @@ class HomeController extends Controller
      * Where a user starts: the areas their roles open, their membership, how well
      * their account is protected, and the latest announcements.
      */
-    public function home(Request $request, Menu $menu, Membership $membership): View
+    public function home(Request $request, Menu $menu, Membership $membership, Access $access): View
     {
         /** @var User $user */
         $user = $request->user();
 
         return view('home', [
             'user' => $user,
-            'areas' => $menu->areas(),
+            // An area the role opens but the plan does not (yet) is marked.
+            'areas' => array_map(fn (array $area) => $area + [
+                'needs_plan' => $area['can'] && $access->needsEntitlement($area['can'])
+                    && ! $access->decide($user, $area['can'])['allowed'],
+            ], $menu->areas()),
             'administration' => $menu->administration(),
             'membership' => $membership->status($user),
             'security' => [

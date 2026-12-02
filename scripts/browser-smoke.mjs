@@ -118,7 +118,10 @@ const signOutFromAccountPage = async () => {
     await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login');
 };
 const roleName = `smoke-${Date.now()}`;
-const row = () => page.locator('table[data-datatable] tbody tr', { hasText: roleName });
+const noteTitle = `Smoke note ${Date.now()}`;
+// A row of the table engine (announcements), and a role on the roles screen.
+const row = () => page.locator('table[data-datatable] tbody tr', { hasText: noteTitle });
+const roleRow = () => page.locator('.role-row', { hasText: roleName });
 
 await check('sign in', async () => {
     await visit('/login');
@@ -224,18 +227,55 @@ await check('user search narrows the list', async () => {
     expect((await page.locator('table tbody tr').count()) === 1, 'expected exactly one user');
 });
 
-await check('role can be created', async () => {
+await check('a role is created with a permission and a person', async () => {
     await visit('/admin/roles/create');
     await page.fill('input[name="name"]', roleName);
-    await page.click('main form button[type="submit"]');
-    await page.waitForURL('**/admin/roles');
+    await page.fill('input[name="description"]', 'Made by the browser test');
+    await page.check('input[name="permissions[]"][value="announcements.view"]');
+    await page.click('#permissions button[type="submit"]');
+    await page.waitForURL('**/admin/roles/*/edit');
+    await page.fill('#emails', process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@labs64.com');
+    await page.click('.members-add button[type="submit"]');
+    await page.locator('.members-list', { hasText: process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@labs64.com' }).waitFor();
 });
 
-await check('role table loads rows and searches on the server', async () => {
-    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor();
-    await page.locator('.dt-search input').fill(roleName);
+await check('the role list finds the role by its description', async () => {
+    await visit('/admin/roles?q=browser+test');
+    await roleRow().waitFor();
+    expect(!(await page.locator('.role-row', { hasText: 'Every permission' }).count()), 'the search did not filter');
+});
+
+await check('deleting a role asks first, and cancelling keeps it', async () => {
+    await roleRow().getByRole('link', { name: 'Open' }).click();
+    await page.locator('#delete button').click();
+    await page.locator('.modal-dialog').waitFor();
+    await page.locator('.modal-footer .btn-ghost').click();
+    await page.locator('.modal-dialog').waitFor({ state: 'detached' });
+    await visit('/admin/roles');
+    await roleRow().waitFor();
+});
+
+await check('confirming deletes the role', async () => {
+    await roleRow().getByRole('link', { name: 'Open' }).click();
+    await page.locator('#delete button').click();
+    await Promise.all([page.waitForEvent('load'), page.locator('.modal-footer .btn-danger').click()]);
+    await page.waitForURL('**/admin/roles');
+    expect(!(await roleRow().count()), 'the role is still listed');
+});
+
+await check('an announcement is created on a screen of the table engine', async () => {
+    await visit('/admin/announcements/create');
+    await page.fill('input[name="title"]', noteTitle);
+    await page.fill('textarea[name="body"]', 'Written by the browser test.');
+    await page.click('main form button[type="submit"]');
+    await page.waitForURL('**/admin/announcements');
+});
+
+await check('the table loads rows and searches on the server', async () => {
     await row().waitFor();
-    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor({ state: 'detached' });
+    await page.locator('.dt-search input').fill(noteTitle);
+    await row().waitFor();
+    await page.locator('table[data-datatable] tbody tr', { hasText: 'How areas work' }).waitFor({ state: 'detached' });
 });
 
 await check('table texts come from the page, so that they can be translated', async () => {
@@ -248,38 +288,38 @@ await check('table texts come from the page, so that they can be translated', as
         await route.fulfill({ response, body });
     };
 
-    const rolesPage = (url) => url.pathname === '/admin/roles';
+    const listPage = (url) => url.pathname === '/admin/announcements';
 
-    await page.route(rolesPage, translate);
+    await page.route(listPage, translate);
 
     try {
-        await visit('/admin/roles');
+        await visit('/admin/announcements');
         await page.locator('.dt-search input[placeholder="Suche"][aria-label="Tabelle durchsuchen"]').waitFor();
         await page.locator('.dt-info', { hasText: 'Zeige' }).waitFor();
     } finally {
-        await page.unroute(rolesPage, translate);
+        await page.unroute(listPage, translate);
     }
 });
 
-await check('role list can be exported', async () => {
+await check('the list can be exported', async () => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-export-btn]')]);
     expect(download.suggestedFilename().endsWith('.csv'), 'not a CSV file');
 });
 
-await check('deleting asks first, and cancelling keeps the role', async () => {
+await check('deleting a row asks first, and cancelling keeps it', async () => {
     await row().getByRole('button').click();
     await page.locator('.modal-dialog').waitFor();
     await page.locator('.modal-footer .btn-ghost').click();
     await page.locator('.modal-dialog').waitFor({ state: 'detached' });
-    await visit('/admin/roles');
+    await visit('/admin/announcements');
     await row().waitFor();
 });
 
-await check('confirming deletes the role', async () => {
+await check('confirming deletes the row', async () => {
     await row().getByRole('button').click();
     await Promise.all([page.waitForEvent('load'), page.locator('.modal-footer .btn-danger').click()]);
-    await page.locator('table[data-datatable] tbody tr', { hasText: 'administrator' }).waitFor();
-    expect(!(await row().count()), 'the role is still listed');
+    await page.locator('table[data-datatable] tbody tr', { hasText: 'How areas work' }).waitFor();
+    expect(!(await row().count()), 'the announcement is still listed');
 });
 
 await check('account page saves a new name', async () => {

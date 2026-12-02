@@ -41,4 +41,48 @@
             </table>
         </div>
     </div>
+
+    <section class="card mt-4" id="access">
+        <div class="card-header">
+            <h2 class="card-title">{{ __('views.admin.access.title') }}</h2>
+        </div>
+        <div class="card-body">
+            <p class="muted">{{ __('views.admin.access.intro') }}</p>
+        </div>
+        <div class="table-responsive">
+            <table class="table access-table">
+                <thead>
+                <tr>
+                    <th>{{ __('views.admin.access.permission') }}</th>
+                    <th>{{ __('views.admin.access.role') }}</th>
+                    <th>{{ __('views.admin.access.plan') }}</th>
+                    <th>{{ __('views.admin.access.result') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach($access as $decision)
+                    <tr>
+                        <td class="wrap"><strong>{{ __(config('permissions.list')[$decision['permission']]) }}</strong><br><code class="muted">{{ $decision['permission'] }}</code></td>
+                        <td class="wrap">{{ $decision['roles'] ? implode(', ', $decision['roles']) : '–' }}</td>
+                        <td>
+                            @if(! (config('permissions.entitlements')[$decision['permission']] ?? null))
+                                <span class="muted">{{ __('views.admin.access.no_plan_needed') }}</span>
+                            @elseif($decision['reason'] === 'entitled')
+                                <x-status :on="true" :yes="__('views.admin.access.plan_valid')" />
+                            @elseif(in_array($decision['reason'], ['needs_plan', 'unverified'], true))
+                                <x-status :on="false" :no="__('views.admin.access.plan_missing')" off="yellow" />
+                            @else
+                                <span class="muted">{{ $decision['reason'] === 'administrator' ? __('views.admin.access.plan_exempt') : __('views.admin.access.not_asked') }}</span>
+                            @endif
+                        </td>
+                        <td class="wrap">
+                            <x-status :on="$decision['allowed']" :yes="__('views.admin.access.allowed')" :no="__('views.admin.access.refused')" :off="$decision['reason'] === 'no_role' ? 'red' : 'yellow'" />
+                            <br><small class="muted">{{ __('views.admin.access.reason.'.$decision['reason']) }}</small>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

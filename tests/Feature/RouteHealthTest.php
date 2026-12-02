@@ -63,8 +63,8 @@ class RouteHealthTest extends TestCase
     private function address(string $uri, User $user, Role $role): string
     {
         $address = '/'.str_replace(
-            ['{user}', '{record}', '{id}', '{token}', '{email}', '{user_by_code}', '{provider}', '{path}', '{view?}', '{fileIdentifier}', '{folderIdentifier}'],
-            [$user->id, $role->id, $user->id, 'token', $user->email, $user->confirmation_code, 'github', 'test.txt', '', 'test', 'test'],
+            ['{user}', '{role}', '{record}', '{id}', '{token}', '{email}', '{user_by_code}', '{provider}', '{path}', '{view?}', '{fileIdentifier}', '{folderIdentifier}'],
+            [$user->id, $role->id, $role->id, $user->id, 'token', $user->email, $user->confirmation_code, 'github', 'test.txt', '', 'test', 'test'],
             $uri,
         );
 

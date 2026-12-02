@@ -16,6 +16,7 @@ return [
 
     'list' => [
         'announcements.view' => 'permissions.announcements.view',
+        'members.view' => 'permissions.members.view',
         'admin.access' => 'permissions.admin.access',
         'users.manage' => 'permissions.users.manage',
         'roles.manage' => 'permissions.roles.manage',
@@ -32,5 +33,25 @@ return [
      */
     'areas' => [
         'announcements.view',
+        'members.view',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Entitlements
+    |--------------------------------------------------------------------------
+    |
+    | A role says what a user may do; a licence says what they are entitled to
+    | use. A permission listed here opens only to users whose roles grant it AND
+    | whose licence for the NetLicensing product module is valid (roles in
+    | protection.except_roles need none). The value is the configuration key
+    | that holds the product module number. Users buy or extend the licence in
+    | the NetLicensing Shop; NetLicensing validates it. The route still needs
+    | both checks: "can:" and the "protection" middleware (see member.example).
+    |
+    */
+
+    'entitlements' => [
+        'members.view' => 'protection.membership.product_module_number',
     ],
 ];

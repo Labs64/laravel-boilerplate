@@ -7,7 +7,9 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Notifications\Auth\InviteUser;
 use App\Rules\UniqueEmail;
+use App\Support\Access;
 use App\Support\Audit;
+use App\Support\RoleAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -84,9 +86,9 @@ class UserController extends Controller
         return redirect()->route('admin.users')->withFlashSuccess(__('views.admin.users.flash.restored'));
     }
 
-    public function show(User $user): View
+    public function show(User $user, Access $access): View
     {
-        return view('admin.users.show', ['user' => $user]);
+        return view('admin.users.show', ['user' => $user, 'access' => $access->all($user)]);
     }
 
     public function edit(Request $request, User $user): View
@@ -95,7 +97,7 @@ class UserController extends Controller
 
         return view('admin.users.edit', [
             'user' => $user,
-            'roles' => Role::get()->filter(fn (Role $role) => $this->mayHandOut($request->user(), $role)),
+            'roles' => Role::get()->filter(fn (Role $role) => RoleAssignment::mayHandOut($request->user(), $role)),
         ]);
     }
 
@@ -107,25 +109,7 @@ class UserController extends Controller
      */
     private function mayChange(Request $request, ?User $target): void
     {
-        $actor = $request->user();
-
-        if ($target === null || $actor->hasRole('administrator')) {
-            return;
-        }
-
-        abort_if($target->hasRole('administrator'), 403);
-
-        foreach (array_keys(config('permissions.list')) as $permission) {
-            abort_if($target->hasPermission($permission) && ! $actor->hasPermission($permission), 403);
-        }
-    }
-
-    /** Whether the user may give the role to somebody: only roles that grant nothing the user lacks. */
-    private function mayHandOut(User $actor, Role $role): bool
-    {
-        return $actor->hasRole('administrator')
-            || ($role->name !== 'administrator'
-                && collect($role->permissions ?? [])->every(fn (string $permission) => $actor->hasPermission($permission)));
+        abort_if($target !== null && ! RoleAssignment::mayChange($request->user(), $target), 403);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -181,7 +165,7 @@ class UserController extends Controller
         if ($request->has('roles') && ($request->user()->hasRole('administrator') || ! $user->is($request->user()))) {
             $actor = $request->user();
             $requested = Role::whereIn('id', array_filter($request->input('roles', [])))->get()
-                ->filter(fn (Role $role) => $this->mayHandOut($actor, $role));
+                ->filter(fn (Role $role) => RoleAssignment::mayHandOut($actor, $role));
 
             $synced = $user->roles()->sync($requested->modelKeys());
         }

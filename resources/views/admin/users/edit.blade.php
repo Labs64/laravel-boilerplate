@@ -28,13 +28,16 @@
 
                 <fieldset class="form-group border-0">
                     <legend class="form-label">{{ __('views.admin.users.edit.roles') }}</legend>
+                    <p class="form-hint">{{ __('views.admin.users.edit.roles_hint') }}</p>
                     {{-- Always sent, so unchecking every role removes them all. --}}
                     <input type="hidden" name="roles[]" value="">
                     <div class="check-list">
                         @foreach($roles as $role)
-                            <label class="form-check">
+                            <label class="form-check role-check">
                                 <input type="checkbox" name="roles[]" value="{{ $role->id }}" @checked($user->roles->contains($role->id))>
-                                {{ $role->name }}
+                                <span><strong>{{ $role->name }}</strong>
+                                    @if($role->description)<br><small class="muted">{{ $role->description }}</small>@endif
+                                </span>
                             </label>
                         @endforeach
                     </div>

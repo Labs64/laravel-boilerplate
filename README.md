@@ -130,7 +130,7 @@ Open <http://localhost/admin/products> as the administrator: **Products** is in 
 
 Then make it yours:
 
-1. **Add your columns** to the migration, `$fillable` in the model, the factory, and `columns()` and `fields()` in the controller. The [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type, and [`RoleController`](app/Http/Controllers/Admin/RoleController.php) is a complete example.
+1. **Add your columns** to the migration, `$fillable` in the model, the factory, and `columns()` and `fields()` in the controller. The [Gentelella for Laravel docs](https://github.com/ColorlibHQ/gentelella-laravel/tree/main/docs) list every column and field type, and [`AnnouncementController`](app/Http/Controllers/Admin/AnnouncementController.php) is a complete example.
 2. **Let others in.** Administrators see the screen at once. For another role, tick `products.manage` under **Permissions**.
 3. **Check it** with `make check`: code style, static analysis and all tests, yours included.
 

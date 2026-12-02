@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 class Menu
 {
     /**
-     * @return list<array{key: ?string, label: string, items: list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>}>
+     * @return list<array{key: ?string, label: string, items: list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, can: ?string, active: bool}>}>
      */
     public function groups(): array
     {
@@ -42,7 +42,7 @@ class Menu
      * The areas of the application the user may open: the workspace items after
      * the first (home), for the cards of the home page.
      *
-     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>
+     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, can: ?string, active: bool}>
      */
     public function areas(): array
     {
@@ -54,7 +54,7 @@ class Menu
     /**
      * The screens of the admin area the user may open, for the card on Home.
      *
-     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}>
+     * @return list<array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, can: ?string, active: bool}>
      */
     public function administration(): array
     {
@@ -91,7 +91,7 @@ class Menu
 
     /**
      * @param  array<string, mixed>  $item
-     * @return array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, active: bool}|null
+     * @return array{label: string, href: string, icon: string, title: ?string, description: ?string, external: bool, can: ?string, active: bool}|null
      */
     private function resolve(array $item): ?array
     {
@@ -112,6 +112,7 @@ class Menu
             'title' => $item['title'] ?? null,
             'description' => isset($item['description']) ? __($item['description']) : null,
             'external' => $route === null,
+            'can' => $item['can'] ?? null,
             'active' => $route !== null && request()->routeIs($route, ...($item['active'] ?? [])),
         ];
     }

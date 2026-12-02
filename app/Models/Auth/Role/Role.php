@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $id
  * @property string $name
+ * @property string|null $description
  * @property int $weight
  * @property list<string>|null $permissions
  * @property Carbon $created_at
@@ -51,7 +52,7 @@ class Role extends Model
      *
      * @var list<string>
      */
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'description'];
 
     /** @return array<string, string> */
     protected function casts(): array

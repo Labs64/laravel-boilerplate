@@ -29,7 +29,7 @@ return [
         'items' => [
             ['label' => 'views.navigation.home', 'route' => 'home', 'icon' => 'home'],
             ['label' => 'views.navigation.announcements', 'route' => 'announcements', 'icon' => 'megaphone', 'can' => 'announcements.view', 'description' => 'views.navigation.announcements_description'],
-            ['label' => 'views.navigation.example', 'route' => 'member.example', 'icon' => 'star', 'description' => 'views.navigation.example_description'],
+            ['label' => 'views.navigation.example', 'route' => 'member.example', 'icon' => 'star', 'can' => 'members.view', 'description' => 'views.navigation.example_description'],
         ],
     ],
     [

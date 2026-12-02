@@ -5,7 +5,7 @@ description: Add an admin CRUD screen to this Laravel Boilerplate app — model,
 
 # Add a CRUD screen
 
-The engine is `colorlibhq/gentelella-laravel`; `app/Http/Controllers/Admin/RoleController.php`
+The engine is `colorlibhq/gentelella-laravel`; `app/Http/Controllers/Admin/AnnouncementController.php`
 is the worked example. The controller is the whole screen: table, form and validation
 live in `setup()`, and `resources/views/vendor/gentelella/page.blade.php` renders it.
 
@@ -29,7 +29,7 @@ screen it does not fit.
    docker compose exec laravel-env php artisan gentelella:crud Product
    ```
 
-   Then read `RoleController` and follow it: `->model()`, `->route()`, `->entity()`
+   Then read `AnnouncementController` and follow it: `->model()`, `->route()`, `->entity()`
    (two translated words), `->columns()` (mark text `searchable`), `->fields()` with
    `rules` (the closure receives the record on edit, `null` on create) and `->query()`.
    Delete the generated `destroy()` if the default is enough.
@@ -43,7 +43,7 @@ screen it does not fit.
    `config/gentelella.php` already puts these routes behind `web`, `admin` and the
    MariaDB/MySQL table search. Do not add middleware of your own here. The screen
    asks for its own permission, which `ConventionsTest` checks: add `'products.manage' => 'permissions.products.manage'`
-   to `config/permissions.php`, its text to `lang/en.json`, and as in `RoleController`
+   to `config/permissions.php`, its text to `lang/en.json`, and as in `AnnouncementController`
 
    ```php
    public function __construct()

@@ -15,7 +15,7 @@
                 <tr>
                     <th>{{ __('views.admin.permissions.permission') }}</th>
                     @foreach($roles as $role)
-                        <th>{{ $role->name }}</th>
+                        <th><a href="{{ route('admin.roles.edit', $role) }}">{{ $role->name }}</a></th>
                     @endforeach
                 </tr>
                 </thead>
@@ -32,7 +32,11 @@
                 @foreach($sectionPermissions as $permission => $label)
                     <tr>
                         <td class="wrap">
-                            <strong>{{ __($label) }}</strong><br>
+                            <strong>{{ __($label) }}</strong>
+                            @if((config('permissions.entitlements')[$permission] ?? null))
+                                <span class="chip chip-plan" title="{{ __('views.admin.roles.needs_plan_hint') }}">{{ __('views.admin.roles.needs_plan') }}</span>
+                            @endif
+                            <br>
                             <small class="text-muted">{{ $permission }}</small>
                         </td>
                         @foreach($roles as $role)

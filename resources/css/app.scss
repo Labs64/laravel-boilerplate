@@ -437,3 +437,37 @@ table.table th > a { display: flex; align-items: center; margin: -8px -16px; pad
 .form-control-inline { width: auto; height: 32px; }
 .row-actions.row-actions-start { justify-content: flex-start; }
 .card-header-wrap { flex-wrap: wrap; gap: 12px; }
+
+// ── Roles ──
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--bg-surface-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); font-size: var(--fs-small); font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.chip-strong { background: var(--primary-lt); border-color: transparent; color: var(--primary); }
+.chip-plan { background: var(--yellow-lt); border-color: color-mix(in srgb, var(--yellow) 35%, transparent); color: #92400e; margin-inline-start: 6px; vertical-align: 1px; }
+[data-theme='dark'] .chip-plan { color: #fbbf24; }
+.role-list { list-style: none; margin: 0; padding: 0; }
+.role-row { display: flex; justify-content: space-between; gap: 24px; padding: 16px; border-top: 1px solid var(--border-color-light); }
+.role-row:first-child { border-top: 0; }
+.role-main { min-width: 0; }
+.role-main p { margin-top: 2px; max-width: 68ch; }
+.role-name { font-weight: 600; font-size: var(--fs-card); margin-inline-end: 6px; }
+.role-meta { display: grid; gap: 8px; justify-items: end; align-content: start; flex-shrink: 0; }
+.role-meta .num { color: var(--text-muted); font-size: 13px; }
+.role-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: var(--space-4); align-items: start; }
+.role-note { padding: 10px 12px; border-radius: var(--radius); background: var(--primary-lt); }
+.permission-group { border: 0; padding: 0; margin: 20px 0 0; }
+.permission-group legend { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.permission-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border-color-light); cursor: pointer; }
+.permission-row input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); }
+.permission-row code { display: block; font-size: var(--fs-small); color: var(--text-muted); }
+.permission-row.is-locked { cursor: not-allowed; opacity: 0.75; }
+.permission-row small { display: block; }
+.members-add { display: grid; gap: 6px; justify-items: start; margin-bottom: 16px; }
+.members-add textarea { width: 100%; }
+.card-danger { border-color: color-mix(in srgb, var(--red) 30%, var(--border-color)); }
+.role-check { align-items: flex-start; }
+.access-table td { vertical-align: top; }
+@media (max-width: 900px) {
+    .role-layout { grid-template-columns: minmax(0, 1fr); }
+    .role-row { flex-direction: column; gap: 8px; }
+    .role-meta { justify-items: start; }
+}

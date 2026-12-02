@@ -163,6 +163,17 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::middleware('can:roles.manage')->group(function () {
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions');
         Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
+
+        // Roles: what each grants and who has it (a user may have several).
+        Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create');
+        Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+        Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+        Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+        Route::post('roles/{role}/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');
+        Route::post('roles/{role}/members', [RoleController::class, 'addMembers'])->name('roles.members.store');
+        Route::delete('roles/{role}/members/{user}', [RoleController::class, 'removeMember'])->name('roles.members.destroy');
     });
 });
 
@@ -170,7 +181,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
  * CRUD screens of the CRUD engine. config/gentelella.php puts them behind the
  * "admin" middleware group; each controller adds the permission it needs.
  */
-Route::gentelella('admin/roles', RoleController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 Route::gentelella('admin/announcements', AnnouncementController::class, ['except' => ['show', 'reorder', 'saveReorder']]);
 
 Route::get('/', [HomeController::class, 'index']);
@@ -182,13 +192,14 @@ Route::get('terms', LegalController::class)->defaults('page', 'terms')->name('le
 Route::get('privacy', LegalController::class)->defaults('page', 'privacy')->name('legal.privacy');
 
 /*
- * An example of a feature behind a licence: the "protection" middleware names the
- * module and the page that tells the user why they are not let in. Delete it
+ * An example of a feature behind a licence. Two checks, in this order: the role
+ * grants "members.view" (can:), and NetLicensing validates the plan ("protection"
+ * names the module and the page that tells the user why they are not let in). Delete it
  * with LicensedExampleController, resources/views/member, tests/Feature/LicensedExampleTest.php
  * and the "views.example.*" texts (see .claude/skills/add-licensed-feature).
  */
 Route::get('member/example', LicensedExampleController::class)
-    ->middleware('protection:'.config('protection.membership.product_module_number').',protection.membership.failed')
+    ->middleware(['auth', 'can:members.view', 'protection:'.config('protection.membership.product_module_number').',protection.membership.failed'])
     ->name('member.example');
 
 /*

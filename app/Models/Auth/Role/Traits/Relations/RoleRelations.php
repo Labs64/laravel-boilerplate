@@ -3,15 +3,16 @@
 namespace App\Models\Auth\Role\Traits\Relations;
 
 use App\Models\Auth\User\User;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 trait RoleRelations
 {
     /**
-     * Relation with users
+     * The people who have the role.
      *
-     * @return mixed
+     * @return BelongsToMany<User, $this>
      */
-    public function users()
+    public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'users_roles', 'role_id', 'user_id');
     }
