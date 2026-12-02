@@ -187,11 +187,11 @@ Use the `protection` route middleware, or in Blade:
 @endprotection
 ```
 
-Connection settings are the `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own. `php artisan app:doctor` names a wrong or missing NetLicensing setting in plain words (`--licensing` also asks the service whether it knows the key, the product and the module).
+A new installation needs no NetLicensing account: `.env.example` sets `NETLICENSING_DRIVER=fake`, the offline driver described below, which lets everybody in. To ask NetLicensing, set `NETLICENSING_DRIVER=netlicensing`; it is required in production. Connection settings are the other `NETLICENSING_*` values in `.env`. The example file points to a demo product, so replace it with your own. `php artisan app:doctor` names a wrong or missing NetLicensing setting in plain words (`--licensing` also asks the service whether it knows the key, the product and the module).
 
 An example of a feature behind a licence is at `/member/example` (`LicensedExampleController`): copy it, or delete it as the `add-licensed-feature` skill says. The member area (`/membership`) shows the licence, when it ends (with a notice in the last two weeks), a button to check it again, and the plans. Write the plans in `protection.plans` of `config/protection.php`, or leave it empty to read the license templates of the module: that needs an API key whose role may read them. The demo key may not, and the page says so.
 
-To develop the member area without network and without an account, set `NETLICENSING_DRIVER=fake`. The offline driver answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
+The offline driver (`NETLICENSING_DRIVER=fake`) answers from `protection.fake` in `config/protection.php`: `valid`, `invalid`, `expired` or `error` for everybody (`NETLICENSING_FAKE_STATE`) or for single users by e-mail address. It refuses to run in production, and `php artisan app:doctor` fails there while it is set.
 
 On `localhost` the shop has no link back to your application, because NetLicensing doesn't accept local addresses.
 

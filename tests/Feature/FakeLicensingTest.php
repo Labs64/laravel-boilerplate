@@ -163,6 +163,13 @@ class FakeLicensingTest extends TestCase
         app('netlicensing');
     }
 
+    public function test_a_new_installation_runs_without_a_licensing_account(): void
+    {
+        $this->assertMatchesRegularExpression('/^NETLICENSING_DRIVER=fake$/m', file_get_contents(base_path('.env.example')));
+        // Without the setting, as on installations from before, the service is asked.
+        $this->assertStringContainsString("env('NETLICENSING_DRIVER', 'netlicensing')", file_get_contents(config_path('protection.php')));
+    }
+
     public function test_the_answer_per_user_ignores_the_case_of_the_address(): void
     {
         $this->offline('invalid', ['Licensed@Example.com' => 'valid']);
