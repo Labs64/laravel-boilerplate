@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Helpers\Protection\Diagnostics;
+use App\Support\LoopbackHost;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +129,28 @@ class Doctor extends Command
         foreach ($rows as $row) {
             $this->check($row['label'], $row['ok'], $row['hint'], false);
         }
+
+        $this->checkShopReturn();
+    }
+
+    /**
+     * The shop links a local installation back through a name that must point to this
+     * machine. Routers with DNS rebinding protection block such names.
+     */
+    private function checkShopReturn(): void
+    {
+        if (! LoopbackHost::is(parse_url((string) config('app.url'), PHP_URL_HOST))) {
+            return;
+        }
+
+        $name = (string) config('protection.defaults.shop.local_return_host');
+
+        $this->check(
+            'Return from the shop',
+            LoopbackHost::is(gethostbyname($name)),
+            "{$name} does not lead to this machine here, so the shop may not link back. If your browser cannot open http://{$name}, add this line to /etc/hosts on its computer: 127.0.0.1 {$name}",
+            false,
+        );
     }
 
     private function check(string $label, bool $ok, string $hint, bool $fatal = true): void

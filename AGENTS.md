@@ -117,7 +117,7 @@ Commit, push and publish only when asked.
 - `docker-compose.yml` overrides the database and mail hosts from `.env`.
 - Table search of the CRUD engine needs `SupportCrudSearchOnMySql` on MariaDB and MySQL. SQLite tests alone won't catch database differences; CI also runs MariaDB and PostgreSQL.
 - NetLicensing stores its answer in `protection_validations` until its TTL expires. Roles in `protection.except_roles` (administrators) always pass, so they cannot be used to test a refusal.
-- NetLicensing connection errors: `Protection::TROUBLESHOOTING` has the status and credential hints, and `NetLicensing::returnUrl()` explains why local return addresses are left out of shop tokens.
+- NetLicensing connection errors: `Protection::TROUBLESHOOTING` has the status and credential hints, and `NetLicensing::returnUrl()` explains why a local return address goes through `localtest.me` (`NETLICENSING_SHOP_LOCAL_RETURN_HOST`), which `ReturnFromShop` sends on to `APP_URL`. NetLicensing refuses any return address that contains `localhost`, so `dest` is a path.
 - `ReportByEmail` emails every reported exception when `APP_DEBUG_EMAILS` is set. Tests leave it empty; keep it empty locally.
 - The theme gives many elements a `display` value. The `[hidden]` rule in `resources/css/app.scss` keeps `hidden` working.
 - Protected roles (`Role::isProtected()`) can't be renamed or deleted, because code looks them up by name.

@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureApiIsEnabled;
 use App\Http\Middleware\Protection;
 use App\Http\Middleware\ReadOnlyWhileImpersonating;
 use App\Http\Middleware\RequireTwoFactorForAdministrators;
+use App\Http\Middleware\ReturnFromShop;
 use App\Http\Middleware\TokenCan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // DetectLocale comes first, so that messages are in the visitor's language.
-        $middleware->web(append: [DetectLocale::class, EndRefusedSessions::class, AuthenticateSession::class, ReadOnlyWhileImpersonating::class]);
+        $middleware->web(prepend: [ReturnFromShop::class], append: [DetectLocale::class, EndRefusedSessions::class, AuthenticateSession::class, ReadOnlyWhileImpersonating::class]);
 
         $middleware->api(prepend: [EnsureApiIsEnabled::class]);
 

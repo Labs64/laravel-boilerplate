@@ -46,5 +46,7 @@
         <env name="NETLICENSING_PRODUCT_MODULE_NUMBER" value="MODULE-1"/>
         <env name="NETLICENSING_APIKEY" value="test-api-key"/>
         <env name="NETLICENSING_SECURITY_MODE" value="APIKEY"/>
+        <!-- An address, so that app:doctor looks up no name; tests that need a name set one. -->
+        <env name="NETLICENSING_SHOP_LOCAL_RETURN_HOST" value="127.0.0.1"/>
     </php>
 </phpunit>

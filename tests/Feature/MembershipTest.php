@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Protection\ProtectionShopToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
@@ -23,6 +24,21 @@ class MembershipTest extends TestCase
     {
         // The route reads the module number when routes are registered.
         return route('protection.membership');
+    }
+
+    public function test_the_return_from_the_shop_on_a_local_installation_comes_back_to_the_application(): void
+    {
+        config(['app.url' => 'http://localhost:8080', 'protection.defaults.shop.local_return_host' => 'localtest.me']);
+
+        $this->get('http://localtest.me:8080/membership/clear-cache?dest=http%3A%2F%2Flocalhost%3A8080%2Fmembership')
+            ->assertRedirect('http://localhost:8080/membership/clear-cache?dest=http%3A%2F%2Flocalhost%3A8080%2Fmembership');
+    }
+
+    public function test_the_return_host_is_answered_normally_when_the_application_is_public(): void
+    {
+        config(['app.url' => 'https://app.example.com', 'protection.defaults.shop.local_return_host' => 'localtest.me']);
+
+        $this->get('http://localtest.me/login')->assertOk();
     }
 
     public function test_guests_are_sent_to_login(): void
@@ -54,6 +70,27 @@ class MembershipTest extends TestCase
         $this->actingAs($user)->get(route('protection.membership.failed'))
             ->assertOk()
             ->assertSee('https://shop.example.com/token');
+    }
+
+    public function test_the_shop_returns_to_a_path_so_that_the_address_holds_no_host(): void
+    {
+        // NetLicensing refuses a return address with "localhost" anywhere in it, the query included.
+        $returns = [];
+        $licensing = \Mockery::mock(app('netlicensing'));
+        $licensing->shouldReceive('createShopToken')->andReturnUsing(function ($user, $success, $cancel) use (&$returns) {
+            $returns[] = [$success, $cancel];
+
+            return new ProtectionShopToken(['shop_url' => 'https://shop.example.com/token']);
+        });
+        $this->app->instance('netlicensing', $licensing);
+        $user = $this->createUser();
+        $this->cacheValidation($user, false);
+
+        $this->actingAs($user)->get(route('protection.membership.failed', ['dest' => url('/member/example')]))->assertOk();
+
+        $this->assertSame([
+            [route('protection.membership.clear_validation_cache', ['dest' => '/member/example']), url('/')],
+        ], $returns);
     }
 
     public function test_clearing_the_cache_removes_the_validation_and_follows_a_local_destination(): void

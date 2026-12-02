@@ -69,6 +69,25 @@ class DoctorTest extends TestCase
         $this->artisan('app:doctor')->expectsOutputToContain('NETLICENSING_DRIVER=netlicensing')->assertFailed();
     }
 
+    public function test_a_shop_return_name_that_does_not_reach_this_machine_is_a_warning(): void
+    {
+        // An address resolves without asking DNS, as a name blocked by the router would not.
+        config(['app.url' => 'http://localhost', 'protection.defaults.shop.local_return_host' => '192.0.2.1']);
+
+        $this->artisan('app:doctor')
+            ->expectsOutputToContain('127.0.0.1 192.0.2.1')
+            ->assertSuccessful();
+    }
+
+    public function test_the_shop_return_name_is_not_checked_on_a_public_address(): void
+    {
+        config(['app.url' => 'https://app.example.com', 'protection.defaults.shop.local_return_host' => '192.0.2.1']);
+
+        $this->artisan('app:doctor')
+            ->doesntExpectOutputToContain('192.0.2.1')
+            ->assertSuccessful();
+    }
+
     public function test_licensing_is_reported_as_optional_and_not_as_a_failure(): void
     {
         config(['protection.product_number' => null, 'protection.connection.api_key' => null]);

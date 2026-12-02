@@ -77,6 +77,12 @@ return [
             'success_url_title' => env('NETLICENSING_SHOP_SUCCESS_URL_TITLE', 'Return to Laravel Boilerplate'),
             'cancel_url' => env('NETLICENSING_SHOP_CANCEL_URL'),
             'cancel_url_title' => env('NETLICENSING_SHOP_CANCEL_URL_TITLE', 'Cancel and return to Laravel Boilerplate'),
+            /*
+             * NetLicensing refuses return addresses on localhost or an IP address. A local
+             * installation sends this name instead: it points to 127.0.0.1 in public DNS,
+             * and ReturnFromShop sends the visitor on to APP_URL, where their session is.
+             */
+            'local_return_host' => env('NETLICENSING_SHOP_LOCAL_RETURN_HOST', 'localtest.me'),
         ],
     ],
 

@@ -197,16 +197,20 @@ class NetLicensingTest extends TestCase
 
     public static function localAddresses(): array
     {
-        return array_map(fn (string $url) => [$url], [
-            'http://localhost', 'http://localhost:8080/membership', 'http://app.localhost/x',
-            'http://127.0.0.1/membership', 'http://[::1]/membership',
-        ]);
+        return [
+            'localhost' => ['http://localhost', 'http://localtest.me'],
+            'a port, a path and a query' => ['http://localhost:8080/membership/clear-cache?dest=x', 'http://localtest.me:8080/membership/clear-cache?dest=x'],
+            'a subdomain of localhost' => ['http://app.localhost/x', 'http://localtest.me/x'],
+            '127.0.0.1' => ['http://127.0.0.1/membership', 'http://localtest.me/membership'],
+            '::1' => ['https://[::1]/membership', 'https://localtest.me/membership'],
+        ];
     }
 
     #[DataProvider('localAddresses')]
-    public function test_local_return_addresses_are_not_sent_to_netlicensing(string $local): void
+    public function test_local_return_addresses_go_through_a_name_netlicensing_accepts(string $local, string $sentAs): void
     {
-        // NetLicensing answers "403" to a shop link that returns to a local address.
+        // NetLicensing answers "403" to localhost and IP addresses, but accepts a name that points to this machine.
+        config(['protection.defaults.shop.local_return_host' => 'localtest.me']);
         $sent = [];
         $this->acceptTokens($sent);
         $user = $this->createUser();
@@ -214,11 +218,33 @@ class NetLicensingTest extends TestCase
         $token = protection_shop_token($user, $local, $local);
         $again = protection_shop_token($user, $local, $local);
 
-        $this->assertArrayNotHasKey('successURL', $sent[0]);
-        $this->assertArrayNotHasKey('cancelURL', $sent[0]);
-        $this->assertSame('https://shop.example.com/1', $token->shop_url);
+        $this->assertSame($sentAs, $sent[0]['successURL']);
+        $this->assertSame($sentAs, $sent[0]['cancelURL']);
         $this->assertSame($token->shop_url, $again->shop_url);
         $this->assertCount(1, $sent);
+    }
+
+    public function test_another_ip_address_is_left_out(): void
+    {
+        // NetLicensing refuses it, and a name for this machine would lead elsewhere.
+        $sent = [];
+        $this->acceptTokens($sent);
+
+        protection_shop_token($this->createUser(), 'http://192.168.1.10/membership', 'http://192.168.1.10/');
+
+        $this->assertArrayNotHasKey('successURL', $sent[0]);
+        $this->assertArrayNotHasKey('cancelURL', $sent[0]);
+    }
+
+    public function test_public_return_addresses_are_sent_unchanged(): void
+    {
+        $sent = [];
+        $this->acceptTokens($sent);
+
+        protection_shop_token($this->createUser(), 'https://app.example.com/membership', 'https://app.example.com/');
+
+        $this->assertSame('https://app.example.com/membership', $sent[0]['successURL']);
+        $this->assertSame('https://app.example.com/', $sent[0]['cancelURL']);
     }
 
     public function test_the_membership_page_works_when_the_shop_link_is_refused(): void

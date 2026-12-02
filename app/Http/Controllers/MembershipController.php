@@ -23,7 +23,7 @@ class MembershipController extends Controller
 
         if ($user->protectionValidation) {
             $membership['expires'] = $this->expiry($user);
-            $successUrl = route('protection.membership.clear_validation_cache', ['dest' => url()->current()]);
+            $successUrl = route('protection.membership.clear_validation_cache', ['dest' => Str::start($request->path(), '/')]);
             $membership['shopUrl'] = $this->shopUrl($user, $successUrl, url()->current());
             $membership['shopRequested'] = true;
         }
@@ -40,7 +40,7 @@ class MembershipController extends Controller
             return redirect($this->destination($request));
         }
 
-        $successUrl = route('protection.membership.clear_validation_cache', ['dest' => url($this->destination($request))]);
+        $successUrl = route('protection.membership.clear_validation_cache', ['dest' => $this->path($this->destination($request))]);
 
         return view('membership', [
             'valid' => false,
@@ -150,6 +150,15 @@ class MembershipController extends Controller
     /**
      * The "dest" query parameter, limited to pages of this application.
      */
+    /**
+     * A destination as a path. The shop's return address must not name this
+     * host twice: NetLicensing refuses one with "localhost" anywhere in it.
+     */
+    private function path(string $destination): string
+    {
+        return Str::startsWith($destination, url('/')) ? Str::start(Str::after($destination, url('/')), '/') : $destination;
+    }
+
     private function destination(Request $request): string
     {
         $destination = (string) $request->query('dest', '/');

@@ -5,6 +5,7 @@ namespace App\Helpers\Protection;
 use App\Models\Auth\User\User;
 use App\Models\Protection\ProtectionShopToken;
 use App\Models\Protection\ProtectionValidation;
+use App\Support\LoopbackHost;
 use Carbon\Carbon;
 use NetLicensing\Context;
 use NetLicensing\LicenseeService;
@@ -172,18 +173,21 @@ class NetLicensing implements Licensing
     }
 
     /**
-     * The address the shop may link back to. NetLicensing refuses the whole
-     * request ("403") for an address on this machine, so those are left out.
+     * The address the shop links back to. NetLicensing refuses the whole request
+     * ("403") for localhost and IP addresses, so a local address goes through
+     * protection.defaults.shop.local_return_host, which points to this machine.
      */
     private function returnUrl(?string $url): ?string
     {
-        $host = trim(strtolower((string) parse_url((string) $url, PHP_URL_HOST)), '[]');
+        $host = (string) parse_url((string) $url, PHP_URL_HOST);
 
-        $isLocal = $host === 'localhost'
-            || str_ends_with($host, '.localhost')
-            || $host === '::1'
-            || (str_starts_with($host, '127.') && filter_var($host, FILTER_VALIDATE_IP) !== false);
+        if (! $url || ! LoopbackHost::is($host)) {
+            // Another IP address would be refused, and the shop's own return page is better than none.
+            return filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false ? null : $url;
+        }
 
-        return $isLocal ? null : $url;
+        $position = (int) strpos($url, $host);
+
+        return substr_replace($url, (string) config('protection.defaults.shop.local_return_host'), $position, strlen($host));
     }
 }
