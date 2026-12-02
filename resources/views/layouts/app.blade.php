@@ -16,9 +16,8 @@
         <link rel="icon" href="{{ asset('favicon.ico') }}">
         <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#0c1513" media="(prefers-color-scheme: dark)">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Fraunces:opsz,wght@9..144,400..600&display=swap">
+        {{--The interface font, served by this application (resources/fonts)--}}
+        <link rel="preload" href="{{ Vite::asset('resources/fonts/instrument-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         {{--Apply the stored or system colour theme before the page is painted--}}
         <script>

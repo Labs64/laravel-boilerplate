@@ -13,15 +13,15 @@
             <h1 class="auth-title">@yield('title')</h1>
 
             @if (session('status'))
-                <div class="alert alert-success" role="status" style="margin-top: 16px">{{ session('status') }}</div>
+                <div class="alert alert-success mt-4" role="status">{{ session('status') }}</div>
             @endif
 
             @if ($errors->any())
                 {{-- Not escaped: auth.notconfirmed contains a link. Messages come from the language files. --}}
-                <div class="alert alert-error" role="alert" style="margin-top: 16px"><div class="alert-body">{!! $errors->first() !!}</div></div>
+                <div class="alert alert-error mt-4" role="alert"><div class="alert-body">{!! $errors->first() !!}</div></div>
             @endif
 
-            <div style="margin-top: 20px">
+            <div class="mt-5">
                 @yield('content')
             </div>
 

@@ -9,7 +9,7 @@
 
             {{-- A part of a page for members, in Blade: the same check as the route. --}}
             @protection(config('protection.membership.product_module_number'))
-                <p style="margin-top: 12px">{{ __('views.example.members_only') }}</p>
+                <p class="mt-3">{{ __('views.example.members_only') }}</p>
             @endprotection
         </div>
     </section>

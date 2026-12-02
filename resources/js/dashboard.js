@@ -6,18 +6,10 @@ import { CanvasRenderer } from 'echarts/renderers';
 
 echarts.use([LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
 
-const LEVEL_COLORS = {
-    emergency: '#b71c1c',
-    alert: '#d32f2f',
-    critical: '#f44336',
-    error: '#ff5722',
-    warning: '#ff9100',
-    notice: '#4caf50',
-    info: '#1976d2',
-    debug: '#90caf9',
-};
-
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// The colours are CSS variables (resources/css/app.scss), read when a chart is drawn.
+const LEVELS = ['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'];
 
 async function getJson(url) {
     const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -74,13 +66,13 @@ function logActivity(card) {
             grid: { top: 16, right: 12, bottom: 40, left: 8, containLabel: true },
             xAxis: { type: 'category', boundaryGap: false, data: dates, axisLine: { lineStyle: { color: css('--border-color') } } },
             yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: css('--border-color-light') } } },
-            series: Object.entries(LEVEL_COLORS).map(([level, color]) => ({
+            series: LEVELS.map((level) => ({
                 name: names[level],
                 type: 'line',
                 smooth: true,
                 smoothMonotone: 'x',
                 showSymbol: dates.length < 2,
-                color,
+                color: css(`--level-${level}`),
                 areaStyle: { opacity: 0.12 },
                 data: dates.map((date) => data[level]?.[date] ?? 0),
             })),
@@ -89,7 +81,7 @@ function logActivity(card) {
 
     const showLevels = () => {
         const totals = Object.fromEntries(
-            Object.keys(LEVEL_COLORS).map((level) => [level, Object.values(data[level] ?? {}).reduce((a, b) => a + b, 0)]),
+            LEVELS.map((level) => [level, Object.values(data[level] ?? {}).reduce((a, b) => a + b, 0)]),
         );
         const all = Object.values(totals).reduce((a, b) => a + b, 0);
 
@@ -193,7 +185,7 @@ async function registrationUsage(card) {
                     data: rows.map((row) => ({
                         name: row.dataset.label,
                         value: counts[row.dataset.source] ?? 0,
-                        itemStyle: { color: row.dataset.color },
+                        itemStyle: { color: css(`--source-${row.dataset.source}`) },
                     })),
                 },
             ],

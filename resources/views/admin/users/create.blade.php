@@ -13,7 +13,7 @@
 
                 <p class="card-note">{{ __('views.admin.users.create.help') }}</p>
 
-                <div class="row-actions" style="justify-content: flex-start">
+                <div class="row-actions row-actions-start">
                     <button type="submit" class="btn btn-primary">{{ __('views.admin.users.create.save') }}</button>
                     <a class="btn btn-outline" href="{{ route('admin.users') }}">{{ __('views.admin.users.create.cancel') }}</a>
                 </div>

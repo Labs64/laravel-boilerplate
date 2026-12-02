@@ -63,7 +63,7 @@
                 <div class="card-body">
                     @include('partials.membership-status', ['status' => $membership])
                     @if($membership['required'] && $membership['valid'] === false)
-                        <p style="margin-top: 12px"><a class="btn btn-primary" href="{{ route('protection.membership') }}">{{ __('views.home.choose_plan') }}</a></p>
+                        <p class="mt-3"><a class="btn btn-primary" href="{{ route('protection.membership') }}">{{ __('views.home.choose_plan') }}</a></p>
                     @endif
                 </div>
             </section>
@@ -90,7 +90,7 @@
                     <div class="card-header"><h2 class="card-title">{{ __('views.home.administration') }}</h2></div>
                     <div class="card-body">
                         <p class="muted">{{ __('views.home.administration_note') }}</p>
-                        <ul class="item-list" style="margin-top: 8px">
+                        <ul class="item-list mt-2">
                             @foreach($administration as $screen)
                                 <li><a href="{{ $screen['href'] }}"><x-icon :name="$screen['icon']" width="14" height="14" /> {{ $screen['label'] }}</a></li>
                             @endforeach

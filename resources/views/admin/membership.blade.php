@@ -3,7 +3,7 @@
 @section('title', __('views.membership.title'))
 
 @section('content')
-    <div class="card" style="margin-bottom: 16px">
+    <div class="card mb-4">
         <div class="table-responsive">
             <table class="table">
                 <thead>

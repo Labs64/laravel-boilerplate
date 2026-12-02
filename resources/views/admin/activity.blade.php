@@ -6,7 +6,7 @@
     <div class="card">
         <div class="card-header table-tools">
             <form method="GET" class="list-search" role="search">
-                <select class="form-control" name="log" aria-label="{{ __('views.admin.activity.area') }}" style="width: auto">
+                <select class="form-control form-control-inline" name="log" aria-label="{{ __('views.admin.activity.area') }}">
                     <option value="">{{ __('views.admin.activity.all_areas') }}</option>
                     @foreach($logs as $name)
                         <option value="{{ $name }}" @selected($log === $name)>{{ __("views.admin.activity.areas.{$name}") }}</option>

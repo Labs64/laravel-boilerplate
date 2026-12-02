@@ -26,7 +26,7 @@
                 <x-field name="password" type="password" :label="__('views.admin.users.edit.password')" :help="__('views.admin.users.edit.password_help')" autocomplete="new-password" />
                 <x-field name="password_confirmation" type="password" :label="__('views.admin.users.edit.confirm_password')" autocomplete="new-password" />
 
-                <fieldset class="form-group" style="border: 0">
+                <fieldset class="form-group border-0">
                     <legend class="form-label">{{ __('views.admin.users.edit.roles') }}</legend>
                     {{-- Always sent, so unchecking every role removes them all. --}}
                     <input type="hidden" name="roles[]" value="">
@@ -40,7 +40,7 @@
                     </div>
                 </fieldset>
 
-                <div class="row-actions" style="justify-content: flex-start">
+                <div class="row-actions row-actions-start">
                     <button type="submit" class="btn btn-primary">{{ __('views.admin.users.edit.save') }}</button>
                     <a class="btn btn-outline" href="{{ route('admin.users') }}">{{ __('views.admin.users.edit.cancel') }}</a>
                 </div>

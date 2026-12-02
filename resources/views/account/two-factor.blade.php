@@ -9,7 +9,7 @@
                 <li><code>{{ $code }}</code></li>
             @endforeach
         </ul>
-        <div class="row-actions" style="justify-content: flex-start">
+        <div class="row-actions row-actions-start">
             <form method="POST" action="{{ route('two-factor.regenerate-recovery-codes') }}">
                 @csrf
                 <button class="btn btn-outline" type="submit">{{ __('views.account.two_factor.regenerate') }}</button>
@@ -35,7 +35,7 @@
             </div>
             <button class="btn btn-primary" type="submit">{{ __('views.account.two_factor.confirm') }}</button>
         </form>
-        <form method="POST" action="{{ route('two-factor.disable') }}" style="margin-top: 8px">
+        <form class="mt-2" method="POST" action="{{ route('two-factor.disable') }}">
             @csrf
             @method('DELETE')
             <button class="btn btn-ghost" type="submit">{{ __('views.account.two_factor.cancel') }}</button>

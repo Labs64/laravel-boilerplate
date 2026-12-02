@@ -14,11 +14,11 @@
                 @include('partials.membership-status', ['status' => $status, 'shopUrl' => $shopUrl, 'shop' => true])
 
                 @if($status['required'])
-                    <form method="POST" action="{{ route('protection.membership.check') }}" style="margin-top: 12px">
+                    <form class="mt-3" method="POST" action="{{ route('protection.membership.check') }}">
                         @csrf
                         <button class="btn btn-outline" type="submit">{{ __('views.membership.page.check') }}</button>
                     </form>
-                    <p class="muted" style="margin-top: 12px; font-size: 12px">{{ __('views.membership.page.how') }}</p>
+                    <p class="muted mt-3 text-small">{{ __('views.membership.page.how') }}</p>
                 @endif
             </div>
         </section>

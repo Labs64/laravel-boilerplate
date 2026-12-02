@@ -7,7 +7,7 @@
         @csrf
         @method('PUT')
         <div class="card-header">
-            <p class="card-note" style="padding: 0">{{ __('views.admin.permissions.intro') }}</p>
+            <p class="card-note p-0">{{ __('views.admin.permissions.intro') }}</p>
         </div>
         <div class="table-responsive">
             <table class="table">

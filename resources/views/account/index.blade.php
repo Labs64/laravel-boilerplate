@@ -41,7 +41,7 @@
         <div class="card public-panel" id="account-membership">
             <h3>{{ __('views.membership.title') }}</h3>
             @include('partials.membership-status', ['status' => $membership, 'shopUrl' => $shopUrl, 'shop' => ! session('impersonator_id')])
-            <p style="margin-top: 10px"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
+            <p class="mt-2"><a href="{{ route('protection.membership') }}">{{ __('views.account.membership.plans') }}</a></p>
         </div>
         </section>
 

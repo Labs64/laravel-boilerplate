@@ -1,5 +1,6 @@
 // Gentelella 4 design system, followed by the few additions this application needs.
 @use 'gentelella/scss/v4/main.scss';
+@use 'fonts';
 
 // ── Identity: ink-green and warm paper around the Labs64 teal ──
 // Instrument Sans carries the interface; Fraunces gives page titles a voice of their own.
@@ -32,6 +33,20 @@
 
     --shadow-card: 0 0 0 1px var(--border-translucent), 0 1px 2px rgba(23, 33, 30, 0.04), 0 4px 12px -6px rgba(23, 33, 30, 0.08);
 
+    // Chart colours: log levels from severe to quiet, and the ways accounts sign up.
+    --level-emergency: #b71c1c;
+    --level-alert: #d32f2f;
+    --level-critical: #f44336;
+    --level-error: #ff5722;
+    --level-warning: #ff9100;
+    --level-notice: #4caf50;
+    --level-info: #1976d2;
+    --level-debug: #90caf9;
+    --source-registration_form: var(--primary);
+    --source-google: #d63939;
+    --source-facebook: #066fd1;
+    --source-twitter: #4299e1;
+
     // A 1.25 scale from 14px body text.
     --fs-small: 12px;
     --fs-body: 14px;
@@ -55,8 +70,18 @@
     --sidebar-bg: #09110f;
     --shadow-card: 0 0 0 1px var(--border-translucent), 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 
+    // The light teal needs dark text, wherever it is a background.
     .btn-primary,
-    .page-link.active { color: #08201b; }
+    .page-link.active,
+    .skip-link,
+    .brand-icon { color: #08201b; }
+    .status-yellow { color: #fbbf24; }
+    .topbar { background: color-mix(in srgb, var(--bg-surface) 85%, transparent); }
+}
+
+:root .topbar { background: color-mix(in srgb, var(--bg-surface) 85%, transparent); }
+
+[data-theme='dark'] {
 }
 
 // The theme gives alerts and other blocks a display value, which would override "hidden".
@@ -384,3 +409,31 @@ body { font-size: var(--fs-body); }
 
 .row.col-8-4 { align-items: start; }
 ::placeholder { color: var(--text-muted); opacity: 0.85; }
+
+// A sortable column header is tappable across its whole cell, 44px tall on touch screens.
+table.table th > a { display: flex; align-items: center; margin: -8px -16px; padding: 8px 16px; min-height: 32px; text-decoration: none; }
+@media (pointer: coarse) {
+    table.table th > a { min-height: 44px; }
+}
+
+// ── Chart colours on the page: level bars and source swatches ──
+@each $level in emergency, alert, critical, error, warning, notice, info, debug {
+    [data-level='#{$level}'] .bar { background: var(--level-#{$level}); }
+}
+@each $source in registration_form, google, facebook, twitter {
+    [data-source='#{$source}'] .swatch { background: var(--source-#{$source}); }
+}
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 8px; vertical-align: -1px; }
+
+// ── Small utilities, in place of inline styles ──
+.mt-2 { margin-top: var(--space-2); }
+.mt-3 { margin-top: var(--space-3); }
+.mt-4 { margin-top: var(--space-4); }
+.mt-5 { margin-top: 20px; }
+.mb-4 { margin-bottom: var(--space-4); }
+.p-0 { padding: 0; }
+.border-0 { border: 0; }
+.text-small { font-size: var(--fs-small); }
+.form-control-inline { width: auto; height: 32px; }
+.row-actions.row-actions-start { justify-content: flex-start; }
+.card-header-wrap { flex-wrap: wrap; gap: 12px; }
