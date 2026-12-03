@@ -7,6 +7,7 @@ use App\Models\Auth\User\User;
 use App\Models\CustomPermission;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Tests\Concerns\CreatesUsers;
 use Tests\TestCase;
@@ -80,5 +81,19 @@ class CustomPermissionsTest extends TestCase
         $this->get('/admin/log-viewer')->assertForbidden();
         $this->actingAs($member)->get('/admin')->assertForbidden();
         $this->get(route('announcements'))->assertOk();
+    }
+
+    public function test_the_application_boots_without_a_database(): void
+    {
+        config(['database.connections.missing' => ['driver' => 'sqlite', 'database' => '/nonexistent/database.sqlite']]);
+        $default = config('database.default');
+        config(['database.default' => 'missing']);
+        Cache::forget('custom-permissions');
+
+        CustomPermission::merge();
+
+        config(['database.default' => $default]);
+
+        $this->assertFalse(Cache::has('custom-permissions'));
     }
 }

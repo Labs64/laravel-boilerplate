@@ -6,9 +6,12 @@ use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\SQLiteDatabaseDoesNotExistException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use PDOException;
 
 /**
  * A permission an administrator added on the Permissions screen. It joins the
@@ -64,9 +67,14 @@ class CustomPermission extends Model
      */
     public static function merge(): void
     {
-        $stored = Cache::rememberForever(self::CACHE_KEY, fn () => Schema::hasTable('custom_permissions')
-            ? self::query()->orderBy('key')->get(['key', 'label', 'group', 'level', 'area', 'sensitive'])->toArray()
-            : []);
+        try {
+            $stored = Cache::rememberForever(self::CACHE_KEY, fn () => Schema::hasTable('custom_permissions')
+                ? self::query()->orderBy('key')->get(['key', 'label', 'group', 'level', 'area', 'sensitive'])->toArray()
+                : []);
+        } catch (QueryException|PDOException|SQLiteDatabaseDoesNotExistException) {
+            // No database yet (composer install, package:discover, a build step): nothing to merge.
+            return;
+        }
 
         if ($stored === []) {
             return;
