@@ -14,6 +14,7 @@ Docker is the supported environment. Run PHP, Composer and Node commands in the 
 | Run one test | `docker compose exec laravel-env php artisan test --filter=RolesTest` |
 | All tests | `make test` |
 | Code style, static analysis, tests | `make check` |
+| Before pushing: the CI jobs `make check` skips (install without a database, tests without your `.env` or build, the generated CRUD screen), on a clean copy | `make ci` (`scripts/ci-local.sh`) |
 | Fix code style | `docker compose exec laravel-env composer lint` |
 | Build assets | `docker compose exec laravel-env npm run build` |
 | Browser test of the running app (on the host, needs Node.js and Chrome) | `npm run smoke` |
@@ -92,7 +93,7 @@ Tests marked (tested) fail when the rule is broken. The others are on you.
 1. Read the code involved and its tests before changing anything.
 2. For a fix or a behaviour change, write the test first and see it fail for the expected reason.
 3. Make the smallest change that solves the problem. Don't refactor unrelated code.
-4. Run `make check`. For changes to pages, scripts or styles, also build the assets and run `npm run smoke`.
+4. Run `make check`, and `make ci` before pushing. For changes to pages, scripts or styles, also build the assets and run `npm run smoke`.
 5. Report what you ran and what you could not verify.
 
 Commit, push and publish only when asked.
@@ -108,6 +109,9 @@ Commit, push and publish only when asked.
 
 ## Pitfalls
 
+- Code that runs at boot (service providers, `CustomPermission::merge()`) must work without a database: Composer runs `package:discover` on install, before one exists, and CI installs that way. Catch the connection error and carry on with the configured defaults.
+- Tests must not depend on your machine: your `.env`, the Docker database and mail hosts, or a built `public/build`. CI has none of them; `make ci` runs without them. Settings tests need go in `phpunit.xml` or the test itself.
+- A test that lists every permission, menu entry or route breaks when `app:make-feature` adds one (the CI generator job). Assert what the test is about, not the whole list.
 - Fortify's own routes are switched off (`Fortify::ignoreRoutes()`): the ones we use are declared in `routes/web.php` with our addresses, and a Fortify feature you add needs its routes declared there too. Sign-in is processed by Fortify's pipeline; `Fortify::authenticateUsing()` in `FortifyServiceProvider` applies `signInRefusal()`.
 - Passkeys belong to the host of `APP_URL` and work only on HTTPS (or `localhost`). Set `PASSKEYS_RELYING_PARTY_ID` to share them across subdomains.
 

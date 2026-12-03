@@ -9,7 +9,7 @@ RUN := $(COMPOSE) exec laravel-env
 INSTALLED := test -f vendor/autoload.php && test -f public/build/manifest.json \
 	&& grep -q "^APP_KEY=." .env && php artisan migrate:status >/dev/null 2>&1
 
-.PHONY: help start up setup down clean shell test check dev logs
+.PHONY: help start up setup down clean shell test check ci dev logs
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -42,6 +42,9 @@ test: ## Run the tests
 
 check: ## Code style, static analysis and tests
 	$(RUN) composer check
+
+ci: ## Before pushing: the CI jobs "check" skips, on a clean copy (no .env, database or build)
+	$(RUN) sh scripts/ci-local.sh
 
 dev: ## Start the Vite dev server with hot reload
 	$(RUN) npm run dev

@@ -153,6 +153,7 @@ One limit of the table package: CSV exports don't neutralize spreadsheet formula
 | `make dev` | `npm run dev` | Reload the browser as you edit |
 | `make test` | `composer test` | Run the tests |
 | `make check` | `composer check` | Code style, static analysis and tests |
+| `make ci` | `sh scripts/ci-local.sh` | Before pushing: the CI jobs `make check` skips, on a clean copy |
 | | `composer lint` | Fix code style |
 | | `npm run build` | Build assets for production |
 
