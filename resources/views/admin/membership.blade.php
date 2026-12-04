@@ -75,7 +75,7 @@
                 @if($mode !== 'own')
                     <h3 class="connection-next">{{ __('views.membership.connection.next') }}</h3>
                     <ol class="steps-list">
-                        <li>{{ __('views.membership.connection.step_1') }}</li>
+                        <li>{{ __('views.membership.connection.step_1') }} <a href="https://l64.cc/nlaff/VXZPYHCTC" target="_blank" rel="noopener">netlicensing.io<span class="visually-hidden"> {{ __('views.common.opens_new_tab') }}</span></a>.</li>
                         <li>{{ __('views.membership.connection.step_2') }}</li>
                         <li>{{ __('views.membership.connection.step_3') }}</li>
                         <li>

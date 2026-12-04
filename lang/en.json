@@ -911,7 +911,7 @@
   "views.membership.connection.demo": "Plans are checked against LB-DEMO, a demo product shared by everyone who tried earlier versions of this starter. It may stop answering at any time, and nobody can buy a real plan in it.",
   "views.membership.connection.own": "Plans are checked live against your NetLicensing product. Users buy and extend them in the NetLicensing Shop.",
   "views.membership.connection.next": "Connect your own product",
-  "views.membership.connection.step_1": "Create a free account at netlicensing.io.",
+  "views.membership.connection.step_1": "Create a free account at",
   "views.membership.connection.step_2": "Add a product, a module with the Subscription licensing model, and a license template for each plan.",
   "views.membership.connection.step_3": "Create an API key with the Licensee role (Admin to also list plans).",
   "views.membership.connection.step_4": "Put them in .env:",
