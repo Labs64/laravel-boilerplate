@@ -588,6 +588,10 @@ body { font-size: var(--fs-body); }
 .attention-card { margin-bottom: var(--space-4, 16px); }
 .attention-card .todo-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 [data-theme='dark'] .alert-warning { color: #fcd34d; }
+// The theme's blue is too faint on its own tint; links take the text colour, underlined.
+.alert-info { color: #0a4f94; }
+.alert-info a { color: inherit; text-decoration: underline; }
+[data-theme='dark'] .alert-info { color: #93c5fd; }
 .todo-list { list-style: none; display: grid; gap: 6px; }
 .todo-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg-muted, rgba(0, 0, 0, 0.03)); color: var(--text); text-decoration: none; transition: background 0.15s; }
 .todo-item:hover { background: var(--primary-lt); }
