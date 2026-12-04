@@ -16,7 +16,7 @@
                 <button type="submit" class="btn btn-outline">{{ __('views.table.search') }}</button>
             </form>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
             <table class="table">
                 <thead>
                 <tr>
@@ -40,7 +40,7 @@
                             ->when($properties['roles_removed'] ?? false, fn ($list) => $list->push(__('views.admin.activity.roles_removed', ['roles' => implode(', ', $properties['roles_removed'])])));
                     @endphp
                     <tr>
-                        <td>{{ $activity->created_at }}</td>
+                        <td class="cell-date"><time datetime="{{ $activity->created_at?->toIso8601String() }}" title="{{ $activity->created_at?->isoFormat('LLL') }}">{{ $activity->created_at?->diffForHumans() }}</time></td>
                         <td>{{ $activity->causer?->name ?? $properties['causer_label'] ?? __('views.admin.activity.system') }}</td>
                         <td>{{ __('views.admin.activity.events.'.$activity->description) }}</td>
                         <td>{{ $properties['subject_label'] ?? '' }}</td>

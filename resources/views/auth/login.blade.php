@@ -1,6 +1,7 @@
 @extends('auth.layouts.auth')
 
 @section('title', __('views.auth.login.header'))
+@section('subtitle', __('views.auth.login.subtitle'))
 
 @push('head')
     @vite('resources/js/passkeys.js')
@@ -31,7 +32,8 @@
 
     {{-- Shown by resources/js/passkeys.js when the browser supports passkeys. --}}
     <div class="auth-passkey" hidden>
-        <button type="button" class="btn btn-outline btn-block" data-passkey-login data-error="{{ __('views.auth.login.passkey_error') }}">{{ __('views.auth.login.passkey') }}</button>
+        <div class="auth-divider">{{ __('views.auth.login.or') }}</div>
+        <button type="button" class="btn btn-outline btn-block" data-passkey-login data-error="{{ __('views.auth.login.passkey_error') }}"><x-icon name="key" /> {{ __('views.auth.login.passkey') }}</button>
         <div class="form-error" role="alert" data-passkey-error hidden></div>
     </div>
 
@@ -54,7 +56,7 @@
 
     @if(config('app.show_sample_users'))
         <div class="sample-users">
-            <p class="sample-users-title">{{ __('views.welcome.sample_users') }}</p>
+            <p class="sample-users-title"><span class="chip">{{ __('views.welcome.sample_badge') }}</span> {{ __('views.welcome.sample_users') }}</p>
             @foreach(config('app.sample_users') as $sample)
                 <button type="button" class="sample-user" data-sample-email="{{ $sample['email'] }}" data-sample-password="{{ $sample['password'] }}" data-copied="{{ __('views.welcome.sample_copied') }}">
                     <span>{{ __($sample['label']) }}</span>

@@ -22,6 +22,16 @@ export async function translateTables(labels) {
             processing: labels.processing,
         });
 
+        // The column of row buttons has no title: name it for screen readers.
+        for (const th of table.querySelectorAll('thead th')) {
+            if (!th.textContent.trim() && labels.actions) {
+                const name = document.createElement('span');
+                name.className = 'visually-hidden';
+                name.textContent = labels.actions;
+                th.append(name);
+            }
+        }
+
         const search = table.closest('.dt-container')?.querySelector('.dt-search input');
 
         search?.setAttribute('placeholder', labels.search);

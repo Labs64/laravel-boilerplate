@@ -54,20 +54,6 @@ if (! function_exists('protection_context')) {
     }
 }
 
-if (! function_exists('protection_context_basic_auth')) {
-    function protection_context_basic_auth(): Context
-    {
-        return app('netlicensing')->context(Context::BASIC_AUTHENTICATION);
-    }
-}
-
-if (! function_exists('protection_context_api_key')) {
-    function protection_context_api_key(): Context
-    {
-        return app('netlicensing')->context(Context::APIKEY_IDENTIFICATION);
-    }
-}
-
 if (! function_exists('protection_shop_token')) {
     function protection_shop_token(User $user, ?string $successUrl = null, ?string $cancelUrl = null, ?string $successUrlTitle = null, ?string $cancelUrlTitle = null): ProtectionShopToken
     {

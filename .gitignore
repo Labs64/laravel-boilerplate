@@ -55,3 +55,4 @@ docker-compose.override.yml
 .superpowers/
 graphify-out/
 .impeccable/
+docs/superpowers/

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auth\User\User;
+use App\Support\Access;
 use App\Support\Membership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,11 +31,19 @@ class MembershipController extends Controller
         $user = $request->user();
         $destination = $this->destination($request);
 
-        if ($this->membership->status($user)['valid']) {
+        // Back only when the check that refused now passes: the module (and feature)
+        // it names, or else the membership. Anything else would send the user round in circles.
+        $module = $request->string('product_module_number')->toString();
+        $feature = $request->string('feature')->toString() ?: null;
+        $passes = $module !== '' || $feature !== null
+            ? $module !== '' && $user->hasAccess($module, $feature)
+            : (bool) $this->membership->status($user)['valid'];
+
+        if ($passes) {
             return redirect($destination);
         }
 
-        return $this->page($user, $this->path($destination), denied: true);
+        return $this->page($user, $this->path($destination), denied: true, feature: $feature);
     }
 
     /** Asks NetLicensing again, even while the stored answer is still current. */
@@ -69,7 +78,7 @@ class MembershipController extends Controller
         return redirect($this->destination($request));
     }
 
-    private function page(User $user, string $returnPath, bool $denied): View
+    private function page(User $user, string $returnPath, bool $denied, ?string $feature = null): View
     {
         $status = $this->membership->status($user);
         $plans = $this->membership->plans();
@@ -82,6 +91,8 @@ class MembershipController extends Controller
         return view('membership', $plans + [
             'status' => $status,
             'denied' => $denied,
+            'deniedFeature' => $feature !== null ? Access::featureLabel($feature) : null,
+            'deniedFeatureKey' => $feature,
             // A shop token is made in the user's name, so an administrator signed in as them gets none.
             'shopUrl' => $status['required'] && ! session('impersonator_id') ? $this->membership->shopUrl($user, $returnPath) : null,
         ]);

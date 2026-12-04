@@ -63,4 +63,22 @@ class AnnouncementScreenTest extends TestCase
             ->post('/admin/announcements', ['title' => '', 'body' => ''])
             ->assertSessionHasErrors(['title', 'body']);
     }
+
+    public function test_readers_see_the_newest_first_with_recent_ones_marked_new(): void
+    {
+        Announcement::create(['title' => 'Old news', 'body' => 'Long ago.'])->forceFill(['created_at' => now()->subDays(30)])->save();
+        Announcement::create(['title' => 'Fresh news', 'body' => 'Today.']);
+
+        $page = $this->actingAs($this->createAdmin())->get(route('announcements'))->assertOk();
+
+        $page->assertSeeInOrder(['Fresh news', __('views.announcements.new'), 'Old news']);
+        $this->assertSame(1, substr_count($page->getContent(), 'class="badge-new"'));
+    }
+
+    public function test_an_empty_list_invites_managers_to_write_the_first(): void
+    {
+        $this->actingAs($this->createAdmin())->get(route('announcements'))
+            ->assertSee(__('views.announcements.write_first'))
+            ->assertSee(route('admin.announcements.create'), false);
+    }
 }

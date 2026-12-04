@@ -28,6 +28,23 @@ The worked example is `app/Http/Controllers/LicensedExampleController.php`, its 
    Use the module number of the feature if it has its own: put it in `config/protection.php`
    (read from `.env` there, see the `add-setting` skill).
 
+   **One feature of a Pricing Table plan** — a third argument names the feature (the SKU
+   number in NetLicensing), and `hasAccess()` takes it too:
+
+   ```php
+   ->middleware('protection:'.config('protection.pricing.product_module_number').',protection.membership.failed,REPORTS')
+   ```
+
+   ```php
+   $user->hasAccess(config('protection.pricing.product_module_number'), 'REPORTS');
+   protection_validate($user)->quota(config('protection.pricing.product_module_number'), 'PROJECTS'); // -1: unlimited
+   ```
+
+   For a permission, the entitlement in `config/permissions.php` is
+   `['protection.pricing.product_module_number', 'REPORTS']`. In test mode the features
+   come from `fake.features` in `config/protection.php`. The developer's setup is in the
+   wiki: https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup
+
 2. **A part of a page** — in Blade, the same check:
 
    ```blade

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Mockery;
+use NetLicensing\Context;
 use NetLicensing\NetLicensingCurl;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
@@ -134,6 +135,23 @@ class NetLicensingTest extends TestCase
         $this->assertFalse($user->hasAccess('OTHER-MODULE'));
     }
 
+    public function test_feature_answers_are_converted_like_the_module(): void
+    {
+        $user = $this->createUser();
+        $module = $this->item(['productModuleNumber' => 'PT-1', 'valid' => 'true', 'pricingPlanName' => 'Pro']);
+        $module->list = [
+            (object) ['name' => 'REPORTS', 'property' => [(object) ['name' => 'valid', 'value' => 'true'], (object) ['name' => 'type', 'value' => 'FEATURE']]],
+            (object) ['name' => 'EXPORT', 'property' => [(object) ['name' => 'valid', 'value' => 'false'], (object) ['name' => 'type', 'value' => 'FEATURE']]],
+        ];
+        $this->respond(200, (object) ['ttl' => now()->addHour()->toIso8601String(), 'items' => (object) ['item' => [$module]]]);
+
+        $validation = app('netlicensing')->validate($user);
+
+        $this->assertTrue($validation->hasFeature('PT-1', 'REPORTS'));
+        $this->assertFalse($validation->hasFeature('PT-1', 'EXPORT'));
+        $this->assertFalse($user->fresh()->protectionValidation->getValidationResult('PT-1')['EXPORT'][0]['valid']);
+    }
+
     public function test_an_invalid_license_gives_no_access(): void
     {
         $user = $this->createUser();
@@ -152,7 +170,7 @@ class NetLicensingTest extends TestCase
 
         $this->withoutExceptionHandling();
         $this->expectException(RestException::class);
-        $this->expectExceptionMessage('NetLicensing-Connection-Error');
+        $this->expectExceptionMessage('NetLicensing-Setup#12-troubleshooting');
 
         $this->actingAs($this->createUser())->get(route('member.example'));
     }
@@ -172,12 +190,14 @@ class NetLicensingTest extends TestCase
         $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
-    public function test_access_is_blocked_when_the_security_mode_is_unknown(): void
+    public function test_the_connection_always_uses_the_api_key(): void
     {
-        config(['protection.connection.security_mode' => 'APIKYE']);
-        $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 0]);
+        config(['protection.connection.api_key' => 'the-key']);
 
-        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
+        $context = app('netlicensing')->context();
+
+        $this->assertSame(Context::APIKEY_IDENTIFICATION, $context->getSecurityMode());
+        $this->assertSame('the-key', $context->getApiKey());
     }
 
     /** Answers token requests like NetLicensing does, and records what was sent. */

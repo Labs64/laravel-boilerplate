@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Announcement;
 use ColorlibHQ\Gentelella\Crud\ResourceController;
+use Illuminate\Support\Str;
 
 /**
  * Announcements, built on the CRUD engine: this class is the whole screen.
@@ -26,11 +27,12 @@ class AnnouncementController extends ResourceController
             ->entity(__('views.admin.announcements.singular'), __('views.admin.announcements.plural'))
             ->columns([
                 ['name' => 'title', 'label' => __('views.admin.announcements.name'), 'searchable' => true, 'strong' => true],
+                ['name' => 'excerpt', 'type' => 'closure', 'label' => __('views.admin.announcements.body'), 'orderable' => false, 'value' => fn (Announcement $announcement) => Str::limit($announcement->body, 60)],
                 ['name' => 'created_at', 'label' => __('views.admin.announcements.published'), 'type' => 'datetime'],
             ])
             ->fields([
-                ['name' => 'title', 'label' => __('views.admin.announcements.name'), 'rules' => ['required', 'string', 'max:191']],
-                ['name' => 'body', 'label' => __('views.admin.announcements.body'), 'type' => 'textarea', 'rules' => ['required', 'string', 'max:5000']],
+                ['name' => 'title', 'label' => __('views.admin.announcements.name'), 'rules' => ['required', 'string', 'max:191'], 'hint' => __('views.admin.announcements.title_hint')],
+                ['name' => 'body', 'label' => __('views.admin.announcements.body'), 'type' => 'textarea', 'rows' => 10, 'rules' => ['required', 'string', 'max:5000'], 'hint' => __('views.admin.announcements.body_hint')],
             ]);
     }
 }

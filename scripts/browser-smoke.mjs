@@ -232,9 +232,9 @@ await check('a beacon opens a tip about what needs the user', async () => {
 
 await check('command palette finds a page and opens it', async () => {
     await page.keyboard.press('Control+k');
-    await page.locator('.cmdk-input').fill('restore');
+    await page.locator('.cmdk-input').fill('permissions');
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/admin/users/restore');
+    await page.waitForURL('**/admin/permissions');
 });
 
 await check('command palette does not run script links', async () => {
@@ -403,6 +403,7 @@ await check('the account page has a tour', async () => {
 await check('deleting the account asks first', async () => {
     await visit('/account');
     // A wrong password, so nothing is deleted even if no question is asked.
+    await page.click('#delete-fold > summary');
     await page.fill('#delete_password', 'not-the-password');
     await page.click('form[data-confirm] button[type="submit"]');
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();

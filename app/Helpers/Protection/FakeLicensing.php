@@ -49,7 +49,38 @@ class FakeLicensing extends NetLicensing
             'expires' => $expires,
         ], fn ($value) => $value !== null), array_values($modules));
 
+        $pricing = config('protection.pricing.product_module_number');
+        if (filled($pricing) && ! in_array($pricing, $modules, true)) {
+            $validations[] = $this->pricingValidation($pricing, $state === 'valid', $expires);
+        }
+
         return [$validations, Carbon::now()->addMinutes((int) config('protection.fake.ttl', 5))];
+    }
+
+    /**
+     * A Pricing Table answer in NetLicensing's shape: one list per feature, named
+     * after it. A whole number in fake.features is a quota; anything else is a feature,
+     * included when it reads as true (true, "true", "1", "yes").
+     *
+     * @return array<string, mixed>
+     */
+    private function pricingValidation(string $module, bool $valid, ?string $expires): array
+    {
+        $validation = array_filter([
+            'productModuleNumber' => $module,
+            'valid' => $valid,
+            'expires' => $expires,
+            'licensingModel' => 'PricingTable',
+            'pricingPlanName' => 'Sample plan',
+        ], fn ($value) => $value !== null);
+
+        foreach ((array) config('protection.fake.features') as $feature => $value) {
+            $validation[$feature] = [is_int($value)
+                ? ['valid' => true, 'type' => 'QUOTA', 'quota' => (string) $value]
+                : ['valid' => filter_var($value, FILTER_VALIDATE_BOOLEAN), 'type' => 'FEATURE']];
+        }
+
+        return $validation;
     }
 
     public function plans(): array

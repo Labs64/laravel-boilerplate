@@ -98,4 +98,80 @@ class ProtectionValidation extends Model
             ->where('productModuleNumber', $productModuleNumber)
             ->first();
     }
+
+    /**
+     * Whether the plan of a Pricing Table module includes a feature: the module is
+     * valid and NetLicensing answers the feature (an SKU of the plan) as valid.
+     */
+    public function hasFeature(?string $productModuleNumber, string $feature): bool
+    {
+        $item = $this->featureAnswer($productModuleNumber, $feature);
+
+        return $item !== null && ($item['valid'] ?? false) === true;
+    }
+
+    /** The quota of a feature: a number, -1 for unlimited, null when the plan has none or it is not valid. */
+    public function quota(?string $productModuleNumber, string $feature): ?int
+    {
+        $item = $this->featureAnswer($productModuleNumber, $feature);
+
+        if ($item === null || ($item['valid'] ?? false) !== true || ! is_numeric($item['quota'] ?? null)) {
+            return null;
+        }
+
+        return (int) $item['quota'];
+    }
+
+    /** The name of the user's plan in a Pricing Table module. */
+    public function planName(?string $productModuleNumber): ?string
+    {
+        $name = $this->getValidationResult($productModuleNumber)['pricingPlanName'] ?? null;
+
+        return is_string($name) && $name !== '' ? $name : null;
+    }
+
+    /**
+     * Every feature of the user's plan: on or off, or the quota for a quantity.
+     * Empty when the module is not valid.
+     *
+     * @return array<string, bool|int>
+     */
+    public function features(?string $productModuleNumber): array
+    {
+        if (! $this->isValid($productModuleNumber)) {
+            return [];
+        }
+
+        $features = [];
+        foreach ($this->getValidationResult($productModuleNumber) ?? [] as $name => $value) {
+            if (self::isFeatureList($value)) {
+                $features[$name] = $value[0]['type'] === 'QUOTA'
+                    ? ($this->quota($productModuleNumber, $name) ?? 0)
+                    : ($value[0]['valid'] ?? false) === true;
+            }
+        }
+
+        return $features;
+    }
+
+    /**
+     * A feature of a Pricing Table answer: NetLicensing sends each as a list
+     * named after it, whose item has a type (FEATURE or QUOTA).
+     */
+    public static function isFeatureList(mixed $value): bool
+    {
+        return is_array($value) && isset($value[0]) && is_array($value[0]) && isset($value[0]['type']);
+    }
+
+    /** @return array<string, mixed>|null the answer for a feature, only while the module is valid */
+    private function featureAnswer(?string $productModuleNumber, string $feature): ?array
+    {
+        if (! $this->isValid($productModuleNumber)) {
+            return null;
+        }
+
+        $value = $this->getValidationResult($productModuleNumber)[$feature] ?? null;
+
+        return self::isFeatureList($value) ? $value[0] : null;
+    }
 }

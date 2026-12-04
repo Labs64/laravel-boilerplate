@@ -62,7 +62,7 @@ class TourTest extends TestCase
         preg_match('/data-beacons="([^"]*)"/', $this->get('/home')->assertOk()->getContent(), $found);
         $beacons = json_decode(html_entity_decode($found[1]), true);
 
-        $this->assertSame(['#home-security'], array_column($beacons, 'element'));
+        $this->assertSame(['#home-setup'], array_column($beacons, 'element'));
     }
 
     public function test_each_page_has_its_own_steps(): void

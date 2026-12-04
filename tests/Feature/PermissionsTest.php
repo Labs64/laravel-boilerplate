@@ -75,7 +75,7 @@ class PermissionsTest extends TestCase
     public function test_each_screen_needs_its_permission(): void
     {
         $screens = [
-            'users.manage' => ['/admin/users', '/admin/users/create', '/admin/users/restore'],
+            'users.manage' => ['/admin/users', '/admin/users/create', '/admin/users?deleted=1'],
             'roles.manage' => ['/admin/roles', '/admin/permissions', '/admin/permissions/compare', '/admin/permissions/review', '/admin/permissions/export'],
             'membership.manage' => ['/admin/membership'],
         ];

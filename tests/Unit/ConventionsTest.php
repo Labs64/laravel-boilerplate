@@ -131,4 +131,15 @@ class ConventionsTest extends TestCase
 
         $this->assertSame(self::RAW_OUTPUT, $found);
     }
+
+    public function test_env_example_ships_no_licensing_credentials(): void
+    {
+        $env = (string) file_get_contents(dirname(__DIR__, 2).'/.env.example');
+
+        foreach (['NETLICENSING_APIKEY', 'NETLICENSING_PRODUCT_NUMBER', 'NETLICENSING_PRODUCT_MODULE_NUMBER', 'NETLICENSING_PRICING_MODULE_NUMBER'] as $name) {
+            $this->assertMatchesRegularExpression('/^'.$name.'=$/m', $env, "{$name} must be empty in .env.example");
+        }
+
+        $this->assertStringNotContainsString('LB-DEMO', $env);
+    }
 }

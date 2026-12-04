@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Helpers\Protection\Diagnostics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Mockery;
@@ -34,7 +35,6 @@ class LicensingDiagnosticsTest extends TestCase
         config([
             'protection.product_number' => 'PRODUCT-1',
             'protection.membership.product_module_number' => 'MODULE-1',
-            'protection.connection.security_mode' => 'APIKEY',
             'protection.connection.api_key' => 'a-key',
         ]);
     }
@@ -72,26 +72,14 @@ class LicensingDiagnosticsTest extends TestCase
         $this->artisan('app:doctor')->assertSuccessful();
     }
 
-    public function test_a_mistyped_security_mode_is_named(): void
-    {
-        config(['protection.connection.security_mode' => 'APIKYE']);
-
-        $output = $this->doctor();
-        $this->assertStringContainsString('NETLICENSING_SECURITY_MODE', $output);
-        $this->assertStringContainsString('APIKYE', $output);
-    }
-
-    public function test_a_missing_key_is_named_for_the_chosen_mode(): void
+    public function test_a_missing_api_key_is_named(): void
     {
         config(['protection.connection.api_key' => null]);
 
         $output = $this->doctor();
         $this->assertStringContainsString('NETLICENSING_APIKEY', $output);
-
-        config(['protection.connection.security_mode' => 'BASIC_AUTH', 'protection.connection.username' => null]);
-
-        $output = $this->doctor();
-        $this->assertStringContainsString('NETLICENSING_USERNAME', $output);
+        $this->assertStringNotContainsString('SECURITY_MODE', $output);
+        $this->assertStringNotContainsString('NETLICENSING_USERNAME', $output);
     }
 
     public function test_a_missing_product_or_module_number_is_named(): void
@@ -145,5 +133,41 @@ class LicensingDiagnosticsTest extends TestCase
         $this->curl->shouldNotReceive('post');
 
         $this->artisan('app:doctor', ['--licensing' => true])->assertSuccessful();
+    }
+
+    public function test_missing_settings_name_their_step_of_the_guide(): void
+    {
+        config(['protection.connection.api_key' => null, 'protection.product_number' => null, 'protection.membership.product_module_number' => null]);
+
+        $output = implode("\n", array_column(app(Diagnostics::class)->settings(), 'hint'));
+        $guide = config('protection.guide_url');
+
+        $this->assertStringContainsString($guide.'#7-api-key', $output);
+        $this->assertStringContainsString($guide.'#4-product', $output);
+        $this->assertStringContainsString($guide.'#5-subscription-module', $output);
+    }
+
+    public function test_the_pricing_module_is_checked_only_when_an_entitlement_names_it(): void
+    {
+        config(['protection.pricing.product_module_number' => null]);
+        $this->assertStringNotContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $this->doctor());
+
+        config(['permissions.entitlements' => ['reports.view' => ['protection.pricing.product_module_number', 'REPORTS']]]);
+        $output = $this->doctor();
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
+        $output = implode("\n", array_column(app(Diagnostics::class)->settings(), 'hint'));
+
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
+        $this->assertStringContainsString(config('protection.guide_url').'#6-pricing-table-module', $output);
+    }
+
+    public function test_an_unknown_pricing_module_is_named_when_the_service_is_asked(): void
+    {
+        config(['protection.pricing.product_module_number' => 'PRICING-1']);
+        $this->answer(404);
+
+        $output = $this->doctor(['--licensing' => true]);
+        $this->assertStringContainsString('PRICING-1', $output);
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
     }
 }

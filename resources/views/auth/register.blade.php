@@ -1,6 +1,7 @@
 @extends('auth.layouts.auth')
 
 @section('title', __('views.auth.register.header'))
+@section('subtitle', __('views.auth.register.subtitle'))
 
 @section('content')
     <form method="POST" action="{{ route('register.store') }}" id="register-form" data-busy="{{ __('views.password.busy') }}">

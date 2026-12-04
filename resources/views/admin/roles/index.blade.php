@@ -50,7 +50,7 @@
             </div>
         @endif
 
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
             <table class="table role-table">
                 <thead>
                 <tr>

@@ -8,7 +8,8 @@ return [
     |
     | Plans that users buy in the NetLicensing Shop, and areas that open only
     | while NetLicensing validates the plan. .env.example explains the three ways
-    | to run it (off, test mode, real) and the shared demo product.
+    | to run it (off, test mode, real); the setup guide (guide_url below) the steps
+    | from a NetLicensing vendor account to your own product and plans.
     |
     */
 
@@ -46,8 +47,11 @@ return [
         'users' => [],
         // The modules that are answered for; the module of the membership page when empty.
         'modules' => [],
+        // The features of the simulated Pricing Table plan: true or false for a feature,
+        // a number for a quota (-1: unlimited). Leave one out to see a refusal.
+        'features' => ['REPORTS' => true, 'PROJECTS' => 5],
         // Where the link to the shop leads; the membership page when empty.
-        'shop_url' => env('NETLICENSING_FAKE_SHOP_URL'),
+        'shop_url' => null,
         // Minutes an answer is kept, as NetLicensing's "ttl".
         'ttl' => 5,
         // The plans the membership page lists.
@@ -58,11 +62,10 @@ return [
     ],
 
     'connection' => [
-        // Only for BASIC_AUTH: the login of your NetLicensing account.
-        'username' => env('NETLICENSING_USERNAME'),
-        'password' => env('NETLICENSING_PASSWORD'),
+        // An API key of your NetLicensing account (Settings » API keys). The Licensee
+        // role validates plans; the Admin role also lists them and lets app:doctor
+        // check the product. Never commit a real key.
         'api_key' => env('NETLICENSING_APIKEY'),
-        'security_mode' => env('NETLICENSING_SECURITY_MODE', 'APIKEY'), // Allowed values: BASIC_AUTH|APIKEY
     ],
 
     /*
@@ -70,8 +73,8 @@ return [
     | App product number
     |--------------------------------------------------------------------------
     |
-    | The number of your product in NetLicensing (LB-DEMO is the shared demo).
-    | Create one at https://ui.netlicensing.io/#/products
+    | The number of your product in NetLicensing. Create one at
+    | https://ui.netlicensing.io/#/products, step by step in the guide below.
     |
     */
 
@@ -89,10 +92,9 @@ return [
             'name' => 'name',
         ],
         'shop' => [
-            'success_url' => env('NETLICENSING_SHOP_SUCCESS_URL'),
-            'success_url_title' => env('NETLICENSING_SHOP_SUCCESS_URL_TITLE', 'Return to Laravel Boilerplate'),
-            'cancel_url' => env('NETLICENSING_SHOP_CANCEL_URL'),
-            'cancel_url_title' => env('NETLICENSING_SHOP_CANCEL_URL_TITLE', 'Cancel and return to Laravel Boilerplate'),
+            // The texts of the shop's buttons back to this application.
+            'success_url_title' => 'Return to '.env('APP_NAME', 'Laravel Boilerplate'),
+            'cancel_url_title' => 'Cancel and return to '.env('APP_NAME', 'Laravel Boilerplate'),
             /*
              * NetLicensing refuses return addresses on localhost or an IP address. A local
              * installation sends this name instead: it points to 127.0.0.1 in public DNS,
@@ -116,8 +118,29 @@ return [
      */
     'plans' => [],
 
+    /*
+     * The Subscription module the membership page checks. In test mode an empty
+     * setting stands for a simulated module, so the member area works with no account.
+     */
     'membership' => [
-        'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER'),
+        'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER')
+            ?: (env('NETLICENSING_DRIVER') === 'fake' ? 'FAKE-SUBSCRIPTION' : null),
     ],
+
+    /*
+     * Optional: the Pricing Table module. Its plans carry features (on or off) and
+     * quotas; an entitlement in config/permissions.php may name one feature:
+     * 'reports.view' => ['protection.pricing.product_module_number', 'REPORTS'].
+     * In test mode an empty setting stands for a simulated module.
+     */
+    'pricing' => [
+        'product_module_number' => env('NETLICENSING_PRICING_MODULE_NUMBER')
+            ?: (env('NETLICENSING_DRIVER') === 'fake' ? 'FAKE-PRICING' : null),
+    ],
+
+    /*
+     * The step-by-step guide: from a NetLicensing vendor account to plans in this application.
+     */
+    'guide_url' => 'https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup',
 
 ];

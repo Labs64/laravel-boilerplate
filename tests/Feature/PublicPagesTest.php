@@ -121,4 +121,15 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/does-not-exist')->assertNotFound();
     }
+
+    public function test_the_sign_in_pages_say_what_to_do_beside_what_the_application_offers(): void
+    {
+        foreach (['login' => 'login', 'register' => 'register', 'password.request' => 'passwords.email'] as $route => $page) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSee('class="auth-aside"', false)
+                ->assertSee(__('views.auth.aside.title', ['app' => config('app.name')]))
+                ->assertSee(__("views.auth.{$page}.subtitle"));
+        }
+    }
 }

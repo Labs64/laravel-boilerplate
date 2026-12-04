@@ -16,23 +16,12 @@ use NetLicensing\ValidationParameters;
 
 class NetLicensing implements Licensing
 {
-    public function context(?string $securityMode = null): Context
+    /** The connection to NetLicensing, with the API key of protection.connection. */
+    public function context(): Context
     {
         $context = new Context;
-
-        $securityMode = is_null($securityMode) ? config('protection.connection.security_mode') : $securityMode;
-
-        switch (strtoupper((string) $securityMode)) {
-            case Context::APIKEY_IDENTIFICATION:
-                $context->setApiKey(config('protection.connection.api_key'));
-                $context->setSecurityMode(Context::APIKEY_IDENTIFICATION);
-                break;
-            case Context::BASIC_AUTHENTICATION:
-                $context->setUsername(config('protection.connection.username'));
-                $context->setPassword(config('protection.connection.password'));
-                $context->setSecurityMode(Context::BASIC_AUTHENTICATION);
-                break;
-        }
+        $context->setApiKey((string) config('protection.connection.api_key'));
+        $context->setSecurityMode(Context::APIKEY_IDENTIFICATION);
 
         return $context;
     }
@@ -77,6 +66,15 @@ class NetLicensing implements Licensing
 
         foreach ($validations as &$validation) {
             $validation['valid'] = ($validation['valid'] == 'true') ? true : false;
+
+            // The features of a Pricing Table plan answer the same way, as strings.
+            foreach ($validation as $name => $value) {
+                if (ProtectionValidation::isFeatureList($value)) {
+                    foreach ($value as $index => $item) {
+                        $validation[$name][$index]['valid'] = ($item['valid'] ?? null) == 'true';
+                    }
+                }
+            }
         }
 
         return [$validations, new Carbon($validationResult->getTtl()->format(DATE_ISO8601))];
@@ -99,8 +97,8 @@ class NetLicensing implements Licensing
 
     public function createShopToken(User $user, ?string $successUrl = null, ?string $cancelUrl = null, ?string $successUrlTitle = null, ?string $cancelUrlTitle = null): ProtectionShopToken
     {
-        $successUrl = ($successUrl) ? $successUrl : config('protection.defaults.shop.success_url');
-        $cancelUrl = ($cancelUrl) ? $cancelUrl : config('protection.defaults.shop.cancel_url');
+        $successUrl = $successUrl ?: route('protection.membership');
+        $cancelUrl = $cancelUrl ?: url('/');
         $successUrlTitle = ($successUrlTitle) ? $successUrlTitle : config('protection.defaults.shop.success_url_title');
         $cancelUrlTitle = ($cancelUrlTitle) ? $cancelUrlTitle : config('protection.defaults.shop.cancel_url_title');
 

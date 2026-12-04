@@ -151,4 +151,51 @@ class MembershipTest extends TestCase
             ->assertRedirect(route('protection.membership'))
             ->assertSessionHas('flash_success', fn (string $message) => str_contains($message, 'Checked with NetLicensing'));
     }
+
+    public function test_the_plan_card_lists_the_features_of_the_plan(): void
+    {
+        $this->useFakeLicensing();
+        config(['protection.fake.features' => ['REPORTS' => true, 'EXPORT' => false, 'PROJECTS' => 5, 'SEATS' => -1]]);
+
+        $this->actingAs($this->createUser())->get(route('home'))
+            ->assertOk()
+            ->assertSee('Sample plan')
+            ->assertSeeInOrder(['Reports', __('views.membership.included')])
+            ->assertSeeInOrder(['Export', __('views.membership.not_included')])
+            ->assertSeeInOrder(['Projects', __('views.membership.up_to', ['count' => 5])])
+            ->assertSeeInOrder(['Seats', __('views.membership.unlimited')]);
+    }
+
+    public function test_no_feature_list_without_the_pricing_module(): void
+    {
+        $this->useFakeLicensing();
+        config(['protection.pricing.product_module_number' => null]);
+
+        $this->actingAs($this->createUser())->get(route('home'))
+            ->assertOk()
+            ->assertDontSee(__('views.membership.features'));
+    }
+
+    public function test_the_retired_demo_product_is_named_to_administrators(): void
+    {
+        config(['protection.driver' => 'netlicensing', 'protection.product_number' => 'LB-DEMO', 'protection.plans' => [['name' => 'Gold', 'price' => 1, 'currency' => 'EUR']]]);
+
+        $this->actingAs($this->createAdmin())->get(route('admin.membership'))
+            ->assertOk()
+            ->assertSee(__('views.membership.connection.demo'));
+    }
+
+    public function test_the_connection_card_says_what_answers_without_showing_the_key(): void
+    {
+        config(['protection.driver' => 'netlicensing', 'protection.connection.api_key' => 'secret-key-123', 'protection.product_number' => 'P-OWN']);
+
+        $this->actingAs($this->createAdmin())->get(route('admin.membership'))
+            ->assertSee(__('views.membership.admin.mode.own'))
+            ->assertSee(__('views.membership.admin.api_key_set'))
+            ->assertSee('P-OWN')
+            ->assertDontSee('secret-key-123');
+
+        config(['protection.product_number' => 'LB-DEMO']);
+        $this->get(route('admin.membership'))->assertSee(__('views.membership.admin.mode.demo'))->assertDontSee('Retired demo');
+    }
 }

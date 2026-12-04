@@ -1,6 +1,7 @@
 @extends('auth.layouts.auth')
 
 @section('title', __('views.auth.passwords.reset.header'))
+@section('subtitle', __('views.auth.passwords.reset.subtitle'))
 
 @section('content')
     <form method="POST" action="{{ route('password.update') }}">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\Auth\User\User;
 use App\Support\Access;
+use App\Support\Attention;
 use App\Support\Membership;
 use App\Support\Menu;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,7 @@ class HomeController extends Controller
      * Where a user starts: the areas their roles open, their membership, how well
      * their account is protected, and the latest announcements.
      */
-    public function home(Request $request, Menu $menu, Membership $membership, Access $access): View
+    public function home(Request $request, Menu $menu, Membership $membership, Access $access, Attention $attention): View
     {
         /** @var User $user */
         $user = $request->user();
@@ -40,10 +41,9 @@ class HomeController extends Controller
                     && ! $access->decide($user, $area['can'])['allowed'],
             ], $menu->areas()),
             'administration' => $menu->administration(),
-            // What waits for this user in the administration, when their role manages users.
-            'attention' => $user->hasPermission('users.manage')
-                ? User::where('confirmed', false)->orWhere('active', false)->count()
-                : null,
+            // What waits for this user in the administration, and where their work starts.
+            'attention' => $attention->for($user),
+            'quickActions' => $attention->quickActions($user),
             'membership' => $membership->status($user),
             'security' => [
                 'confirmed' => (bool) $user->confirmed,
