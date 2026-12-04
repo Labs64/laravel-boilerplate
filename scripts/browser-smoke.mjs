@@ -430,6 +430,16 @@ await check('admin pages have no serious accessibility findings', async () => {
     await expectAccessible(['/', '/account', '/admin', '/admin/users', '/admin/roles', '/admin/roles/create', '/admin/permissions', ...licensingPages, '/admin/activity']);
 });
 
+// On a phone the top bar hides its button labels: they must stay names for screen readers.
+await check('pages have no serious accessibility findings on a phone', async () => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    try {
+        await expectAccessible(['/home', '/account', '/admin', '/admin/users']);
+    } finally {
+        await page.setViewportSize({ width: 1440, height: 900 });
+    }
+});
+
 await check('missing pages use the themed error page', async () => {
     expectedFailure = true;
     const response = await visit('/does-not-exist');

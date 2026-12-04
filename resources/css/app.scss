@@ -165,8 +165,9 @@
 }
 
 @media (max-width: 640px) {
-    .user-menu .user-name,
-    .tour-label { display: none; }
+    .user-menu .user-name { display: none; }
+    // Hidden, but still the button's name for screen readers.
+    .tour-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 // ── Content ──
