@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Helpers\Protection\Diagnostics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Mockery;
@@ -145,5 +146,41 @@ class LicensingDiagnosticsTest extends TestCase
         $this->curl->shouldNotReceive('post');
 
         $this->artisan('app:doctor', ['--licensing' => true])->assertSuccessful();
+    }
+
+    public function test_missing_settings_name_their_step_of_the_guide(): void
+    {
+        config(['protection.connection.api_key' => null, 'protection.product_number' => null, 'protection.membership.product_module_number' => null]);
+
+        $output = implode("\n", array_column(app(Diagnostics::class)->settings(), 'hint'));
+        $guide = config('protection.guide_url');
+
+        $this->assertStringContainsString($guide.'#7-api-key', $output);
+        $this->assertStringContainsString($guide.'#4-product', $output);
+        $this->assertStringContainsString($guide.'#5-subscription-module', $output);
+    }
+
+    public function test_the_pricing_module_is_checked_only_when_an_entitlement_names_it(): void
+    {
+        config(['protection.pricing.product_module_number' => null]);
+        $this->assertStringNotContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $this->doctor());
+
+        config(['permissions.entitlements' => ['reports.view' => ['protection.pricing.product_module_number', 'REPORTS']]]);
+        $output = $this->doctor();
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
+        $output = implode("\n", array_column(app(Diagnostics::class)->settings(), 'hint'));
+
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
+        $this->assertStringContainsString(config('protection.guide_url').'#6-pricing-table-module', $output);
+    }
+
+    public function test_an_unknown_pricing_module_is_named_when_the_service_is_asked(): void
+    {
+        config(['protection.pricing.product_module_number' => 'PRICING-1']);
+        $this->answer(404);
+
+        $output = $this->doctor(['--licensing' => true]);
+        $this->assertStringContainsString('PRICING-1', $output);
+        $this->assertStringContainsString('NETLICENSING_PRICING_MODULE_NUMBER', $output);
     }
 }

@@ -341,6 +341,18 @@ button.menu-item { width: 100%; }
 .announcement p { margin-top: 8px; white-space: pre-line; }
 .membership-state { display: grid; gap: 10px; }
 .membership-state .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.membership-features { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border-color-light, var(--border-color)); }
+.membership-features-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: var(--fs-small, 13px); font-weight: 600; color: var(--text-secondary); }
+.membership-quota { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.status-muted { color: var(--text-muted); }
+.status-muted::before { background: var(--text-muted); }
+.item-list > li.membership-feature-missing { padding: 8px 10px; border-top-color: transparent; border-radius: var(--radius); background: var(--yellow-lt); }
+.membership-feature-missing + li { border-top-color: transparent; }
+.membership-feature-missing .item-main { font-weight: 600; }
+.membership-feature-missing .status-muted { color: var(--text-secondary); }
+.membership-denied { align-items: center; color: #92400e; font-size: var(--fs-base, 13.5px); }
+[data-theme='dark'] .membership-denied { color: #fcd34d; }
+#licensing-off a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .muted { color: var(--text-muted); }
 
 // The public start page.

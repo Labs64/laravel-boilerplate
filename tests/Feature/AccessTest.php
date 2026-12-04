@@ -104,4 +104,94 @@ class AccessTest extends TestCase
 
         $this->actingAs($user)->get(route('home'))->assertSee(__('views.home.needs_plan'));
     }
+
+    /** Announcements open only with the REPORTS feature of the Pricing Table plan, in test mode. */
+    private function announcementsNeedFeature(array $features, string $state = 'valid'): void
+    {
+        $this->useFakeLicensing($state);
+        config([
+            'protection.fake.features' => $features,
+            'permissions.entitlements' => ['announcements.view' => ['protection.pricing.product_module_number', 'REPORTS']]
+                + config('permissions.entitlements'),
+        ]);
+    }
+
+    public function test_a_feature_entitlement_refuses_a_plan_without_the_feature(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => false]);
+
+        $decision = app(Access::class)->decide($this->createUser(), 'announcements.view');
+
+        $this->assertFalse($decision['allowed']);
+        $this->assertSame('needs_plan', $decision['reason']);
+        $this->assertSame('PRICING-1', $decision['module']);
+        $this->assertSame('REPORTS', $decision['feature']);
+    }
+
+    public function test_a_feature_entitlement_allows_a_plan_with_the_feature(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => true]);
+
+        $decision = app(Access::class)->decide($this->createUser(), 'announcements.view');
+
+        $this->assertTrue($decision['allowed']);
+        $this->assertSame('entitled', $decision['reason']);
+        $this->assertTrue($this->createUser()->hasPermission('announcements.view'));
+    }
+
+    public function test_a_feature_entitlement_without_its_module_refuses(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => true]);
+        config(['protection.pricing.product_module_number' => null]);
+
+        $decision = app(Access::class)->decide($this->createUser(), 'announcements.view');
+
+        $this->assertFalse($decision['allowed']);
+        $this->assertSame('needs_plan', $decision['reason']);
+    }
+
+    public function test_administrators_and_licensing_off_apply_to_features(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => true]);
+
+        $this->assertTrue(app(Access::class)->decide($this->createAdmin(), 'announcements.view')['allowed']);
+
+        config(['protection.enabled' => false]);
+        $this->assertFalse(app(Access::class)->decide($this->createUser(), 'announcements.view')['allowed']);
+    }
+
+    public function test_a_module_entitlement_is_unchanged_by_features(): void
+    {
+        $this->announcementsNeedFeature([]);
+
+        $decision = app(Access::class)->decide($this->createUser(), 'members.view');
+
+        $this->assertTrue($decision['allowed']);
+        $this->assertNull($decision['feature']);
+    }
+
+    public function test_an_unanswered_feature_check_blocks(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => true], 'error');
+
+        $this->assertSame('unverified', app(Access::class)->decide($this->createUser(), 'announcements.view')['reason']);
+    }
+
+    public function test_a_user_page_names_the_missing_feature(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => false]);
+        $user = $this->createUser();
+
+        $this->actingAs($this->createAdmin())->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee(__('views.admin.access.reason.needs_feature', ['feature' => 'Reports']));
+    }
+
+    public function test_a_role_exempt_from_licensing_passes_a_feature_of_an_unconfigured_module(): void
+    {
+        $this->announcementsNeedFeature(['REPORTS' => true]);
+        config(['protection.pricing.product_module_number' => null, 'protection.except_roles' => ['administrator', 'authenticated']]);
+
+        $this->assertTrue(app(Access::class)->decide($this->createUser(), 'announcements.view')['allowed']);
+    }
 }

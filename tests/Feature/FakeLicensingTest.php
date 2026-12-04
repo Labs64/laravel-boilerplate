@@ -175,4 +175,47 @@ class FakeLicensingTest extends TestCase
 
         $this->assertTrue($this->createUser(['email' => 'licensed@example.com'])->hasAccess('MODULE-1'));
     }
+
+    public function test_the_fake_driver_answers_the_features_of_a_pricing_plan(): void
+    {
+        config(['protection.fake.features' => ['REPORTS' => true, 'EXPORT' => false, 'PROJECTS' => 5]]);
+        $this->offline();
+
+        $validation = app('netlicensing')->validate($this->createUser());
+
+        $this->assertTrue($validation->hasFeature('PRICING-1', 'REPORTS'));
+        $this->assertFalse($validation->hasFeature('PRICING-1', 'EXPORT'));
+        $this->assertSame(5, $validation->quota('PRICING-1', 'PROJECTS'));
+        $this->assertSame('Sample plan', $validation->planName('PRICING-1'));
+        $this->assertTrue($validation->isValid('MODULE-1'));
+    }
+
+    public function test_the_fake_state_applies_to_the_pricing_module(): void
+    {
+        config(['protection.fake.features' => ['REPORTS' => true]]);
+        $this->offline('expired');
+
+        $this->assertFalse(app('netlicensing')->validate($this->createUser())->hasFeature('PRICING-1', 'REPORTS'));
+    }
+
+    public function test_no_pricing_answer_without_the_setting(): void
+    {
+        config(['protection.pricing.product_module_number' => null]);
+        $this->offline();
+
+        $this->assertNull(app('netlicensing')->validate($this->createUser())->getValidationResult('PRICING-1'));
+    }
+
+    public function test_fake_feature_values_that_mean_false_are_not_included(): void
+    {
+        config(['protection.fake.features' => ['A' => 'false', 'B' => '0', 'C' => 'true', 'D' => 3]]);
+        $this->offline();
+
+        $validation = app('netlicensing')->validate($this->createUser());
+
+        $this->assertFalse($validation->hasFeature('PRICING-1', 'A'));
+        $this->assertFalse($validation->hasFeature('PRICING-1', 'B'));
+        $this->assertTrue($validation->hasFeature('PRICING-1', 'C'));
+        $this->assertSame(3, $validation->quota('PRICING-1', 'D'));
+    }
 }

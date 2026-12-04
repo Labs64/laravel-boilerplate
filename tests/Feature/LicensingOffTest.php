@@ -86,4 +86,16 @@ class LicensingOffTest extends TestCase
             ->doesntExpectOutputToContain('NetLicensing (optional)')
             ->assertSuccessful();
     }
+
+    public function test_the_dashboard_offers_administrators_the_setup_guide(): void
+    {
+        $this->actingAs($this->createAdmin())->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee(__('views.admin.dashboard.licensing_off'))
+            ->assertSee(config('protection.guide_url'));
+
+        config(['protection.enabled' => true]);
+        $this->actingAs($this->createAdmin())->get(route('admin.dashboard'))
+            ->assertDontSee(__('views.admin.dashboard.licensing_off'));
+    }
 }

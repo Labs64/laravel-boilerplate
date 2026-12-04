@@ -34,6 +34,12 @@
         </details>
     @endif
 
+    @if(! config('protection.enabled') && isAdmin())
+        <div class="alert alert-info" id="licensing-off" role="note">
+            <span class="alert-body">{{ __('views.admin.dashboard.licensing_off') }} <a href="{{ config('protection.guide_url') }}" target="_blank" rel="noopener">{{ __('views.admin.dashboard.licensing_guide') }}<span class="visually-hidden"> {{ __('views.common.opens_new_tab') }}</span></a></span>
+        </div>
+    @endif
+
     <div class="row col-4" id="summary">
         <x-stat :label="__('views.admin.dashboard.users')" icon="users">
             {{ $counts['users'] }}

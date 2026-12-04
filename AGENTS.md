@@ -50,7 +50,7 @@ There is no Bootstrap, jQuery or SPA framework. Don't add one.
 | A signed-in user's own account | `app/Http/Controllers/AccountController.php`, `resources/views/account` |
 | The audit trail | `app/Support/Audit.php` (`Audit::log()`), `app/Observers/RoleObserver.php`, `app/Http/Controllers/Admin/ActivityController.php`, `config/activitylog.php` |
 | What a role may do | `config/permissions.php` (the list), `groups` and `sensitive` in the same file (`app/Support/Permissions.php` reads them), `app/Http/Controllers/Admin/PermissionController.php` (who can do what, compare, review, CSV; `app/Support/AccessReview.php`), permissions added on the screen (`app/Http/Controllers/Admin/CustomPermissionController.php`, `app/Models/CustomPermission.php`, merged into the config at boot), `roles.permissions` (stored), `User::hasPermission()`; `app/Policies/Backend/BackendPolicy.php` lets in anyone with an administration permission (`User::mayEnterAdminArea()`); `admin.access` opens the dashboard |
-| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` (`enabled`, `app/Http/Middleware/LicensingEnabled.php`) |
+| Licensing | `app/Http/Middleware/Protection.php`, `app/Helpers/Protection` (`Licensing`, the real driver `NetLicensing` and the offline `FakeLicensing`), `app/Models/Protection`, `app/Http/Controllers/MembershipController.php`, `app/Providers/ProtectionProvider.php`, `config/protection.php` (`enabled`, `app/Http/Middleware/LicensingEnabled.php`; `pricing`, the optional Pricing Table module whose features an entitlement may name: `[config key, FEATURE]`; `guide_url`, the setup guide in the wiki) |
 | Guided tours | `resources/views/components/tour.blade.php` (`<x-tour>` in a page), `resources/js/tour.js`, `app/Http/Controllers/TourController.php` |
 | Front end | `resources/js`, `resources/css`, entry points in `vite.config.js`; `resources/js/admin.js` mounts the shell of every signed-in page from the JSON in `resources/views/layouts/shell.blade.php`; `resources/views/admin/layouts/admin.blade.php` extends it |
 | Global helpers | `app/helpers.php` (`meta`, `protection_*`, `isAdmin`, `redirectToDashboad`) |
@@ -144,6 +144,7 @@ Commit, push and publish only when asked.
 - `boost.json` is configuration and stays in the repository. MCP settings are per developer, so they are not committed.
 - Project skills in `.claude/skills` carry the steps for the jobs that repeat: `add-crud-screen`, `add-setting`, `add-language`, `add-licensed-feature`. Each ends with the checks to run.
 - The other skills in `.claude/skills`, and their copies in `.junie/skills`, come from Laravel Boost: `boost.json` lists them and `boost:update` rewrites them. Don't edit them by hand.
+- Design specs and implementation plans written by agents (for example Superpowers) go in `.superpowers/specs/` and `.superpowers/plans/`, which git ignores, not in `docs/`.
 
 ## Keep in step
 

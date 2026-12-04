@@ -22,12 +22,14 @@ class Membership
      * The state of the membership. "valid" is null when NetLicensing could not
      * be asked; the pages then say so instead of failing.
      *
-     * @return array{required: bool, valid: ?bool, expires: ?string, daysLeft: ?int}
+     * "pricing" is the user's Pricing Table plan and its features, when that module is configured.
+     *
+     * @return array{required: bool, valid: ?bool, expires: ?string, daysLeft: ?int, pricing: ?array{plan: ?string, features: array<string, bool|int>}}
      */
     public function status(User $user): array
     {
         if (! config('protection.enabled') || $user->hasRoles((array) config('protection.except_roles'))) {
-            return ['required' => false, 'valid' => true, 'expires' => null, 'daysLeft' => null];
+            return ['required' => false, 'valid' => true, 'expires' => null, 'daysLeft' => null, 'pricing' => null];
         }
 
         try {
@@ -35,17 +37,21 @@ class Membership
         } catch (Throwable $e) {
             report($e);
 
-            return ['required' => true, 'valid' => null, 'expires' => null, 'daysLeft' => null];
+            return ['required' => true, 'valid' => null, 'expires' => null, 'daysLeft' => null, 'pricing' => null];
         }
 
         $module = config('protection.membership.product_module_number');
         $expires = $validation->getValidationResult($module)['expires'] ?? null;
+        $pricingModule = config('protection.pricing.product_module_number');
 
         return [
             'required' => true,
             'valid' => $validation->isValid($module),
             'expires' => $expires,
             'daysLeft' => $expires ? (int) ceil(now()->diffInDays(Carbon::parse($expires), false)) : null,
+            'pricing' => filled($pricingModule) && $validation->isValid($pricingModule)
+                ? ['plan' => $validation->planName($pricingModule), 'features' => $validation->features($pricingModule)]
+                : null,
         ];
     }
 

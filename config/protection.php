@@ -8,7 +8,8 @@ return [
     |
     | Plans that users buy in the NetLicensing Shop, and areas that open only
     | while NetLicensing validates the plan. .env.example explains the three ways
-    | to run it (off, test mode, real) and the shared demo product.
+    | to run it (off, test mode, real); the setup guide (guide_url below) the steps
+    | from a NetLicensing vendor account to your own product and plans.
     |
     */
 
@@ -46,6 +47,9 @@ return [
         'users' => [],
         // The modules that are answered for; the module of the membership page when empty.
         'modules' => [],
+        // The features of the simulated Pricing Table plan: true or false for a feature,
+        // a number for a quota (-1: unlimited). Leave one out to see a refusal.
+        'features' => ['REPORTS' => true, 'PROJECTS' => 5],
         // Where the link to the shop leads; the membership page when empty.
         'shop_url' => env('NETLICENSING_FAKE_SHOP_URL'),
         // Minutes an answer is kept, as NetLicensing's "ttl".
@@ -70,8 +74,8 @@ return [
     | App product number
     |--------------------------------------------------------------------------
     |
-    | The number of your product in NetLicensing (LB-DEMO is the shared demo).
-    | Create one at https://ui.netlicensing.io/#/products
+    | The number of your product in NetLicensing. Create one at
+    | https://ui.netlicensing.io/#/products, step by step in the guide below.
     |
     */
 
@@ -116,8 +120,29 @@ return [
      */
     'plans' => [],
 
+    /*
+     * The Subscription module the membership page checks. In test mode an empty
+     * setting stands for a simulated module, so the member area works with no account.
+     */
     'membership' => [
-        'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER'),
+        'product_module_number' => env('NETLICENSING_PRODUCT_MODULE_NUMBER')
+            ?: (env('NETLICENSING_DRIVER') === 'fake' ? 'FAKE-SUBSCRIPTION' : null),
     ],
+
+    /*
+     * Optional: the Pricing Table module. Its plans carry features (on or off) and
+     * quotas; an entitlement in config/permissions.php may name one feature:
+     * 'reports.view' => ['protection.pricing.product_module_number', 'REPORTS'].
+     * In test mode an empty setting stands for a simulated module.
+     */
+    'pricing' => [
+        'product_module_number' => env('NETLICENSING_PRICING_MODULE_NUMBER')
+            ?: (env('NETLICENSING_DRIVER') === 'fake' ? 'FAKE-PRICING' : null),
+    ],
+
+    /*
+     * The step-by-step guide: from a NetLicensing vendor account to plans in this application.
+     */
+    'guide_url' => 'https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup',
 
 ];

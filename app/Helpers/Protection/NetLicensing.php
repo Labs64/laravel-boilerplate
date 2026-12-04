@@ -77,6 +77,15 @@ class NetLicensing implements Licensing
 
         foreach ($validations as &$validation) {
             $validation['valid'] = ($validation['valid'] == 'true') ? true : false;
+
+            // The features of a Pricing Table plan answer the same way, as strings.
+            foreach ($validation as $name => $value) {
+                if (ProtectionValidation::isFeatureList($value)) {
+                    foreach ($value as $index => $item) {
+                        $validation[$name][$index]['valid'] = ($item['valid'] ?? null) == 'true';
+                    }
+                }
+            }
         }
 
         return [$validations, new Carbon($validationResult->getTtl()->format(DATE_ISO8601))];

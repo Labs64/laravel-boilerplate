@@ -81,7 +81,8 @@ return [
     | use. A permission listed here opens only to users whose roles grant it AND
     | whose licence for the NetLicensing product module is valid (roles in
     | protection.except_roles need none). The value is the configuration key
-    | that holds the product module number. Users buy or extend the licence in
+    | that holds the product module number, or that key and a feature of a
+    | Pricing Table plan, when the plan must include the feature. Users buy or extend the licence in
     | the NetLicensing Shop; NetLicensing validates it. The route still needs
     | both checks: "can:" and the "protection" middleware (see member.example).
     |
@@ -89,5 +90,7 @@ return [
 
     'entitlements' => [
         'members.view' => 'protection.membership.product_module_number',
+        // One feature of a Pricing Table plan: the config key of the module, then the feature.
+        // 'reports.view' => ['protection.pricing.product_module_number', 'REPORTS'],
     ],
 ];

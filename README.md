@@ -198,7 +198,7 @@ One limit of the table package: CSV exports don't neutralize spreadsheet formula
 @endprotection
 ```
 
-Users see their plan on Home, on their account page and under **Membership**, with a button to buy or extend it in the NetLicensing Shop; NetLicensing validates it. A new installation has licensing off (`NETLICENSING_ENABLED=false`): no plans are shown, the membership pages do not exist, and an area that needs a plan stays closed. Set `NETLICENSING_ENABLED=true` to try the member area with the offline driver (`NETLICENSING_DRIVER=fake`), which lets everybody in. To sell plans, connect [Labs64 NetLicensing](https://netlicensing.io) with `NETLICENSING_DRIVER=netlicensing` and your product; `php artisan app:doctor --licensing` checks the connection. `/member/example` is a working example to copy. [Set up membership plans](https://github.com/Labs64/laravel-boilerplate/wiki/Membership-Plans-setup).
+Roles say what a user may do; a NetLicensing plan says what they have paid for, and an area can need both. Users see their plan, and with a Pricing Table plan its features, on Home and under **Membership**, and buy it in the NetLicensing Shop. A new installation has licensing off (`NETLICENSING_ENABLED=false`); `NETLICENSING_DRIVER=fake` tries it with no account, and `/member/example` is a working example to copy. A permission can need a whole plan or one feature of it (`entitlements` in `config/permissions.php`). [Set up NetLicensing step by step](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup), from a vendor account to plans in your application; `php artisan app:doctor --licensing` checks each setting.
 
 ## Security
 
@@ -241,11 +241,11 @@ php artisan app:make-admin you@example.com
 | Files owned by the wrong user (Linux) | Rebuild with `make up` |
 | You want a clean database | `docker compose down -v`, then `make setup` |
 | You need step debugging | `XDEBUG_MODE=debug make up`, with your IDE listening on port 9003 |
-| A NetLicensing error | `php artisan app:doctor --licensing`, then the [wiki](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Connection-Error) |
+| A NetLicensing error | `php artisan app:doctor --licensing`, then [troubleshooting](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup#12-troubleshooting) |
 
 ## Upgrading
 
-Pull the new version, then run `composer install`, `php artisan migrate` and `npm ci && npm run build`. Existing installations upgrade in place: migrations are added, never changed. What changed, and what to check in your own code, is in [Upgrading](https://github.com/Labs64/laravel-boilerplate/wiki/Upgrading), including the move from the Laravel 8 version.
+Pull the new version, then run `composer install`, `php artisan migrate` and `npm ci && npm run build`. Existing installations upgrade in place: migrations are added, never changed. What changed, and what to check in your own code, is in [Upgrading](https://github.com/Labs64/laravel-boilerplate/wiki/Upgrading), including the move from the Laravel 8 version. `.env.example` no longer carries a shared NetLicensing demo product, which may stop answering: [create your own](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup).
 
 ## Documentation
 

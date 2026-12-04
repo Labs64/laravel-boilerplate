@@ -12,13 +12,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class Protection
 {
-    private const TROUBLESHOOTING = 'Check out troubleshooting page at https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Connection-Error';
+    private const TROUBLESHOOTING = 'See the troubleshooting steps at https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup#12-troubleshooting';
 
     /**
-     * Lets the request through only when the user is licensed. A check that fails
-     * with an error blocks the request: the exception is reported and not caught.
+     * Lets the request through only when the user is licensed: the module is valid,
+     * or, with a feature (protection:{module},{failed route},{feature}), the user's
+     * Pricing Table plan includes it. A check that fails with an error blocks the
+     * request: the exception is reported and not caught.
      */
-    public function handle(Request $request, Closure $next, string $productModuleNumber, string $failedRouteName): Response
+    public function handle(Request $request, Closure $next, string $productModuleNumber, string $failedRouteName, ?string $feature = null): Response
     {
         // check if user authenticate
         if (! Auth::guard()->check()) {
@@ -26,7 +28,7 @@ class Protection
         }
 
         try {
-            $hasAccess = auth()->user()->hasAccess($productModuleNumber);
+            $hasAccess = auth()->user()->hasAccess($productModuleNumber, $feature);
         } catch (RestException $e) {
             if ($this->isCredentialsError()) {
                 throw new RestException($e->getMessage().'; '.self::TROUBLESHOOTING, 0, $e);
@@ -46,6 +48,7 @@ class Protection
             return redirect()->route($failedRouteName, [
                 'dest' => url()->current(),
                 'product_module_number' => $productModuleNumber,
+                'feature' => $feature,
             ]);
         }
 

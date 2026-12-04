@@ -36,26 +36,34 @@ class Diagnostics
             Context::BASIC_AUTHENTICATION => [
                 'label' => 'Licensing: user name and password',
                 'ok' => filled(config('protection.connection.username')) && filled(config('protection.connection.password')),
-                'hint' => 'Set NETLICENSING_USERNAME and NETLICENSING_PASSWORD (security mode BASIC_AUTH).',
+                'hint' => 'Set NETLICENSING_USERNAME and NETLICENSING_PASSWORD (security mode BASIC_AUTH).'.$this->step('7-api-key'),
             ],
             default => [
                 'label' => 'Licensing: API key',
                 'ok' => filled(config('protection.connection.api_key')),
-                'hint' => 'Set NETLICENSING_APIKEY (security mode APIKEY).',
+                'hint' => 'Set NETLICENSING_APIKEY (security mode APIKEY).'.$this->step('7-api-key'),
             ],
         };
 
         $rows[] = [
             'label' => 'Licensing: product',
             'ok' => filled(config('protection.product_number')),
-            'hint' => 'Set NETLICENSING_PRODUCT_NUMBER to the number of your product.',
+            'hint' => 'Set NETLICENSING_PRODUCT_NUMBER to the number of your product.'.$this->step('4-product'),
         ];
 
         $rows[] = [
             'label' => 'Licensing: membership module',
             'ok' => filled(config('protection.membership.product_module_number')),
-            'hint' => 'Set NETLICENSING_PRODUCT_MODULE_NUMBER to the module the membership page checks.',
+            'hint' => 'Set NETLICENSING_PRODUCT_MODULE_NUMBER to the module the membership page checks.'.$this->step('5-subscription-module'),
         ];
+
+        if ($this->pricingModuleIsNamed()) {
+            $rows[] = [
+                'label' => 'Licensing: pricing table module',
+                'ok' => filled(config('protection.pricing.product_module_number')),
+                'hint' => 'Set NETLICENSING_PRICING_MODULE_NUMBER: an entitlement in config/permissions.php names a feature of its plans.'.$this->step('6-pricing-table-module'),
+            ];
+        }
 
         return $rows;
     }
@@ -72,10 +80,17 @@ class Diagnostics
         $product = (string) config('protection.product_number');
         $module = (string) config('protection.membership.product_module_number');
 
-        return [
+        $rows = [
             $this->ask('Licensing: product at NetLicensing', fn () => ProductService::get($context, $product), "product \"{$product}\"", 'NETLICENSING_PRODUCT_NUMBER'),
             $this->ask('Licensing: module at NetLicensing', fn () => ProductModuleService::get($context, $module), "module \"{$module}\"", 'NETLICENSING_PRODUCT_MODULE_NUMBER'),
         ];
+
+        $pricing = (string) config('protection.pricing.product_module_number');
+        if ($pricing !== '') {
+            $rows[] = $this->ask('Licensing: pricing table module at NetLicensing', fn () => ProductModuleService::get($context, $pricing), "module \"{$pricing}\"", 'NETLICENSING_PRICING_MODULE_NUMBER');
+        }
+
+        return $rows;
     }
 
     /**
@@ -94,10 +109,28 @@ class Diagnostics
                 401 => $row(false, 'NetLicensing rejected the credentials: check NETLICENSING_APIKEY (or the user name and password) and NETLICENSING_SECURITY_MODE.'),
                 403 => $row(false, "NetLicensing accepted the credentials, but the role of the key may not read the {$what}. Checking a licence can still work; use a key with the Admin role to check this here."),
                 400, 404 => $row(false, "NetLicensing does not know the {$what} for this key: check {$setting}."),
-                default => $row(false, 'NetLicensing answered with an error: see the log, or the troubleshooting page named in the wiki.'),
+                default => $row(false, 'NetLicensing answered with an error: see the log.'.$this->step('12-troubleshooting')),
             };
         } catch (Throwable) {
             return $row(false, 'NetLicensing could not be reached: check the network and the address of the service.');
         }
+    }
+
+    /** The step of the setup guide that explains a setting. */
+    private function step(string $anchor): string
+    {
+        return ' See '.config('protection.guide_url').'#'.$anchor;
+    }
+
+    /** Whether an entitlement names a feature of the Pricing Table module. */
+    private function pricingModuleIsNamed(): bool
+    {
+        foreach ((array) config('permissions.entitlements', []) as $entitlement) {
+            if (is_array($entitlement) && ($entitlement[0] ?? null) === 'protection.pricing.product_module_number') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

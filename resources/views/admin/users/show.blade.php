@@ -86,7 +86,7 @@
                         </td>
                         <td class="wrap">
                             <x-status :on="$decision['allowed']" :yes="__('views.admin.access.allowed')" :no="__('views.admin.access.refused')" :off="$decision['reason'] === 'no_role' ? 'red' : 'yellow'" />
-                            <br><small class="muted">{{ __('views.admin.access.reason.'.$decision['reason']) }}</small>
+                            <br><small class="muted">@if($decision['reason'] === 'needs_plan' && $decision['feature']){{ __('views.admin.access.reason.needs_feature', ['feature' => \App\Support\Access::featureLabel($decision['feature'])]) }}@else{{ __('views.admin.access.reason.'.$decision['reason']) }}@endif</small>
                         </td>
                     </tr>
                 @endforeach
