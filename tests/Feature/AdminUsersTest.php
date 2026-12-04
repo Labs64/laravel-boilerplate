@@ -262,7 +262,7 @@ class AdminUsersTest extends TestCase
         $this->createUser(['email' => 'gone-a@example.com'])->delete();
         $this->createUser(['email' => 'gone-b@example.com'])->delete();
 
-        $this->get('/admin/users/restore?q=gone-a')->assertSee('gone-a@example.com')->assertDontSee('gone-b@example.com');
+        $this->get('/admin/users?deleted=1&q=gone-a')->assertSee('gone-a@example.com')->assertDontSee('gone-b@example.com');
     }
 
     public function test_email_must_stay_unique(): void
@@ -279,7 +279,8 @@ class AdminUsersTest extends TestCase
 
         $this->delete("/admin/users/{$user->id}/destroy")->assertRedirect(route('admin.users'))->assertSessionHas('flash_success');
         $this->assertSoftDeleted('users', ['id' => $user->id]);
-        $this->get('/admin/users/restore')->assertSee('gone@example.com');
+        $this->get('/admin/users')->assertDontSee('gone@example.com');
+        $this->get('/admin/users?deleted=1')->assertSee('gone@example.com')->assertSee(route('admin.users.restore-user', $user->id), false);
 
         $this->get("/admin/users/{$user->id}/restore")->assertStatus(405);
         $this->post("/admin/users/{$user->id}/restore")->assertRedirect(route('admin.users'))->assertSessionHas('flash_success');
@@ -324,5 +325,37 @@ class AdminUsersTest extends TestCase
             ->assertSee('licensed@example.com')
             ->assertSee('MODULE-1')
             ->assertSee(__('views.membership.valid'));
+    }
+
+    public function test_membership_page_sums_up_who_has_a_valid_plan(): void
+    {
+        $this->cacheValidation($this->createUser(['email' => 'paid@example.com']), true, now()->addMonth()->toIso8601String());
+        $this->cacheValidation($this->createUser(['email' => 'lapsed@example.com']), false);
+        $this->createUser(['email' => 'never@example.com']);
+
+        $this->get('/admin/membership')
+            ->assertOk()
+            ->assertSee('id="membership-summary"', false)
+            ->assertSeeInOrder([
+                __('views.membership.admin.summary.valid'), '1',
+                __('views.membership.admin.summary.invalid'), '1',
+                __('views.membership.admin.summary.unchecked'), '1',
+            ])
+            ->assertSee(__('views.membership.admin.check_again'))
+            ->assertSee(__('views.membership.admin.never_checked'));
+    }
+
+    public function test_the_user_page_sums_up_the_account_with_its_actions_at_the_top(): void
+    {
+        $user = $this->createUser(['name' => 'Nora Newcomer', 'email' => 'nora@example.com', 'confirmed' => false]);
+
+        $this->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee('id="user-summary"', false)
+            ->assertSee('mailto:nora@example.com', false)
+            ->assertSee(__('views.admin.users.show.not_confirmed'))
+            ->assertSee(route('admin.users.edit', $user), false)
+            ->assertSee(route('admin.users.impersonate', $user), false)
+            ->assertSee(__('views.admin.users.show.joined'));
     }
 }

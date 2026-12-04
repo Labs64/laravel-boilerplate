@@ -57,7 +57,7 @@
                     <p class="muted">{{ __('views.admin.permissions.review.sensitive.intro') }} {{ trans_choice('views.admin.permissions.who.administrators', $administrators) }}</p>
                 </div>
                 @if($sensitive)
-                    <div class="table-responsive">
+                    <div class="table-responsive" tabindex="0">
                         <table class="table">
                             <thead>
                             <tr>

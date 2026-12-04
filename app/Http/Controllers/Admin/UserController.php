@@ -21,17 +21,18 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    /**
+     * The users, or with ?deleted=1 the deleted ones, which can be restored.
+     */
     public function index(Request $request): View
     {
-        return view('admin.users.index', [
-            'users' => User::with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
-        ]);
-    }
+        $showingDeleted = $request->boolean('deleted');
+        $query = $showingDeleted ? User::onlyTrashed() : User::query();
 
-    public function restore(Request $request): View
-    {
-        return view('admin.users.restore', [
-            'users' => User::onlyTrashed()->with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
+        return view('admin.users.index', [
+            'users' => $query->with('roles')->search($request->string('q'))->sortable(['email' => 'asc'])->paginate(),
+            'showingDeleted' => $showingDeleted,
+            'deletedCount' => User::onlyTrashed()->count(),
         ]);
     }
 

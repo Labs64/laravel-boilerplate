@@ -59,6 +59,7 @@
                 'zeroRecords' => __('views.table.zero_records'),
                 'emptyTable' => __('views.table.empty'),
                 'processing' => __('views.table.processing'),
+                'actions' => __('views.admin.users.index.actions'),
             ],
         ],
     ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

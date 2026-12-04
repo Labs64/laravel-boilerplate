@@ -10,6 +10,18 @@
             ->mapWithKeys(fn ($provider) => [$provider => __('views.auth.social.'.$provider)])->all();
 @endphp
 
+@section('page-header')
+    <div class="page-header">
+        <div class="page-header-row">
+            <div>
+                <h1 class="page-title">{{ __('views.admin.dashboard.title') }}</h1>
+                <p class="page-subtitle">{{ __('views.admin.dashboard.subtitle', ['name' => auth()->user()->name, 'date' => now()->isoFormat('dddd, LL')]) }}</p>
+            </div>
+        </div>
+        @include('partials.quick-actions')
+    </div>
+@endsection
+
 @section('content')
     @if($doctorFailures->isNotEmpty())
         <details class="card" id="doctor" open>
@@ -40,16 +52,22 @@
         </div>
     @endif
 
-    <div class="row col-4" id="summary">
-        <x-stat :label="__('views.admin.dashboard.users')" icon="users">
-            {{ $counts['users'] }}
-            <small class="page-subtitle">{{ __('views.admin.dashboard.users_new', ['count' => $counts['users_new']]) }}</small>
-        </x-stat>
-        @php($attention = $counts['users_unconfirmed'] + $counts['users_inactive'])
-        <x-stat :label="__('views.admin.dashboard.attention')" icon="user-off" :tone="$attention ? 'yellow' : 'green'">
-            {{ $attention }}
-            <small class="page-subtitle">{{ $attention ? __('views.admin.dashboard.attention_detail', ['unconfirmed' => $counts['users_unconfirmed'], 'inactive' => $counts['users_inactive']]) : __('views.admin.dashboard.attention_none') }}</small>
-        </x-stat>
+    <section class="card attention-card" id="attention">
+        <div class="card-header"><h2 class="card-title">{{ __('views.admin.dashboard.todo.title') }}</h2></div>
+        <div class="card-body">@include('partials.attention-list')</div>
+    </section>
+
+    <div class="row {{ $counts['memberships'] !== null ? 'col-3' : 'col-2' }}" id="summary">
+            <x-stat :label="__('views.admin.dashboard.users')" icon="users">
+                {{ $counts['users'] }}
+                <small class="page-subtitle">{{ __('views.admin.dashboard.users_new', ['count' => $counts['users_new']]) }}</small>
+                @php($peak = max(1, max(array_column($signups, 'count'))))
+                <span class="sparkline" role="img" aria-label="{{ __('views.admin.dashboard.signups_trend', ['count' => array_sum(array_column($signups, 'count'))]) }}">
+                    @foreach($signups as $day)
+                        <span class="spark-bar{{ $day['count'] ? '' : ' is-zero' }}" style="--h: {{ max(8, round($day['count'] / $peak * 100)) }}%" title="{{ $day['date']->isoFormat('ll') }}: {{ $day['count'] }}"></span>
+                    @endforeach
+                </span>
+            </x-stat>
         @if($counts['memberships'] !== null)
             <x-stat :label="__('views.admin.dashboard.memberships')" icon="star" tone="purple">
                 {{ $counts['memberships'] }}
@@ -57,8 +75,10 @@
             </x-stat>
         @endif
         <x-stat :label="__('views.admin.dashboard.two_factor_short')" icon="shield" tone="blue">
-            {{ $counts['users'] ? round($counts['two_factor'] / $counts['users'] * 100) : 0 }}%
+            @php($share = $counts['users'] ? round($counts['two_factor'] / $counts['users'] * 100) : 0)
+            {{ $share }}%
             <small class="page-subtitle">{{ __('views.admin.dashboard.two_factor_detail', ['count' => $counts['two_factor'], 'total' => $counts['users']]) }}</small>
+            <span class="meter" aria-hidden="true"><span style="width: {{ $share }}%"></span></span>
         </x-stat>
     </div>
 
@@ -175,7 +195,7 @@
                 <p class="chart-note muted" data-note hidden>{{ __('views.admin.dashboard.one_source') }}</p>
                 <div class="chart-box-small" data-chart role="img" aria-label="{{ __('views.admin.dashboard.sub_title_2') }}"></div>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive" tabindex="0">
                 <table class="table">
                     <thead>
                     <tr>
@@ -209,7 +229,7 @@
                 <p class="chart-note muted" data-note hidden>{{ __('views.admin.dashboard.one_source') }}</p>
                 <div class="chart-box-small" data-chart role="img" aria-label="{{ __('views.admin.dashboard.sub_title_2') }}"></div>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive" tabindex="0">
                 <table class="table">
                     <thead>
                     <tr>

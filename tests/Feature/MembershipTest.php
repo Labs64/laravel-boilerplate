@@ -184,4 +184,18 @@ class MembershipTest extends TestCase
             ->assertOk()
             ->assertSee(__('views.membership.connection.demo'));
     }
+
+    public function test_the_connection_card_says_what_answers_without_showing_the_key(): void
+    {
+        config(['protection.driver' => 'netlicensing', 'protection.connection.api_key' => 'secret-key-123', 'protection.product_number' => 'P-OWN']);
+
+        $this->actingAs($this->createAdmin())->get(route('admin.membership'))
+            ->assertSee(__('views.membership.admin.mode.own'))
+            ->assertSee(__('views.membership.admin.api_key_set'))
+            ->assertSee('P-OWN')
+            ->assertDontSee('secret-key-123');
+
+        config(['protection.product_number' => 'LB-DEMO']);
+        $this->get(route('admin.membership'))->assertSee(__('views.membership.admin.mode.demo'))->assertDontSee('Retired demo');
+    }
 }

@@ -51,7 +51,7 @@ return [
         // a number for a quota (-1: unlimited). Leave one out to see a refusal.
         'features' => ['REPORTS' => true, 'PROJECTS' => 5],
         // Where the link to the shop leads; the membership page when empty.
-        'shop_url' => env('NETLICENSING_FAKE_SHOP_URL'),
+        'shop_url' => null,
         // Minutes an answer is kept, as NetLicensing's "ttl".
         'ttl' => 5,
         // The plans the membership page lists.
@@ -62,11 +62,10 @@ return [
     ],
 
     'connection' => [
-        // Only for BASIC_AUTH: the login of your NetLicensing account.
-        'username' => env('NETLICENSING_USERNAME'),
-        'password' => env('NETLICENSING_PASSWORD'),
+        // An API key of your NetLicensing account (Settings » API keys). The Licensee
+        // role validates plans; the Admin role also lists them and lets app:doctor
+        // check the product. Never commit a real key.
         'api_key' => env('NETLICENSING_APIKEY'),
-        'security_mode' => env('NETLICENSING_SECURITY_MODE', 'APIKEY'), // Allowed values: BASIC_AUTH|APIKEY
     ],
 
     /*
@@ -93,10 +92,9 @@ return [
             'name' => 'name',
         ],
         'shop' => [
-            'success_url' => env('NETLICENSING_SHOP_SUCCESS_URL'),
-            'success_url_title' => env('NETLICENSING_SHOP_SUCCESS_URL_TITLE', 'Return to Laravel Boilerplate'),
-            'cancel_url' => env('NETLICENSING_SHOP_CANCEL_URL'),
-            'cancel_url_title' => env('NETLICENSING_SHOP_CANCEL_URL_TITLE', 'Cancel and return to Laravel Boilerplate'),
+            // The texts of the shop's buttons back to this application.
+            'success_url_title' => 'Return to '.env('APP_NAME', 'Laravel Boilerplate'),
+            'cancel_url_title' => 'Cancel and return to '.env('APP_NAME', 'Laravel Boilerplate'),
             /*
              * NetLicensing refuses return addresses on localhost or an IP address. A local
              * installation sends this name instead: it points to 127.0.0.1 in public DNS,

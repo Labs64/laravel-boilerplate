@@ -24,6 +24,9 @@ return [
      */
     'repository' => 'https://github.com/Labs64/laravel-boilerplate',
 
+    // A link to the repository with its GitHub stars in the top bar of signed-in pages.
+    'repository_badge' => (bool) env('REPOSITORY_BADGE', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

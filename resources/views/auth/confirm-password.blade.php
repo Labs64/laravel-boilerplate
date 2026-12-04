@@ -1,6 +1,7 @@
 @extends('auth.layouts.auth')
 
 @section('title', __('views.auth.confirm_password.header'))
+@section('subtitle', __('views.auth.confirm_password.subtitle'))
 
 @section('content')
     <form method="POST" action="{{ route('password.confirm.store') }}">

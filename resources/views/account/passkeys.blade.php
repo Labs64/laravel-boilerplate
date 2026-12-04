@@ -1,6 +1,9 @@
 <div class="card public-panel" id="account-passkeys">
-    <h3>{{ __('views.account.passkeys.header') }}</h3>
-    <p>{{ __('views.account.passkeys.intro') }}</p>
+    <div class="setting-head">
+        <h3>{{ __('views.account.passkeys.header') }}</h3>
+        <span class="chip {{ $user->passkeys->isNotEmpty() ? 'chip-on' : 'chip-off' }}">{{ trans_choice('views.account.passkeys.count', $user->passkeys->count(), ['count' => $user->passkeys->count()]) }}</span>
+    </div>
+    <p class="muted">{{ __('views.account.passkeys.intro') }}</p>
 
     @foreach($user->passkeys as $passkey)
         <div class="account-provider">

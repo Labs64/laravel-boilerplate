@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auth\User\SocialAccount;
 use App\Models\Auth\User\User;
 use App\Models\Protection\ProtectionValidation;
+use App\Support\Attention;
 use App\Support\LogStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class DashboardController extends Controller
      * newest users, the latest changes and the logs, each for the viewers whose
      * permissions open the screen it leads to.
      */
-    public function index(Request $request): View
+    public function index(Request $request, Attention $attention): View
     {
         /** @var User $viewer */
         $viewer = $request->user();
@@ -40,10 +41,31 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'counts' => $counts,
+            'attention' => $attention->for($viewer),
+            'quickActions' => $attention->quickActions($viewer),
+            'signups' => $this->signups(),
             'doctorFailures' => collect((new Doctor)->checks())->reject(fn (array $row) => $row['ok'])->values(),
             'recentUsers' => $viewer->can('users.manage') ? User::latest()->limit(6)->get() : null,
-            'recentActivity' => $viewer->can('activity.view') ? Activity::with('causer')->latest()->limit(8)->get() : null,
+            'recentActivity' => $viewer->can('activity.view') ? Activity::with('causer')->latest()->limit(6)->get() : null,
         ]);
+    }
+
+    /**
+     * New accounts on each of the last 14 days, oldest first. Grouped in PHP so
+     * that it works the same on SQLite, MariaDB and PostgreSQL.
+     *
+     * @return list<array{date: Carbon, count: int}>
+     */
+    private function signups(): array
+    {
+        $first = now()->subDays(13)->startOfDay();
+        $byDay = User::where('created_at', '>=', $first)->pluck('created_at')
+            ->countBy(fn ($created) => Carbon::parse($created)->toDateString());
+
+        return collect(range(0, 13))->map(fn (int $offset) => [
+            'date' => $first->copy()->addDays($offset),
+            'count' => (int) ($byDay[$first->copy()->addDays($offset)->toDateString()] ?? 0),
+        ])->all();
     }
 
     public function getLogChartData(Request $request, LogStats $logs): JsonResponse

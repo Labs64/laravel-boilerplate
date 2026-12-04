@@ -28,7 +28,7 @@ class AdminDashboardTest extends TestCase
 
     public static function adminPages(): array
     {
-        return [['/admin'], ['/admin/users'], ['/admin/users/restore'], ['/admin/membership']];
+        return [['/admin'], ['/admin/users'], ['/admin/membership']];
     }
 
     #[DataProvider('adminPages')]
@@ -138,5 +138,37 @@ class AdminDashboardTest extends TestCase
         $this->get('/admin/log-viewer')->assertRedirect(route('login'));
         $this->actingAs($this->createUser())->get('/admin/log-viewer')->assertForbidden();
         $this->actingAs($this->createAdmin())->get('/admin/log-viewer')->assertOk();
+    }
+
+    public function test_the_dashboard_lists_what_needs_attention_with_links_to_act(): void
+    {
+        $this->createUser(['email' => 'pending@example.com', 'confirmed' => false]);
+        $this->createAdmin(['email' => 'second-admin@example.com']);
+
+        $this->actingAs($this->createAdmin())->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('id="attention"', false)
+            ->assertSee(trans_choice('views.admin.dashboard.todo.unconfirmed', 1, ['count' => 1]))
+            // Neither administrator has turned on two-factor authentication.
+            ->assertSee(trans_choice('views.admin.dashboard.todo.admins_without_two_factor', 2, ['count' => 2]))
+            ->assertSee(route('admin.users.create'), false);
+    }
+
+    public function test_the_dashboard_says_when_nothing_needs_attention(): void
+    {
+        $admin = $this->createAdmin();
+        $admin->forceFill(['two_factor_secret' => encrypt('x'), 'two_factor_confirmed_at' => now()])->save();
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertSee(__('views.admin.dashboard.todo.all_clear'));
+    }
+
+    public function test_the_users_counter_shows_fourteen_days_of_sign_ups(): void
+    {
+        $this->createUser(['email' => 'today@example.com']);
+
+        $page = $this->actingAs($this->createAdmin())->get(route('admin.dashboard'))->getContent();
+
+        $this->assertSame(14, substr_count($page, 'class="spark-bar'));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Auth\User\User;
+use App\Models\Protection\ProtectionValidation;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,11 +14,32 @@ use NetLicensing\RestException;
 
 class MembershipController extends Controller
 {
+    /**
+     * Who has a valid plan, as NetLicensing last answered: a summary, then every
+     * user with their plan, when it was checked, and a way to check again.
+     */
     public function index(): View
     {
         $users = User::with(['roles', 'protectionValidation'])->sortable(['email' => 'asc'])->paginate();
 
-        return view('admin.membership', ['users' => $users]);
+        return view('admin.membership', ['users' => $users, 'summary' => $this->summary()]);
+    }
+
+    /**
+     * @return array{valid: int, invalid: int, unchecked: int, exempt: int}
+     */
+    private function summary(): array
+    {
+        $exempt = User::whereHas('roles', fn ($roles) => $roles->whereIn('name', (array) config('protection.except_roles')))->pluck('id');
+        $valid = ProtectionValidation::validUserIds((string) config('protection.membership.product_module_number'))->diff($exempt);
+        $checked = ProtectionValidation::pluck('user_id')->unique()->diff($exempt);
+
+        return [
+            'valid' => $valid->count(),
+            'invalid' => $checked->diff($valid)->count(),
+            'unchecked' => User::whereNotIn('id', $checked->merge($exempt)->all())->count(),
+            'exempt' => $exempt->count(),
+        ];
     }
 
     /** Asks NetLicensing again, even while the stored answer is still current. */

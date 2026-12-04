@@ -515,4 +515,54 @@ class AccountTest extends TestCase
 
         Socialite::shouldReceive('driver')->with($provider)->andReturn($driver);
     }
+
+    public function test_the_account_page_sums_up_who_you_are_and_how_well_you_are_protected(): void
+    {
+        $user = $this->createUser(['name' => 'Jane Example', 'email' => 'jane@example.com']);
+
+        $this->actingAs($user)->get(route('account'))
+            ->assertOk()
+            ->assertSee('id="account-summary"', false)
+            ->assertSee('authenticated')
+            ->assertSee(__('views.account.summary.level.password'))
+            ->assertSee(__('views.account.two_factor.off'));
+
+        $user->forceFill(['two_factor_secret' => encrypt('secret'), 'two_factor_confirmed_at' => now()])->save();
+
+        $this->actingAs($user)->get(route('account'))
+            ->assertSee(__('views.account.summary.level.two_factor'))
+            ->assertSee(__('views.account.two_factor.on'));
+    }
+
+    public function test_the_forms_for_a_new_password_and_deletion_open_when_they_have_an_error(): void
+    {
+        $user = $this->createUser();
+        $this->actingAs($user);
+
+        $this->get(route('account'))
+            ->assertSee('<details class="account-fold" id="password-fold" >', false)
+            ->assertSee('<details class="account-fold" id="delete-fold" >', false);
+
+        $this->from(route('account'))->put(route('account.password'), ['form' => 'password', 'current_password' => 'wrong', 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])
+            ->assertRedirect(route('account'));
+        $this->get(route('account'))
+            ->assertSee('<details class="account-fold" id="password-fold" open>', false)
+            ->assertSee('<details class="account-fold" id="delete-fold" >', false);
+
+        $this->from(route('account'))->delete(route('account.destroy'), ['form' => 'delete', 'password' => 'wrong'])
+            ->assertRedirect(route('account'));
+        $this->get(route('account'))
+            ->assertSee('<details class="account-fold" id="delete-fold" open>', false);
+    }
+
+    public function test_the_protection_hint_names_what_is_still_missing(): void
+    {
+        $user = $this->createUser();
+        $user->passkeys()->create(['name' => 'Laptop', 'credential_id' => 'id-laptop'.$user->id, 'credential' => ['id' => 'x']]);
+
+        $this->actingAs($user)->get(route('account'))
+            ->assertSee(__('views.account.summary.level.passkey'))
+            ->assertSee(__('views.account.summary.hint.passkey'))
+            ->assertDontSee(__('views.account.summary.hint.password'));
+    }
 }

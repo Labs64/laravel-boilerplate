@@ -11,7 +11,7 @@
             @if($custom->isEmpty())
                 <div class="card-body"><p class="muted">{{ __('views.admin.permissions.custom.none') }}</p></div>
             @else
-                <div class="table-responsive">
+                <div class="table-responsive" tabindex="0">
                     <table class="table">
                         <thead>
                         <tr>

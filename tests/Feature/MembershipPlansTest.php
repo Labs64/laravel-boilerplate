@@ -167,7 +167,7 @@ class MembershipPlansTest extends TestCase
         $this->actingAs($user)->get(route('protection.membership'))
             ->assertOk()
             ->assertSee(route('protection.membership.check'), false)
-            ->assertSee(__('views.membership.page.expires_soon', ['days' => 5]));
+            ->assertSee(trans_choice('views.membership.page.expires_soon', 5, ['days' => 5]));
     }
 
     public function test_no_warning_is_shown_for_a_licence_that_lasts(): void

@@ -17,7 +17,7 @@
             <p>{{ __('views.membership.state.until', ['date' => \Illuminate\Support\Carbon::parse($status['expires'])->isoFormat('LL')]) }}</p>
         @endif
         @if($status['daysLeft'] !== null && $status['daysLeft'] >= 0 && $status['daysLeft'] <= 14)
-            <div class="alert alert-warning" role="status">{{ __('views.membership.page.expires_soon', ['days' => $status['daysLeft']]) }}</div>
+            <div class="alert alert-warning" role="status">{{ trans_choice('views.membership.page.expires_soon', $status['daysLeft'], ['days' => $status['daysLeft']]) }}</div>
         @endif
     @else
         <div><x-status :on="false" yes="" :no="__('views.membership.state.inactive')" /></div>

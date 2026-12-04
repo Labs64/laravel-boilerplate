@@ -1,6 +1,7 @@
 @extends('auth.layouts.auth')
 
 @section('title', __('views.auth.two_factor.header'))
+@section('subtitle', __('views.auth.two_factor.subtitle'))
 
 @section('content')
     <form method="POST" action="{{ route('two-factor.login.store') }}">

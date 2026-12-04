@@ -146,7 +146,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users');
         Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
         Route::post('users/{user}/invite', [UserController::class, 'resendInvite'])->name('users.invite');
-        Route::get('users/restore', [UserController::class, 'restore'])->name('users.restore');
         Route::get('users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::post('users/{id}/restore', [UserController::class, 'restoreUser'])->name('users.restore-user');

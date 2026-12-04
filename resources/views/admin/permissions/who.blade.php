@@ -78,7 +78,7 @@
 
                 <section class="card mt-4">
                     <div class="card-header"><h2 class="card-title">{{ __('views.admin.permissions.who.people_title') }}</h2></div>
-                    <div class="table-responsive">
+                    <div class="table-responsive" tabindex="0">
                         <table class="table">
                             <thead>
                             <tr>

@@ -35,7 +35,6 @@ class LicensingDiagnosticsTest extends TestCase
         config([
             'protection.product_number' => 'PRODUCT-1',
             'protection.membership.product_module_number' => 'MODULE-1',
-            'protection.connection.security_mode' => 'APIKEY',
             'protection.connection.api_key' => 'a-key',
         ]);
     }
@@ -73,26 +72,14 @@ class LicensingDiagnosticsTest extends TestCase
         $this->artisan('app:doctor')->assertSuccessful();
     }
 
-    public function test_a_mistyped_security_mode_is_named(): void
-    {
-        config(['protection.connection.security_mode' => 'APIKYE']);
-
-        $output = $this->doctor();
-        $this->assertStringContainsString('NETLICENSING_SECURITY_MODE', $output);
-        $this->assertStringContainsString('APIKYE', $output);
-    }
-
-    public function test_a_missing_key_is_named_for_the_chosen_mode(): void
+    public function test_a_missing_api_key_is_named(): void
     {
         config(['protection.connection.api_key' => null]);
 
         $output = $this->doctor();
         $this->assertStringContainsString('NETLICENSING_APIKEY', $output);
-
-        config(['protection.connection.security_mode' => 'BASIC_AUTH', 'protection.connection.username' => null]);
-
-        $output = $this->doctor();
-        $this->assertStringContainsString('NETLICENSING_USERNAME', $output);
+        $this->assertStringNotContainsString('SECURITY_MODE', $output);
+        $this->assertStringNotContainsString('NETLICENSING_USERNAME', $output);
     }
 
     public function test_a_missing_product_or_module_number_is_named(): void

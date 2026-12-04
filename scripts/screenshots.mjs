@@ -27,8 +27,9 @@ page.setDefaultTimeout(10000);
 const shoot = async (name, path, ready) => {
     await page.goto(base + path, { waitUntil: 'networkidle' });
     await ready?.();
-    // The development toolbar and the focus ring do not belong in a picture.
-    await page.addStyleTag({ content: '.phpdebugbar { display: none !important; }' });
+    // The development toolbar, the focus ring and the installation checks of this
+    // machine (#doctor) do not belong in a picture.
+    await page.addStyleTag({ content: '.phpdebugbar, #doctor { display: none !important; }' });
     await page.evaluate(() => document.activeElement?.blur());
     await page.screenshot({ path: `${directory}${name}.png` });
     console.log(`  ${name}.png`);

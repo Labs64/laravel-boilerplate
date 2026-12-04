@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Mockery;
+use NetLicensing\Context;
 use NetLicensing\NetLicensingCurl;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
@@ -189,12 +190,14 @@ class NetLicensingTest extends TestCase
         $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
     }
 
-    public function test_access_is_blocked_when_the_security_mode_is_unknown(): void
+    public function test_the_connection_always_uses_the_api_key(): void
     {
-        config(['protection.connection.security_mode' => 'APIKYE']);
-        $this->curl->shouldReceive('toArray')->andReturn(['httpStatusCode' => 0]);
+        config(['protection.connection.api_key' => 'the-key']);
 
-        $this->actingAs($this->createUser())->get(route('member.example'))->assertInternalServerError();
+        $context = app('netlicensing')->context();
+
+        $this->assertSame(Context::APIKEY_IDENTIFICATION, $context->getSecurityMode());
+        $this->assertSame('the-key', $context->getApiKey());
     }
 
     /** Answers token requests like NetLicensing does, and records what was sent. */

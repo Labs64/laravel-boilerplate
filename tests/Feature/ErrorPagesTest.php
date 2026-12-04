@@ -65,4 +65,17 @@ class ErrorPagesTest extends TestCase
             $this->get("/_status/{$status}")->assertStatus($status)->assertSee('error-page', false);
         }
     }
+
+    public function test_an_error_page_names_the_application_and_offers_a_retry_where_it_helps(): void
+    {
+        Route::get('/_expired', fn () => abort(419));
+
+        $this->get('/_expired')
+            ->assertSee('class="error-brand"', false)
+            ->assertSee(config('app.name'))
+            ->assertSee(__('views.errors.retry'))
+            ->assertSee('Labs64.IO');
+
+        $this->get('/_missing')->assertDontSee(__('views.errors.retry'));
+    }
 }

@@ -41,14 +41,14 @@ class DocumentationTest extends TestCase
      */
     public function test_the_boost_guidelines_keep_our_guide(): void
     {
-        foreach (['AGENTS.md', 'CLAUDE.md'] as $file) {
+        foreach (['AGENTS.md'] as $file) {
             $contents = File::get(base_path($file));
 
             $this->assertSame(1, substr_count($contents, '<laravel-boost-guidelines>'), $file);
             $this->assertSame(1, substr_count($contents, '</laravel-boost-guidelines>'), $file);
         }
 
-        $this->assertStringStartsWith('@AGENTS.md', File::get(base_path('CLAUDE.md')));
+        $this->assertSame('@AGENTS.md', trim(File::get(base_path('CLAUDE.md'))));
 
         [$guide] = explode('<laravel-boost-guidelines>', File::get(base_path('AGENTS.md')));
 

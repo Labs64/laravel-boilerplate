@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use NetLicensing\Context;
 use NetLicensing\NetLicensingService;
 use NetLicensing\RestException;
 use Symfony\Component\HttpFoundation\Response;
@@ -63,10 +62,6 @@ class Protection
             return true;
         }
 
-        return match (strtoupper((string) config('protection.connection.security_mode'))) {
-            Context::BASIC_AUTHENTICATION => empty(config('protection.connection.username')) || empty(config('protection.connection.password')),
-            Context::APIKEY_IDENTIFICATION => empty(config('protection.connection.api_key')),
-            default => false,
-        };
+        return empty(config('protection.connection.api_key'));
     }
 }

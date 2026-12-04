@@ -5,51 +5,50 @@
 @section('content')
     @include('admin.users.invite-link')
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table details-table">
-                <tbody>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_0') }}</th>
-                    <td><img class="avatar-img" src="{{ $user->avatar }}" alt="" width="64" height="64"></td>
-                </tr>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_1') }}</th>
-                    <td class="wrap">{{ $user->name }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_2') }}</th>
-                    <td><a href="mailto:{{ $user->email }}">{{ $user->email }}</a></td>
-                </tr>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_3') }}</th>
-                    <td>{{ $user->roles->pluck('name')->implode(', ') }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_4') }}</th>
-                    <td><x-status :on="$user->active" :yes="__('views.admin.users.show.active')" :no="__('views.admin.users.show.inactive')" /></td>
-                </tr>
-                <tr>
-                    <th scope="row">{{ __('views.admin.users.show.table_header_5') }}</th>
-                    <td><x-status :on="$user->confirmed" :yes="__('views.admin.users.show.confirmed')" :no="__('views.admin.users.show.not_confirmed')" off="yellow" /></td>
-                </tr>
-                @foreach(['table_header_6' => $user->created_at, 'table_header_7' => $user->updated_at, 'table_header_8' => $user->last_login] as $label => $date)
-                    <tr>
-                        <th scope="row">{{ __("views.admin.users.show.{$label}") }}</th>
-                        <td class="wrap">{{ $date ? "{$date} ({$date->diffForHumans()})" : __('views.admin.users.show.never') }}</td>
-                    </tr>
+    {{-- Who this is, their state, and what can be done with the account. --}}
+    <section class="card account-summary" id="user-summary" aria-label="{{ $user->name }}">
+        <span class="account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+        <div class="account-summary-main">
+            <p class="account-summary-name">{{ $user->name }}</p>
+            <p><a href="mailto:{{ $user->email }}">{{ $user->email }}</a></p>
+            <p class="chips chips-inline mt-2">
+                @foreach($user->roles as $role)
+                    <span class="chip">{{ $role->name }}</span>
                 @endforeach
-                </tbody>
-            </table>
+                <x-status :on="$user->active" :yes="__('views.admin.users.show.active')" :no="__('views.admin.users.show.inactive')" />
+                <x-status :on="$user->confirmed" :yes="__('views.admin.users.show.confirmed')" :no="__('views.admin.users.show.not_confirmed')" off="yellow" />
+            </p>
         </div>
-    </div>
-
-    @if($canChange)
-        <form class="mt-4" method="POST" action="{{ route('admin.users.invite', $user) }}">
-            @csrf
-            <button class="btn btn-outline" type="submit">{{ __('views.admin.users.invite.resend') }}</button>
-        </form>
-    @endif
+        <div class="user-summary-actions">
+            @if($canChange)
+                <a class="btn btn-primary btn-sm" href="{{ route('admin.users.edit', $user) }}"><x-icon name="edit" /> {{ __('views.admin.users.index.edit') }}</a>
+                <form method="POST" action="{{ route('admin.users.invite', $user) }}">
+                    @csrf
+                    <button class="btn btn-outline btn-sm" type="submit">{{ __('views.admin.users.invite.resend') }}</button>
+                </form>
+            @endif
+            @if(auth()->user()->hasRole('administrator') && ! $user->hasRole('administrator'))
+                <form method="POST" action="{{ route('admin.users.impersonate', $user) }}">
+                    @csrf
+                    <button class="btn btn-outline btn-sm" type="submit"><x-icon name="user-check" /> {{ __('views.admin.users.index.impersonate') }}</button>
+                </form>
+            @endif
+        </div>
+        <dl class="user-facts">
+            @foreach(['joined' => $user->created_at, 'last_login' => $user->last_login, 'updated' => $user->updated_at] as $label => $date)
+                <div>
+                    <dt>{{ __("views.admin.users.show.{$label}") }}</dt>
+                    <dd>
+                        @if($date)
+                            <time datetime="{{ $date->toIso8601String() }}" title="{{ $date->isoFormat('LLL') }}">{{ $date->diffForHumans() }}</time>
+                        @else
+                            <span class="muted">{{ __('views.admin.users.show.never') }}</span>
+                        @endif
+                    </dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
 
     <section class="card mt-4" id="access">
         <div class="card-header">
@@ -58,7 +57,7 @@
         <div class="card-body">
             <p class="muted">{{ __('views.admin.access.intro') }}</p>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
             <table class="table access-table">
                 <thead>
                 <tr>

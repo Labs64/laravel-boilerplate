@@ -7,11 +7,18 @@
 
     <div class="card">
         <div class="card-header table-tools">
+            <nav class="users-filter" aria-label="{{ __('views.admin.users.index.filter') }}">
+                <a href="{{ route('admin.users', array_filter(['q' => request('q')])) }}" @if(! $showingDeleted) aria-current="page" @endif>{{ __('views.admin.users.index.filter_current') }}</a>
+                <a href="{{ route('admin.users', array_filter(['deleted' => 1, 'q' => request('q')])) }}" @if($showingDeleted) aria-current="page" @endif>{{ __('views.admin.users.index.filter_deleted', ['count' => $deletedCount]) }}</a>
+            </nav>
             <span class="muted text-small table-count">{{ __('views.admin.users.index.count', ['count' => $users->total()]) }}</span>
             <x-search :label="__('views.admin.users.index.search')" />
             <a class="btn btn-primary btn-sm" href="{{ route('admin.users.create') }}">{{ __('views.admin.users.index.create') }}</a>
         </div>
-        <div class="table-responsive">
+        @if($showingDeleted)
+            <p class="muted text-small users-deleted-hint">{{ __('views.admin.users.index.deleted_hint') }}</p>
+        @endif
+        <div class="table-responsive" tabindex="0">
             <table class="table">
                 <thead>
                 <tr>
@@ -28,7 +35,11 @@
                     <tr>
                         <td>
                             <span class="cell-person">
-                                <a href="{{ route('admin.users.show', [$user->id]) }}">{{ $user->name }}</a>
+                                @if($showingDeleted)
+                                    <strong>{{ $user->name }}</strong>
+                                @else
+                                    <a href="{{ route('admin.users.show', [$user->id]) }}">{{ $user->name }}</a>
+                                @endif
                                 <small class="muted">{{ $user->email }}</small>
                             </span>
                         </td>
@@ -60,6 +71,15 @@
                         </td>
                         <td>
                             <div class="row-actions">
+                                @if($showingDeleted)
+                                <form method="POST" action="{{ route('admin.users.restore-user', [$user->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline btn-sm" aria-label="{{ __('views.admin.users.index.restore') }} {{ $user->email }}">
+                                        <x-icon name="restore" />
+                                        {{ __('views.admin.users.index.restore') }}
+                                    </button>
+                                </form>
+                                @else
                                 <a class="btn btn-outline btn-sm" href="{{ route('admin.users.show', [$user->id]) }}" title="{{ __('views.admin.users.index.show') }}" aria-label="{{ __('views.admin.users.index.show') }} {{ $user->email }}">
                                     <x-icon name="eye" />
                                 </a>
@@ -85,12 +105,13 @@
                                         </button>
                                     </form>
                                 @endif
+                                @endif
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="6">{{ __('views.admin.users.index.empty_search') }}</td>
+                        <td colspan="6">{{ request('q') ? __('views.admin.users.index.empty_search') : ($showingDeleted ? __('views.admin.users.index.empty_restore') : __('views.admin.users.index.empty_search')) }}</td>
                     </tr>
                 @endforelse
                 </tbody>

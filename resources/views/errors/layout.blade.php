@@ -22,15 +22,30 @@
         @endif
     </head>
     <body>
-        <main class="error-page">
-            <div class="error-content">
-                <div class="error-code">{{ $code }}</div>
-                <h1 class="error-title">{{ $title }}</h1>
-                <p class="error-message">{{ $message }}</p>
-                <div class="error-actions">
-                    <a class="btn btn-primary" href="{{ url('/') }}">{{ __('views.errors.home') }}</a>
+        <div class="error-shell">
+            <header>
+            <a class="error-brand" href="{{ url('/') }}">
+                <span class="error-brand-mark" aria-hidden="true">{{ mb_strtoupper(mb_substr(config('app.name'), 0, 1)) }}</span>
+                {{ config('app.name') }}
+            </a>
+            </header>
+            <main class="error-page">
+                <div class="error-content">
+                    <p class="error-code" aria-hidden="true">{{ $code }}</p>
+                    <h1 class="error-title">{{ $title }}</h1>
+                    <p class="error-message">{{ $message }}</p>
+                    <div class="error-actions">
+                        {{-- Reloading helps only where the cause passes: an expired form, a rate limit, a failure or maintenance. --}}
+                        @if(in_array($code, [419, 429, 500, 503], true))
+                            <a class="btn btn-primary" href="{{ url()->current() }}">{{ __('views.errors.retry') }}</a>
+                            <a class="btn btn-outline" href="{{ url('/') }}">{{ __('views.errors.home') }}</a>
+                        @else
+                            <a class="btn btn-primary" href="{{ url('/') }}">{{ __('views.errors.home') }}</a>
+                        @endif
+                    </div>
                 </div>
-            </div>
-        </main>
+            </main>
+            <footer class="error-footer">@include('partials.supporters')</footer>
+        </div>
     </body>
 </html>

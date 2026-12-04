@@ -1,8 +1,14 @@
 <div class="card public-panel" id="account-two-factor">
-    <h3>{{ __('views.account.two_factor.header') }}</h3>
+    <div class="setting-head">
+        <h3>{{ __('views.account.two_factor.header') }}</h3>
+        @if($user->hasEnabledTwoFactorAuthentication())
+            <span class="chip chip-on">{{ __('views.account.two_factor.on') }}</span>
+        @else
+            <span class="chip chip-off">{{ __('views.account.two_factor.off') }}</span>
+        @endif
+    </div>
 
     @if($user->hasEnabledTwoFactorAuthentication())
-        <p><x-status :on="true" :yes="__('views.account.two_factor.enabled')" /></p>
         <p>{{ __('views.account.two_factor.recovery_intro') }}</p>
         <ul class="recovery-codes">
             @foreach($user->recoveryCodes() as $code)

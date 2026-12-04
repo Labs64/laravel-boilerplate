@@ -2,7 +2,6 @@
 
 namespace App\Helpers\Protection;
 
-use NetLicensing\Context;
 use NetLicensing\NetLicensingService;
 use NetLicensing\ProductModuleService;
 use NetLicensing\ProductService;
@@ -24,26 +23,11 @@ class Diagnostics
      */
     public function settings(): array
     {
-        $mode = strtoupper((string) config('protection.connection.security_mode'));
-
         $rows = [[
-            'label' => 'Licensing: security mode',
-            'ok' => in_array($mode, [Context::APIKEY_IDENTIFICATION, Context::BASIC_AUTHENTICATION], true),
-            'hint' => sprintf('Security mode "%s" is unknown: set NETLICENSING_SECURITY_MODE to APIKEY or BASIC_AUTH.', config('protection.connection.security_mode')),
+            'label' => 'Licensing: API key',
+            'ok' => filled(config('protection.connection.api_key')),
+            'hint' => 'Set NETLICENSING_APIKEY to an API key of your NetLicensing account.'.$this->step('7-api-key'),
         ]];
-
-        $rows[] = match ($mode) {
-            Context::BASIC_AUTHENTICATION => [
-                'label' => 'Licensing: user name and password',
-                'ok' => filled(config('protection.connection.username')) && filled(config('protection.connection.password')),
-                'hint' => 'Set NETLICENSING_USERNAME and NETLICENSING_PASSWORD (security mode BASIC_AUTH).'.$this->step('7-api-key'),
-            ],
-            default => [
-                'label' => 'Licensing: API key',
-                'ok' => filled(config('protection.connection.api_key')),
-                'hint' => 'Set NETLICENSING_APIKEY (security mode APIKEY).'.$this->step('7-api-key'),
-            ],
-        };
 
         $rows[] = [
             'label' => 'Licensing: product',
@@ -106,7 +90,7 @@ class Diagnostics
             return $row(true);
         } catch (RestException) {
             return match (NetLicensingService::getInstance()->lastCurlInfo()->httpStatusCode ?? null) {
-                401 => $row(false, 'NetLicensing rejected the credentials: check NETLICENSING_APIKEY (or the user name and password) and NETLICENSING_SECURITY_MODE.'),
+                401 => $row(false, 'NetLicensing rejected the credentials: check NETLICENSING_APIKEY.'),
                 403 => $row(false, "NetLicensing accepted the credentials, but the role of the key may not read the {$what}. Checking a licence can still work; use a key with the Admin role to check this here."),
                 400, 404 => $row(false, "NetLicensing does not know the {$what} for this key: check {$setting}."),
                 default => $row(false, 'NetLicensing answered with an error: see the log.'.$this->step('12-troubleshooting')),

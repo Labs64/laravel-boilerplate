@@ -45,7 +45,7 @@ class HomeTest extends TestCase
             ->assertSee(__('views.membership.state.active'))
             ->assertSee(__('views.home.security_two_factor'))
             ->assertSee(route('account').'#group-security', false)
-            ->assertSee('<a href="'.route('announcements').'">Maintenance on Friday</a>', false);
+            ->assertSee('<a href="'.route('announcements').'#announcement-', false)->assertSee('">Maintenance on Friday</a>', false);
     }
 
     public function test_an_area_disappears_when_its_permission_is_unticked_for_the_role(): void
@@ -97,5 +97,26 @@ class HomeTest extends TestCase
 
         $migration->down();
         $this->assertSame(['custom.thing'], json_decode((string) DB::table('roles')->where('id', $role->id)->value('permissions'), true));
+    }
+
+    public function test_a_new_account_sees_its_setup_progress_with_the_next_steps(): void
+    {
+        $this->actingAs($this->createUser())->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="home-setup"', false)
+            ->assertSee(__('views.home.setup.progress', ['done' => 1, 'total' => 3]))
+            ->assertSee(__('views.home.setup.two_factor_action'));
+    }
+
+    public function test_a_manager_sees_the_work_waiting_and_quick_actions(): void
+    {
+        $this->createUser(['email' => 'pending@example.com', 'confirmed' => false]);
+        $manager = $this->createUserWithPermissions(['admin.access', 'users.manage', 'announcements.view', 'announcements.manage']);
+
+        $this->actingAs($manager)->get(route('home'))
+            ->assertSee('id="home-admin"', false)
+            ->assertSee(route('admin.users.create'), false)
+            ->assertSee(route('admin.announcements.create'), false)
+            ->assertSee(trans_choice('views.admin.dashboard.todo.unconfirmed', 1, ['count' => 1]));
     }
 }
