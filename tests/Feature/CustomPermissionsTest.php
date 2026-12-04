@@ -73,8 +73,8 @@ class CustomPermissionsTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $manager = User::whereEmailIs('manager.laravel@labs64.com')->firstOrFail();
-        $member = User::whereEmailIs('demo.laravel@labs64.com')->firstOrFail();
+        $manager = User::whereEmailIs('manager.laravel@local.local')->firstOrFail();
+        $member = User::whereEmailIs('demo.laravel@local.local')->firstOrFail();
 
         $this->actingAs($manager)->get('/admin/users')->assertOk();
         $this->get('/admin/roles')->assertForbidden();

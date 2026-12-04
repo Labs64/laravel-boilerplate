@@ -126,9 +126,9 @@ return [
      * @var array<int, array{label: string, email: string, password: string}>
      */
     'sample_users' => [
-        ['label' => 'views.welcome.admin_label', 'email' => 'admin.laravel@labs64.com', 'password' => 'admin'],
-        ['label' => 'views.welcome.manager_label', 'email' => 'manager.laravel@labs64.com', 'password' => 'manager'],
-        ['label' => 'views.welcome.demo_label', 'email' => 'demo.laravel@labs64.com', 'password' => 'demo'],
+        ['label' => 'views.welcome.admin_label', 'email' => 'admin.laravel@local.local', 'password' => 'admin'],
+        ['label' => 'views.welcome.manager_label', 'email' => 'manager.laravel@local.local', 'password' => 'manager'],
+        ['label' => 'views.welcome.demo_label', 'email' => 'demo.laravel@local.local', 'password' => 'demo'],
     ],
 
     /*

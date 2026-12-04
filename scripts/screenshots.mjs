@@ -36,7 +36,7 @@ const shoot = async (name, path, ready) => {
 
 await shoot('sign-in', '/login');
 
-await page.fill('#email', 'admin.laravel@labs64.com');
+await page.fill('#email', 'admin.laravel@local.local');
 await page.fill('#password', 'admin');
 await page.click('form button[type="submit"]');
 await page.waitForURL((url) => !url.pathname.endsWith('/login'));

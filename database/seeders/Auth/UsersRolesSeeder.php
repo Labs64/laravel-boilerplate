@@ -23,9 +23,9 @@ class UsersRolesSeeder extends Seeder
         $this->truncate('users_roles');
 
         $data = [
-            'admin.laravel@labs64.com' => ['administrator', 'authenticated'],
-            'manager.laravel@labs64.com' => ['manager', 'authenticated'],
-            'demo.laravel@labs64.com' => 'authenticated',
+            'admin.laravel@local.local' => ['administrator', 'authenticated'],
+            'manager.laravel@local.local' => ['manager', 'authenticated'],
+            'demo.laravel@local.local' => 'authenticated',
         ];
 
         foreach ($data as $email => $role) {

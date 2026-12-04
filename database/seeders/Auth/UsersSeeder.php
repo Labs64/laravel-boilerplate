@@ -26,7 +26,7 @@ class UsersSeeder extends Seeder
         $users = [
             [
                 'name' => 'Admin',
-                'email' => 'admin.laravel@labs64.com',
+                'email' => 'admin.laravel@local.local',
                 'password' => bcrypt('admin'),
                 'active' => true,
                 'confirmation_code' => (string) Str::uuid(),
@@ -36,7 +36,7 @@ class UsersSeeder extends Seeder
             ],
             [
                 'name' => 'Manager',
-                'email' => 'manager.laravel@labs64.com',
+                'email' => 'manager.laravel@local.local',
                 'password' => bcrypt('manager'),
                 'active' => true,
                 'confirmation_code' => (string) Str::uuid(),
@@ -46,7 +46,7 @@ class UsersSeeder extends Seeder
             ],
             [
                 'name' => 'Demo',
-                'email' => 'demo.laravel@labs64.com',
+                'email' => 'demo.laravel@local.local',
                 'password' => bcrypt('demo'),
                 'active' => true,
                 'confirmation_code' => (string) Str::uuid(),

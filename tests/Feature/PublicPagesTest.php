@@ -15,7 +15,7 @@ class PublicPagesTest extends TestCase
         config(['app.show_sample_users' => false]);
 
         $this->get('/')->assertOk();
-        $this->get('/login')->assertOk()->assertDontSee('admin.laravel@labs64.com');
+        $this->get('/login')->assertOk()->assertDontSee('admin.laravel@local.local');
     }
 
     public function test_the_landing_page_offers_the_sample_accounts_when_switched_on(): void
@@ -25,10 +25,10 @@ class PublicPagesTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee(__('views.welcome.feature.areas.title'))
-            ->assertSee('href="'.e(route('login', ['sample' => 'demo.laravel@labs64.com'])).'"', false);
+            ->assertSee('href="'.e(route('login', ['sample' => 'demo.laravel@local.local'])).'"', false);
         $this->get('/login')
             ->assertOk()
-            ->assertSee('admin.laravel@labs64.com')
+            ->assertSee('admin.laravel@local.local')
             ->assertSee('data-sample-password="demo"', false);
 
         $this->actingAs($this->createUser())->get('/')->assertRedirect(route('home'));

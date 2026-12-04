@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 
 const base = (process.env.APP_URL || 'http://localhost').replace(/\/$/, '');
 // The sample administrator created by the database seeder.
-const email = process.env.SMOKE_EMAIL || 'admin.laravel@labs64.com';
+const email = process.env.SMOKE_EMAIL || 'admin.laravel@local.local';
 const password = process.env.SMOKE_PASSWORD || 'admin';
 
 if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname) && !process.env.SMOKE_PASSWORD) {
@@ -273,9 +273,9 @@ await check('a role is created with a permission and a person', async () => {
     await page.check('input[name="permissions[]"][value="announcements.view"]');
     await page.click('#permissions button[type="submit"]');
     await page.waitForURL('**/admin/roles/*/edit');
-    await page.fill('#emails', process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@labs64.com');
+    await page.fill('#emails', process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@local.local');
     await page.click('.members-add button[type="submit"]');
-    await page.locator('.members-list', { hasText: process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@labs64.com' }).waitFor();
+    await page.locator('.members-list', { hasText: process.env.SMOKE_USER_EMAIL ?? 'demo.laravel@local.local' }).waitFor();
 });
 
 await check('a level grants a group, and a sensitive grant asks before saving', async () => {
@@ -442,7 +442,7 @@ await check('a user lands on their home page with their areas and no administrat
     // The sample user of a development installation (make setup).
     await signOutFromAccountPage();
     await visit('/login');
-    await page.fill('#email', process.env.SMOKE_USER_EMAIL || 'demo.laravel@labs64.com');
+    await page.fill('#email', process.env.SMOKE_USER_EMAIL || 'demo.laravel@local.local');
     await page.fill('#password', process.env.SMOKE_USER_PASSWORD || 'demo');
     await page.click('form button[type="submit"]');
     await page.waitForURL((url) => !url.pathname.endsWith('/login'));

@@ -69,9 +69,9 @@ This builds the containers, installs everything, creates the database with sampl
 
 | Account | Email | Password |
 | --- | --- | --- |
-| Administrator | `admin.laravel@labs64.com` | `admin` |
-| Manager (users, announcements, dashboard, activity; not roles or logs) | `manager.laravel@labs64.com` | `manager` |
-| Member (the areas only) | `demo.laravel@labs64.com` | `demo` |
+| Administrator | `admin.laravel@local.local` | `admin` |
+| Manager (users, announcements, dashboard, activity; not roles or logs) | `manager.laravel@local.local` | `manager` |
+| Member (the areas only) | `demo.laravel@local.local` | `demo` |
 
 | Service | Address |
 | --- | --- |
