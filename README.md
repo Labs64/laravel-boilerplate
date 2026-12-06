@@ -55,6 +55,8 @@ Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gent
 
 If your application is a paid product, you don't have to build billing and plan logic yourself. Connect [NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) and you set up and manage your memberships and plans in its web interface, not in your code. You create a plan, decide what it includes, and the application follows.
 
+<p align="center"><img src="assets/laravel-boilerplate-plans.svg" alt="Diagram in four steps: you define plans and features in NetLicensing, users buy or change a plan in the NetLicensing Shop, your application asks NetLicensing and opens only what the plan includes, and later renewals, upgrades, downgrades and expiry are picked up by the next check." width="880"></p>
+
 The **Pricing Table** model is the easiest way to do it. You define each plan's features in one place, as an on/off switch or as a quota (five projects, say), and the application reads them. What you can build:
 
 - **Free, Basic and Premium plans.** Users see their plan on Home, on their account page and on the membership page.

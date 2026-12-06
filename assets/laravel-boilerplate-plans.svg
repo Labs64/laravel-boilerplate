@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-labelledby="t d">
+<title id="t">How plans reach your application</title>
+<desc id="d">A diagram in three steps. You define plans and features in NetLicensing. Users buy, upgrade or downgrade in the NetLicensing Shop. Your application asks NetLicensing and opens only what the plan includes. Later the plan is renewed, changed or expires, and the next check sees it.</desc>
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#E14817" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<style>
+.sans{font-family:Roboto,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+</style>
+</defs>
+<rect width="1200" height="480" rx="18" fill="#FFF8F3"/>
+<text x="48" y="58" class="sans" font-size="13" fill="#E14817" font-weight="700" letter-spacing="3.2">HOW PLANS REACH YOUR APPLICATION</text>
+
+<g class="sans">
+<rect x="48" y="86" width="324" height="262" rx="14" fill="#fff" stroke="#EADBD2"/>
+<circle cx="80" cy="120" r="14" fill="#E14817"/><text x="80" y="125" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="104" y="126" font-size="20" font-weight="700" fill="#1F1310">NetLicensing</text>
+<text x="72" y="160" font-size="15" fill="#7A6660">You define plans and their</text>
+<text x="72" y="182" font-size="15" fill="#7A6660">features (Pricing Table).</text>
+<rect x="72" y="204" width="276" height="34" rx="8" fill="#FFF8F3" stroke="#EADBD2"/><text x="88" y="226" font-size="15" font-weight="700" fill="#1F1310">Free</text><text x="332" y="226" font-size="13" fill="#7A6660" text-anchor="end">REPORTS off</text>
+<rect x="72" y="246" width="276" height="34" rx="8" fill="#FFF8F3" stroke="#EADBD2"/><text x="88" y="268" font-size="15" font-weight="700" fill="#1F1310">Basic</text><text x="332" y="268" font-size="13" fill="#7A6660" text-anchor="end">REPORTS on · 5 projects</text>
+<rect x="72" y="288" width="276" height="34" rx="8" fill="#FFF8F3" stroke="#E14817"/><text x="88" y="310" font-size="15" font-weight="700" fill="#1F1310">Premium</text><text x="332" y="310" font-size="13" fill="#7A6660" text-anchor="end">REPORTS on · unlimited</text>
+
+<rect x="438" y="86" width="324" height="262" rx="14" fill="#fff" stroke="#EADBD2"/>
+<circle cx="470" cy="120" r="14" fill="#E14817"/><text x="470" y="125" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="494" y="126" font-size="20" font-weight="700" fill="#1F1310">NetLicensing Shop</text>
+<text x="462" y="160" font-size="15" fill="#7A6660">Users buy, extend, upgrade or</text>
+<text x="462" y="182" font-size="15" fill="#7A6660">downgrade a plan themselves.</text>
+<rect x="462" y="214" width="276" height="40" rx="8" fill="#E14817"/><text x="600" y="239" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Choose a plan</text>
+<text x="462" y="290" font-size="15" fill="#7A6660">Then back to your application,</text>
+<text x="462" y="312" font-size="15" fill="#7A6660">where the new plan counts.</text>
+
+<rect x="828" y="86" width="324" height="262" rx="14" fill="#fff" stroke="#EADBD2"/>
+<circle cx="860" cy="120" r="14" fill="#E14817"/><text x="860" y="125" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="884" y="126" font-size="20" font-weight="700" fill="#1F1310">Your application</text>
+<text x="852" y="160" font-size="15" fill="#7A6660">Asks NetLicensing, then opens</text>
+<text x="852" y="182" font-size="15" fill="#7A6660">only what the plan includes.</text>
+<text x="852" y="222" font-size="14" class="mono" fill="#1F1310">Membership: Premium</text>
+<text x="852" y="250" font-size="14" class="mono" fill="#1F1310">reports.view   ✓ allowed</text>
+<text x="852" y="278" font-size="14" class="mono" fill="#1F1310">expired plan   ✗ blocked</text>
+<text x="852" y="312" font-size="15" fill="#7A6660">A failed check blocks access.</text>
+</g>
+
+<path d="M372 217H430" stroke="#E14817" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M762 217H820" stroke="#E14817" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<text x="600" y="462" class="sans" font-size="14" fill="#7A6660" text-anchor="middle">Diagram. Plans and features are managed in NetLicensing, not in your code.</text>
+<g class="sans"><rect x="438" y="372" width="714" height="62" rx="12" fill="#fff" stroke="#E14817"/><circle cx="470" cy="403" r="14" fill="#E14817"/><text x="470" y="408" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text><text x="494" y="399" font-size="16" font-weight="700" fill="#1F1310">Later: renew, upgrade, downgrade or expire</text><text x="494" y="421" font-size="14" fill="#7A6660">The next check sees the change. No code of yours.</text></g>
+<path d="M990 348V370" stroke="#E14817" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+</svg>
