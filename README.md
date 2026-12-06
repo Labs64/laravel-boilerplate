@@ -51,6 +51,20 @@ Laravel's official starter kits scaffold a front end. This is the back office an
 
 Built on Laravel 13, PHP 8.4+, [Gentelella 4](https://github.com/ColorlibHQ/gentelella) and Vite. Works with MariaDB, MySQL, PostgreSQL and SQLite.
 
+## Sell access: a subscription product
+
+If your application is a paid product, you don't have to build billing and plan logic yourself. Connect [NetLicensing](https://netlicensing.io/?utm_source=Laravel_Boilerplate&utm_medium=github&utm_campaign=laravel_boilerplate&utm_content=readme) and you set up and manage your memberships and plans in its web interface, not in your code. You create a plan, decide what it includes, and the application follows.
+
+The **Pricing Table** model is the easiest way to do it. You define each plan's features in one place, as an on/off switch or as a quota (five projects, say), and the application reads them. What you can build:
+
+- **Free, Basic and Premium plans.** Users see their plan on Home, on their account page and on the membership page.
+- **Subscription-based access.** A role gets a feature only while its plan is valid. Administrators (`protection.except_roles`) always pass.
+- **Feature-level entitlements.** One permission can depend on one plan feature, for example `'reports.view' => ['protection.pricing.product_module_number', 'REPORTS']` in `config/permissions.php`.
+- **Paid upgrades and downgrades.** Users buy, extend or change a plan in the NetLicensing Shop and come back to the application, where the new plan counts at once.
+- **Subscription lifecycle.** Expiry and renewal are checked against NetLicensing, so an expired plan loses access without extra code. A failed check blocks access.
+
+Licensing is off in a new installation and runs offline (`NETLICENSING_DRIVER=fake`) until you connect it. The [NetLicensing Setup guide](https://github.com/Labs64/laravel-boilerplate/wiki/NetLicensing-Setup) walks you through it, and the `add-licensed-feature` skill puts a route or a page behind a plan.
+
 ## Quick start
 
 You need [Docker](https://www.docker.com) with Compose v2, and `make`. Press **Use this template** on GitHub and clone your copy, or try it straight away:
