@@ -29,7 +29,7 @@ class LicensingDiagnosticsTest extends TestCase
         $property = new ReflectionProperty(NetLicensingService::class, 'curl');
         $this->originalCurl = $property->getValue(NetLicensingService::getInstance());
         $this->curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $this->curl->shouldReceive('setHeader', 'removeHeader');
+        $this->curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout');
         $property->setValue(NetLicensingService::getInstance(), $this->curl);
 
         config([

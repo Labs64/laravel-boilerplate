@@ -253,4 +253,14 @@ class SocialLoginTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_the_callback_address_comes_from_app_url_not_from_the_request_host(): void
+    {
+        config(['services.github.client_id' => 'id', 'services.github.client_secret' => 'secret']);
+
+        $location = $this->get('http://attacker.example.net/social/redirect/github')->headers->get('Location');
+
+        parse_str((string) parse_url((string) $location, PHP_URL_QUERY), $query);
+        $this->assertSame(rtrim(config('app.url'), '/').'/social/login/github', $query['redirect_uri'] ?? null);
+    }
 }

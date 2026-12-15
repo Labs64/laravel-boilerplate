@@ -31,7 +31,7 @@ class FakeLicensingTest extends TestCase
         $property = new ReflectionProperty(NetLicensingService::class, 'curl');
         $this->originalCurl = $property->getValue(NetLicensingService::getInstance());
         $curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $curl->shouldReceive('setHeader', 'removeHeader');
+        $curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout');
         $curl->shouldNotReceive('post');
         $curl->shouldNotReceive('get');
         $property->setValue(NetLicensingService::getInstance(), $curl);
