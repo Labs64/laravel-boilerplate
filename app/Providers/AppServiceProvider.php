@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Auth\SocialLoginController;
 use App\Models\Auth\Role\Role;
 use App\Models\Auth\User\User;
 use App\Models\CustomPermission;
@@ -29,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Role::observe(RoleObserver::class);
+
+        $this->anchorSocialCallbacksToAppUrl();
 
         Paginator::defaultView('partials.pagination');
 
@@ -72,5 +75,19 @@ class AppServiceProvider extends ServiceProvider
 
         // Listeners in app/Listeners are discovered automatically from the
         // type of their handle() argument, so there is nothing to register.
+    }
+
+    /**
+     * A relative callback address would otherwise take its host from the request.
+     */
+    private function anchorSocialCallbacksToAppUrl(): void
+    {
+        foreach (SocialLoginController::PROVIDERS as $provider) {
+            $redirect = (string) config("services.{$provider}.redirect");
+
+            if (str_starts_with($redirect, '/')) {
+                config(["services.{$provider}.redirect" => rtrim((string) config('app.url'), '/').$redirect]);
+            }
+        }
     }
 }

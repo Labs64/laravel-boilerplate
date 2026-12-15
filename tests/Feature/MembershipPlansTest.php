@@ -101,7 +101,7 @@ class MembershipPlansTest extends TestCase
         $property = new ReflectionProperty(NetLicensingService::class, 'curl');
         $original = $property->getValue(NetLicensingService::getInstance());
         $curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $curl->shouldReceive('setHeader', 'removeHeader');
+        $curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout');
         $curl->shouldReceive('get', 'post')->andThrow(new \ErrorException('Could not resolve host'));
         $property->setValue(NetLicensingService::getInstance(), $curl);
         $user = $this->createUserWithPermissions(['membership.manage']);
@@ -186,7 +186,7 @@ class MembershipPlansTest extends TestCase
         $property = new ReflectionProperty(NetLicensingService::class, 'curl');
         $original = $property->getValue(NetLicensingService::getInstance());
         $curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $curl->shouldReceive('setHeader', 'removeHeader');
+        $curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout');
         $curl->shouldReceive('get', 'post')->andReturnUsing(function () use ($curl, $status) {
             $curl->httpStatusCode = $status;
 

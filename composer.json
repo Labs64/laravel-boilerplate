@@ -38,11 +38,11 @@
         "colorlibhq/gentelella-laravel": "^1.0.5",
         "diglactic/laravel-breadcrumbs": "^10.1",
         "kyslik/column-sortable": "^8.2",
-        "labs64/netlicensingclient-php": "^2.7",
+        "labs64/netlicensingclient-php": "^2.8",
         "laravel/fortify": "^1.44",
         "laravel/framework": "^13.44",
         "laravel/sanctum": "^4.0",
-        "laravel/socialite": "^5.33",
+        "laravel/socialite": "~5.30.0",
         "laravel/tinker": "^3.2",
         "opcodesio/log-viewer": "^3.24",
         "spatie/laravel-activitylog": "^5.1"

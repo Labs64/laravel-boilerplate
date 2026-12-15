@@ -31,7 +31,7 @@ class NetLicensingTest extends TestCase
 
         $this->originalCurl = $this->curlProperty()->getValue(NetLicensingService::getInstance());
         $this->curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $this->curl->shouldReceive('setHeader', 'removeHeader');
+        $this->curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout');
         $this->curlProperty()->setValue(NetLicensingService::getInstance(), $this->curl);
     }
 

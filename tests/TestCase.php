@@ -30,7 +30,7 @@ abstract class TestCase extends BaseTestCase
     private function refuseNetLicensingRequests(): void
     {
         $curl = Mockery::mock(NetLicensingCurl::class)->makePartial();
-        $curl->shouldReceive('setHeader', 'removeHeader', 'setUserAgent');
+        $curl->shouldReceive('setHeader', 'removeHeader', 'setTimeout', 'setUserAgent');
         $curl->shouldReceive('get', 'post', 'put', 'delete')
             ->andThrow(new RuntimeException('Tests never call NetLicensing: use a fake.'));
 
