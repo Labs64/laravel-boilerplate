@@ -70,7 +70,7 @@ services:
 
   # Catches outgoing email: http://localhost:8025
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.35
     ports:
       - "127.0.0.1:${FORWARD_MAIL_PORT:-1025}:1025"
       - "127.0.0.1:${FORWARD_MAILPIT_PORT:-8025}:8025"
